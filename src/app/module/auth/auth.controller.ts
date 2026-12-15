@@ -4,8 +4,8 @@ import config from "../../config";
 import { AppError } from "../../utils/AppError";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import { AuthService } from "./auth.service";
 import { IRequestUser } from "./auth.interface";
+import { AuthService } from "./auth.service";
 
 const userRegister = catchAsync(async (req: Request, res: Response) => {
 	const payload = req.body;
