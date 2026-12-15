@@ -27,6 +27,8 @@ model User {
  // Profile
   profile UserProfile?
 
+  refreshTokens RefreshToken[]
+
  
   @@index([email])
   @@index([role])

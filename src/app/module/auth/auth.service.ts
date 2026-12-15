@@ -715,18 +715,18 @@ const userLoginService = async (payload: ILoginUserPayload) => {
   );
 
   // 9. Calculate refresh token expiration
-  //   const refreshTokenExpiresAt = getDateFromDuration(
-  //     config.jwt_refresh_expires_in,
-  //   );
+    const refreshTokenExpiresAt = getDateFromDuration(
+      config.jwt_refresh_expires_in,
+    );
 
-  // 10. Store refresh token in database
-  // await prisma.refreshToken.create({
-  // 	data: {
-  // 		userId: user.id,
-  // 		token: refreshToken,
-  // 		expiresAt: refreshTokenExpiresAt,
-  // 	},
-  // });
+    // 10. Store refresh token in database
+    await prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        token: refreshToken,
+        expiresAt: refreshTokenExpiresAt,
+      },
+    });
 
   // 11. Return tokens
   return {
