@@ -36,9 +36,9 @@ app.use("/api/v1/auth", AuthRoutes);
 // Basic routes
 app.get("/", async (req: Request, res: Response) => {
 	res.status(httpStatus.OK).json({
-		success: true,
-		message: "Welcome to Asset Management System Backend",
-	});
+    success: true,
+    message: "Hiring Management System Backend",
+  });
 });
 
 app.use(globalErrorHandler);

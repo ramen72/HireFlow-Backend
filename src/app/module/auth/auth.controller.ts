@@ -127,11 +127,11 @@ const userLogin = catchAsync(async (req: Request, res: Response) => {
 	});
 
 	sendResponse(res, {
-		statusCode: httpStatus.OK,
-		success: true,
-		message: "User logged in successfully",
-		data: null,
-	});
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User logged in successfully",
+    data: result,
+  });
 });
 
 const userLogout = catchAsync(async (req: Request, res: Response) => {

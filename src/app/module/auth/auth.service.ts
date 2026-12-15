@@ -123,652 +123,616 @@ const userRegisterService = async (payload: IUserRegisterPayload) => {
 };
 
 const verifyUserEmailService = async (payload: IVerifyEmailPayload) => {
-	const otp = payload.otp;
-	const email = payload.email.trim().toLowerCase();
+  const otp = payload.otp;
+  const email = payload.email.trim().toLowerCase();
 
-	// Check user existence
-	const existingUser = await prisma.user.findUnique({
-		where: { email },
-	});
+  // Check user existence
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+  });
 
-	if (existingUser?.emailVerified) {
-		throw new AppError(httpStatus.CONFLICT, "Email already verified.");
-	}
+  if (existingUser?.emailVerified) {
+    throw new AppError(httpStatus.CONFLICT, "Email already verified.");
+  }
 
-	if (existingUser?.status === UserStatus.BLOCKED) {
-		throw new AppError(httpStatus.FORBIDDEN, "User is Blocked.");
-	}
+  if (existingUser?.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.FORBIDDEN, "User is Blocked.");
+  }
 
-	if (existingUser?.status === UserStatus.DELETED) {
-		throw new AppError(httpStatus.GONE, "User is Deleted.");
-	}
+  if (existingUser?.status === UserStatus.DELETED) {
+    throw new AppError(httpStatus.GONE, "User is Deleted.");
+  }
 
-	// Verify OTP
-	const otpKey = `user-registration-otp:${email}`;
+  // Verify OTP
+  const otpKey = `user-registration-otp:${email}`;
 
-	const redisOtp = await redisClient.get(otpKey);
+  const redisOtp = await redisClient.get(otpKey);
 
-	if (!redisOtp) {
-		throw new AppError(
-			httpStatus.UNAUTHORIZED,
-			"Either the OTP was not generated, or it has expired.",
-		);
-	}
+  if (!redisOtp) {
+    throw new AppError(
+      httpStatus.UNAUTHORIZED,
+      "Either the OTP was not generated, or it has expired.",
+    );
+  }
 
-	if (redisOtp !== otp) {
-		throw new AppError(httpStatus.UNAUTHORIZED, "Invalid OTP.");
-	}
+  if (redisOtp !== otp) {
+    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid OTP.");
+  }
 
-	// Delete OTP after successful verification
-	await redisClient.del(otpKey);
+  // Delete OTP after successful verification
+  await redisClient.del(otpKey);
 
-	// Get Registration Data
-	const userRegistrationKey = `user-registration-data:${email}`;
+  // Get Registration Data
+  const userRegistrationKey = `user-registration-data:${email}`;
 
-	const redisUserData = await redisClient.get(userRegistrationKey);
+  const redisUserData = await redisClient.get(userRegistrationKey);
 
-	if (!redisUserData) {
-		throw new AppError(
-			httpStatus.NOT_FOUND,
-			"User registration data does not exist.",
-		);
-	}
+  if (!redisUserData) {
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      "User registration data does not exist.",
+    );
+  }
 
-	const userPayload: IUserRegisterPayload = JSON.parse(redisUserData);
+  const userPayload: IUserRegisterPayload = JSON.parse(redisUserData);
 
-	// Create User + UserProfile
-	const createdUser = await prisma.user.create({
-		data: {
-			name: userPayload.name,
-			email: userPayload.email.trim().toLowerCase(),
-			password: userPayload.password,
+  // Create User + UserProfile
+  const createdUser = await prisma.user.create({
+    data: {
+      name: userPayload.name,
+      email: userPayload.email.trim().toLowerCase(),
+      password: userPayload.password,
 
-			// User fields
-			phone: userPayload.phone,
-			department: userPayload.department,
-			designation: userPayload.designation,
+      // User fields
+      phone: userPayload.phone,
+      department: userPayload.department,
+      designation: userPayload.designation,
 
-			role: UserRole.EMPLOYEE,
-			status: UserStatus.ACTIVE,
-			authProvider: AuthProvider.EMAIL,
+      role: UserRole.EMPLOYEE,
+      status: UserStatus.ACTIVE,
+      authProvider: AuthProvider.EMAIL,
 
-			emailVerified: true,
-			isActive: true,
-			needPasswordChange: false,
-			isDeleted: false,
+      emailVerified: true,
+      isActive: true,
+      needPasswordChange: false,
+      isDeleted: false,
 
-			// User Profile
-			profile: {
-				create: {
-					bio: userPayload.profile?.bio,
-					address: userPayload.profile?.address,
-					city: userPayload.profile?.city,
-					postalCode: userPayload.profile?.postalCode,
-					country: userPayload.profile?.country ?? "Bangladesh",
+      // User Profile
+      profile: {
+        create: {
+          bio: userPayload.profile?.bio,
+          address: userPayload.profile?.address,
+          city: userPayload.profile?.city,
+          postalCode: userPayload.profile?.postalCode,
+          country: userPayload.profile?.country ?? "Bangladesh",
 
-					dateOfBirth: userPayload.profile?.dateOfBirth
-						? new Date(userPayload.profile.dateOfBirth)
-						: undefined,
+          dateOfBirth: userPayload.profile?.dateOfBirth
+            ? new Date(userPayload.profile.dateOfBirth)
+            : undefined,
 
-					emergencyContactName: userPayload.profile?.emergencyContactName,
+          emergencyContactName: userPayload.profile?.emergencyContactName,
 
-					emergencyContactPhone: userPayload.profile?.emergencyContactPhone,
+          emergencyContactPhone: userPayload.profile?.emergencyContactPhone,
 
-					joiningDate: userPayload.profile?.joiningDate
-						? new Date(userPayload.profile.joiningDate)
-						: undefined,
+          joiningDate: userPayload.profile?.joiningDate
+            ? new Date(userPayload.profile.joiningDate)
+            : undefined,
 
-					employeeId: userPayload.profile?.employeeId,
-				},
-			},
-		},
+          employeeId: userPayload.profile?.employeeId,
+        },
+      },
+    },
 
-		omit: {
-			password: true,
-		},
+    omit: {
+      password: true,
+    },
 
-		include: {
-			profile: true,
-		},
-	});
+    include: {
+      profile: true,
+    },
+  });
 
-	// Delete registration data from Redis
-	await redisClient.del(userRegistrationKey);
+  // Delete registration data from Redis
+  await redisClient.del(userRegistrationKey);
 
-	// Sending Welcome Email
-	const templatePath = path.join(
-		process.cwd(),
-		"src/app/templates/user-welcome-email.ejs",
-	);
+  // Sending Welcome Email
+  const templatePath = path.join(
+    process.cwd(),
+    "src/app/templates/user-welcome-email.ejs",
+  );
 
-	const templateData = {
-		userName: userPayload.name,
-		email: userPayload.email,
-		loginUrl: `${config.frontend_url}/login`,
-		supportEmail: "support@gmail.com",
-		appName: "Asset Management System",
-		currentYear: new Date().getFullYear(),
-	};
+  const templateData = {
+    userName: userPayload.name,
+    email: userPayload.email,
+    loginUrl: `${config.frontend_url}/login`,
+    supportEmail: "support@gmail.com",
+    appName: "Asset Management System",
+    currentYear: new Date().getFullYear(),
+  };
 
-	const html = await ejs.renderFile(templatePath, templateData);
+  const html = await ejs.renderFile(templatePath, templateData);
 
-	sendEmail({
-		to: email,
-		subject: "Welcome to Asset Management System.",
-		text: "Welcome to Asset Management System.",
-		html,
-	});
+  sendEmail({
+    to: email,
+    subject: "Welcome to Asset Management System.",
+    text: "Welcome to Asset Management System.",
+    html,
+  });
 
-	// Generate JWT Tokens
-	const { profile, ...user } = createdUser;
+  // Generate JWT Tokens
+  const { profile, ...user } = createdUser;
 
-	/*
-
-	const jwtPayload = {
-		userId: user.id,
-		name: user.name,
-		email: user.email,
-		role: user.role,
-	};
-
-	const accessToken = jwtUtils.createToken(
-		jwtPayload,
-		config.jwt_access_secret,
-		config.jwt_access_expires_in as SignOptions,
-	);
-
-	const refreshToken = jwtUtils.createToken(
-		jwtPayload,
-		config.jwt_refresh_secret,
-		config.jwt_refresh_expires_in as SignOptions,
-	);
-
-	// Calculate refresh token expiration
-	const refreshTokenExpiresAt = getDateFromDuration(config.jwt_refresh_expires_in)
-	
-	// Store refresh token in database
-	await prisma.refreshToken.create({
-		data: {
-			userId: user.id,
-			token: refreshToken,
-			expiresAt: refreshTokenExpiresAt,
-		},
-	});
-	*/
-
-	// Return Response
-	return {
-		user,
-		profile,
-		// accessToken,
-		// refreshToken,
-	};
+  // Return Response
+  return {
+    user,
+    profile,
+  };
 };
 
 export const googleLoginService = async (payload: IGoogleLoginPayload) => {
-	let googleIdTokenPayload: TokenPayload | null | undefined = null;
+  let googleIdTokenPayload: TokenPayload | null | undefined = null;
 
-	// 1. Verify Google ID Token
-	try {
-		const ticket = await googleClient.verifyIdToken({
-			idToken: payload.idToken,
-			audience: config.google_client_id,
-		});
+  // 1. Verify Google ID Token
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: payload.idToken,
+      audience: config.google_client_id,
+    });
 
-		googleIdTokenPayload = ticket.getPayload();
-	} catch (error) {
-		console.error("Google ID Token Verification Failed:", error);
+    googleIdTokenPayload = ticket.getPayload();
+  } catch (error) {
+    console.error("Google ID Token Verification Failed:", error);
 
-		throw new AppError(
-			httpStatus.UNAUTHORIZED,
-			"Invalid or expired Google ID Token.",
-		);
-	}
+    throw new AppError(
+      httpStatus.UNAUTHORIZED,
+      "Invalid or expired Google ID Token.",
+    );
+  }
 
-	// 2. Validate Google Payload
-	if (!googleIdTokenPayload) {
-		throw new AppError(
-			httpStatus.NOT_FOUND,
-			"Google ID Token payload not found.",
-		);
-	}
+  // 2. Validate Google Payload
+  if (!googleIdTokenPayload) {
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      "Google ID Token payload not found.",
+    );
+  }
 
-	if (!googleIdTokenPayload.sub) {
-		throw new AppError(httpStatus.NOT_FOUND, "Google User ID not found.");
-	}
+  if (!googleIdTokenPayload.sub) {
+    throw new AppError(httpStatus.NOT_FOUND, "Google User ID not found.");
+  }
 
-	if (!googleIdTokenPayload.email) {
-		throw new AppError(httpStatus.NOT_FOUND, "Google email not found.");
-	}
+  if (!googleIdTokenPayload.email) {
+    throw new AppError(httpStatus.NOT_FOUND, "Google email not found.");
+  }
 
-	if (!googleIdTokenPayload.name) {
-		throw new AppError(httpStatus.NOT_FOUND, "Google name not found.");
-	}
+  if (!googleIdTokenPayload.name) {
+    throw new AppError(httpStatus.NOT_FOUND, "Google name not found.");
+  }
 
-	if (googleIdTokenPayload.email_verified !== true) {
-		throw new AppError(
-			httpStatus.UNAUTHORIZED,
-			"Google email is not verified.",
-		);
-	}
+  if (googleIdTokenPayload.email_verified !== true) {
+    throw new AppError(
+      httpStatus.UNAUTHORIZED,
+      "Google email is not verified.",
+    );
+  }
 
-	const email = googleIdTokenPayload.email.trim().toLowerCase();
+  const email = googleIdTokenPayload.email.trim().toLowerCase();
 
-	const googleId = googleIdTokenPayload.sub;
-	const name = googleIdTokenPayload.name;
+  const googleId = googleIdTokenPayload.sub;
+  const name = googleIdTokenPayload.name;
 
-	// 3. Find Existing User by Email
-	const existingUser = await prisma.user.findUnique({
-		where: {
-			email,
-		},
-	});
-	console.log(existingUser);
+  // 3. Find Existing User by Email
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+  console.log(existingUser);
 
-	let user: any = null;
+  let user: any = null;
 
-	// 4. Existing User
+  // 4. Existing User
 
-	if (existingUser) {
-		// Check Role
-		if (existingUser.role !== UserRole.EMPLOYEE) {
-			throw new AppError(
-				httpStatus.UNAUTHORIZED,
-				"This email is not registered as an employee.",
-			);
-		}
+  if (existingUser) {
+    // Check Role
+    if (existingUser.role !== UserRole.EMPLOYEE) {
+      throw new AppError(
+        httpStatus.UNAUTHORIZED,
+        "This email is not registered as an employee.",
+      );
+    }
 
-		// Check Deleted
-		if (existingUser.isDeleted || existingUser.status === UserStatus.DELETED) {
-			throw new AppError(httpStatus.GONE, "User is deleted.");
-		}
+    // Check Deleted
+    if (existingUser.isDeleted || existingUser.status === UserStatus.DELETED) {
+      throw new AppError(httpStatus.GONE, "User is deleted.");
+    }
 
-		// Check Blocked
-		if (existingUser.status === UserStatus.BLOCKED) {
-			throw new AppError(httpStatus.FORBIDDEN, "User is blocked.");
-		}
+    // Check Blocked
+    if (existingUser.status === UserStatus.BLOCKED) {
+      throw new AppError(httpStatus.FORBIDDEN, "User is blocked.");
+    }
 
-		// Existing Google User
+    // Existing Google User
 
-		if (existingUser.googleId) {
-			// Different Google account using same email
-			if (existingUser.googleId !== googleId) {
-				throw new AppError(
-					httpStatus.CONFLICT,
-					"This email is already linked with another Google account.",
-				);
-			}
-			user = existingUser;
-		} else {
-			// Email/password account must be verified
-			if (!existingUser.emailVerified) {
-				throw new AppError(
-					httpStatus.FORBIDDEN,
-					"User email is not verified. Please verify your email first.",
-				);
-			}
+    if (existingUser.googleId) {
+      // Different Google account using same email
+      if (existingUser.googleId !== googleId) {
+        throw new AppError(
+          httpStatus.CONFLICT,
+          "This email is already linked with another Google account.",
+        );
+      }
+      user = existingUser;
+    } else {
+      // Email/password account must be verified
+      if (!existingUser.emailVerified) {
+        throw new AppError(
+          httpStatus.FORBIDDEN,
+          "User email is not verified. Please verify your email first.",
+        );
+      }
 
-			// Link Google account
-			user = await prisma.user.update({
-				where: {
-					id: existingUser.id,
-				},
-				data: {
-					googleId,
-				},
-			});
-		}
-	} else {
-		// 5. New Google User Registration
-		user = await prisma.user.create({
-			data: {
-				name,
-				email,
-				emailVerified: true,
-				googleId,
-				authProvider: AuthProvider.GOOGLE,
-				role: UserRole.EMPLOYEE,
-				status: UserStatus.ACTIVE,
-				profile: {
-					create: {
-						country: "Bangladesh",
-					},
-				},
-			},
-		});
+      // Link Google account
+      user = await prisma.user.update({
+        where: {
+          id: existingUser.id,
+        },
+        data: {
+          googleId,
+        },
+      });
+    }
+  } else {
+    // 5. New Google User Registration
+    user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        emailVerified: true,
+        googleId,
+        authProvider: AuthProvider.GOOGLE,
+        role: UserRole.EMPLOYEE,
+        status: UserStatus.ACTIVE,
+        profile: {
+          create: {
+            country: "Bangladesh",
+          },
+        },
+      },
+    });
 
-		// Send Welcome Email
-		const templatePath = path.join(
-			process.cwd(),
-			"src/app/templates/user-welcome-email.ejs",
-		);
+    // Send Welcome Email
+    const templatePath = path.join(
+      process.cwd(),
+      "src/app/templates/user-welcome-email.ejs",
+    );
 
-		const templateData = {
-			userName: user.name,
-			email: user.email,
-			loginUrl: `${config.frontend_url}/login`,
-			supportEmail: "support@gmail.com",
-			appName: "RB Healthcare",
-			currentYear: new Date().getFullYear(),
-		};
+    const templateData = {
+      userName: user.name,
+      email: user.email,
+      loginUrl: `${config.frontend_url}/login`,
+      supportEmail: "support@gmail.com",
+      appName: "RB Healthcare",
+      currentYear: new Date().getFullYear(),
+    };
 
-		const html = await ejs.renderFile(templatePath, templateData);
+    const html = await ejs.renderFile(templatePath, templateData);
 
-		await sendEmail({
-			to: user.email,
-			subject: "Welcome to RB Healthcare System",
-			text: `Welcome to RB Healthcare System, ${user.name}.`,
-			html,
-		});
-	}
+    await sendEmail({
+      to: user.email,
+      subject: "Welcome to RB Healthcare System",
+      text: `Welcome to RB Healthcare System, ${user.name}.`,
+      html,
+    });
+  }
 
-	// 6. Final User Validation
-	if (!user) {
-		throw new AppError(httpStatus.NOT_FOUND, "User not found.");
-	}
+  // 6. Final User Validation
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found.");
+  }
 
-	if (user.status === UserStatus.BLOCKED) {
-		throw new AppError(httpStatus.UNAUTHORIZED, "User is blocked.");
-	}
+  if (user.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.UNAUTHORIZED, "User is blocked.");
+  }
 
-	if (user.isDeleted || user.status === UserStatus.DELETED) {
-		throw new AppError(httpStatus.GONE, "User is deleted.");
-	}
+  if (user.isDeleted || user.status === UserStatus.DELETED) {
+    throw new AppError(httpStatus.GONE, "User is deleted.");
+  }
 
-	// 7. Create JWT Payload
-	const jwtPayload = {
-		userId: user.id,
-		name: user.name,
-		email: user.email,
-		role: user.role,
-		authProvider: user.authProvider,
-		googleId: user.googleId,
-	};
+  // 7. Create JWT Payload
+  const jwtPayload = {
+    userId: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    authProvider: user.authProvider,
+    googleId: user.googleId,
+  };
 
-	// 8. Access Token
-	const accessToken = jwtUtils.createToken(
-		jwtPayload,
-		config.jwt_access_secret,
-		config.jwt_access_expires_in as SignOptions,
-	);
+  // 8. Access Token
+  const accessToken = jwtUtils.createToken(
+    jwtPayload,
+    config.jwt_access_secret,
+    config.jwt_access_expires_in as SignOptions,
+  );
 
-	// 9. Refresh Token
-	const refreshToken = jwtUtils.createToken(
-		jwtPayload,
-		config.jwt_refresh_secret,
-		config.jwt_refresh_expires_in as SignOptions,
-	);
-	await prisma.refreshToken.create({
-		data: {
-			userId: user.id,
-			token: refreshToken,
-			expiresAt: getDateFromDuration(config.jwt_refresh_expires_in),
-			revokedAt: null,
-		},
-	});
+  // 9. Refresh Token
+  const refreshToken = jwtUtils.createToken(
+    jwtPayload,
+    config.jwt_refresh_secret,
+    config.jwt_refresh_expires_in as SignOptions,
+  );
+  // await prisma.refreshToken.create({
+  // 	data: {
+  // 		userId: user.id,
+  // 		token: refreshToken,
+  // 		expiresAt: getDateFromDuration(config.jwt_refresh_expires_in),
+  // 		revokedAt: null,
+  // 	},
+  // });
 
-	// 10. Return Tokens
-	return {
-		accessToken,
-		refreshToken,
-	};
+  // 10. Return Tokens
+  return {
+    accessToken,
+    refreshToken,
+  };
 };
 
 export const forgotPasswordService = async (
-	payload: IForgotPasswordPayload,
+  payload: IForgotPasswordPayload,
 ) => {
-	const { email } = payload;
+  const { email } = payload;
 
-	// Find user
-	const user = await prisma.user.findUnique({
-		where: {
-			email,
-		},
-	});
+  // Find user
+  const user = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
 
-	// User does not exist
-	if (!user) {
-		throw new AppError(httpStatus.NOT_FOUND, "User does not exist!");
-	}
+  // User does not exist
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User does not exist!");
+  }
 
-	// User is blocked
-	if (user.status === UserStatus.BLOCKED) {
-		throw new AppError(httpStatus.UNAUTHORIZED, "User is blocked!");
-	}
+  // User is blocked
+  if (user.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.UNAUTHORIZED, "User is blocked!");
+  }
 
-	// User is deleted
-	if (user.status === UserStatus.DELETED || user.isDeleted) {
-		throw new AppError(httpStatus.GONE, "User is deleted!");
-	}
+  // User is deleted
+  if (user.status === UserStatus.DELETED || user.isDeleted) {
+    throw new AppError(httpStatus.GONE, "User is deleted!");
+  }
 
-	// User is inactive
-	if (!user.isActive) {
-		throw new AppError(httpStatus.FORBIDDEN, "User account is inactive!");
-	}
+  // User is inactive
+  if (!user.isActive) {
+    throw new AppError(httpStatus.FORBIDDEN, "User account is inactive!");
+  }
 
-	// Email is not verified
-	if (!user.emailVerified) {
-		throw new AppError(httpStatus.FORBIDDEN, "User email is not verified!");
-	}
+  // Email is not verified
+  if (!user.emailVerified) {
+    throw new AppError(httpStatus.FORBIDDEN, "User email is not verified!");
+  }
 
-	// Google account cannot use normal password reset
-	if (user.googleId || user.authProvider === AuthProvider.GOOGLE) {
-		throw new AppError(
-			httpStatus.FORBIDDEN,
-			"Password reset is not available for Google accounts!",
-		);
-	}
+  // Google account cannot use normal password reset
+  if (user.googleId || user.authProvider === AuthProvider.GOOGLE) {
+    throw new AppError(
+      httpStatus.FORBIDDEN,
+      "Password reset is not available for Google accounts!",
+    );
+  }
 
-	// Generate 6 digit OTP
-	const otp = crypto.randomInt(100000, 1000000).toString();
+  // Generate 6 digit OTP
+  const otp = crypto.randomInt(100000, 1000000).toString();
 
-	// Redis key
-	const key = `forgot-password-otp:${user.email}`;
+  // Redis key
+  const key = `forgot-password-otp:${user.email}`;
 
-	// OTP expiration: 5 minutes
-	const expirationTime = 60 * 5;
+  // OTP expiration: 5 minutes
+  const expirationTime = 60 * 5;
 
-	// Store OTP in Redis
-	await redisClient.set(key, otp, {
-		expiration: {
-			type: "EX",
-			value: expirationTime,
-		},
-	});
+  // Store OTP in Redis
+  await redisClient.set(key, otp, {
+    expiration: {
+      type: "EX",
+      value: expirationTime,
+    },
+  });
 
-	// Email template path
-	const templatePath = path.join(
-		process.cwd(),
-		"src/app/templates/forgotPassword.ejs",
-	);
+  // Email template path
+  const templatePath = path.join(
+    process.cwd(),
+    "src/app/templates/forgotPassword.ejs",
+  );
 
-	// Template data
-	const templateData = {
-		name: user.name,
-		expirationTime: expirationTime / 60,
-		currentYear: new Date().getFullYear(),
-		OTP: otp.split(""),
-	};
+  // Template data
+  const templateData = {
+    name: user.name,
+    expirationTime: expirationTime / 60,
+    currentYear: new Date().getFullYear(),
+    OTP: otp.split(""),
+  };
 
-	// Render email template
-	const html = await ejs.renderFile(templatePath, templateData);
+  // Render email template
+  const html = await ejs.renderFile(templatePath, templateData);
 
-	// Send OTP email
-	await sendEmail({
-		to: user.email,
-		subject: "Forgot Password's OTP",
-		text: `Your password reset OTP is ${otp}. It will expire in 5 minutes.`,
-		html,
-	});
+  // Send OTP email
+  await sendEmail({
+    to: user.email,
+    subject: "Forgot Password's OTP",
+    text: `Your password reset OTP is ${otp}. It will expire in 5 minutes.`,
+    html,
+  });
 };
 
 export const resetPasswordService = async (payload: IResetPasswordPayload) => {
-	const { email, otp, newPassword } = payload;
-	const isUserExist = await prisma.user.findUnique({
-		where: {
-			email,
-		},
-	});
-	if (!isUserExist) {
-		throw new AppError(httpStatus.NOT_FOUND, "User dose not Exist.!");
-	}
+  const { email, otp, newPassword } = payload;
+  const isUserExist = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+  if (!isUserExist) {
+    throw new AppError(httpStatus.NOT_FOUND, "User dose not Exist.!");
+  }
 
-	if (isUserExist.status === UserStatus.BLOCKED) {
-		throw new AppError(httpStatus.FORBIDDEN, "User is Blocked.!");
-	}
-	if (isUserExist.status === UserStatus.DELETED) {
-		throw new AppError(httpStatus.GONE, "User is Deleted.!");
-	}
-	if (!isUserExist.emailVerified) {
-		throw new AppError(httpStatus.FORBIDDEN, "User is not verified.!");
-	}
+  if (isUserExist.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.FORBIDDEN, "User is Blocked.!");
+  }
+  if (isUserExist.status === UserStatus.DELETED) {
+    throw new AppError(httpStatus.GONE, "User is Deleted.!");
+  }
+  if (!isUserExist.emailVerified) {
+    throw new AppError(httpStatus.FORBIDDEN, "User is not verified.!");
+  }
 
-	if (isUserExist.googleId || isUserExist.authProvider === "GOOGLE") {
-		throw new AppError(
-			httpStatus.FORBIDDEN,
-			"Password reset is not available for Google accounts!",
-		);
-	}
+  if (isUserExist.googleId || isUserExist.authProvider === "GOOGLE") {
+    throw new AppError(
+      httpStatus.FORBIDDEN,
+      "Password reset is not available for Google accounts!",
+    );
+  }
 
-	const key = `forgot-password-otp:${isUserExist.email}`;
-	const redisOtp = await redisClient.get(key);
-	if (!redisOtp) {
-		throw new Error("Either the OTP was not generated, or it has expired.");
-	}
-	if (redisOtp !== otp) {
-		throw new Error("Invalid OTP.!");
-	}
+  const key = `forgot-password-otp:${isUserExist.email}`;
+  const redisOtp = await redisClient.get(key);
+  if (!redisOtp) {
+    throw new Error("Either the OTP was not generated, or it has expired.");
+  }
+  if (redisOtp !== otp) {
+    throw new Error("Invalid OTP.!");
+  }
 
-	const hashedNewPassword = await bcrypt.hash(
-		newPassword,
-		Number(config.bcrypt_salt_rounds),
-	);
-	await prisma.user.update({
-		where: {
-			email: isUserExist.email,
-		},
-		data: {
-			password: hashedNewPassword,
-		},
-	});
+  const hashedNewPassword = await bcrypt.hash(
+    newPassword,
+    Number(config.bcrypt_salt_rounds),
+  );
+  await prisma.user.update({
+    where: {
+      email: isUserExist.email,
+    },
+    data: {
+      password: hashedNewPassword,
+    },
+  });
 
-	await redisClient.del([key]);
+  await redisClient.del([key]);
 
-	const templatePath = path.join(
-		process.cwd(),
-		"src/app/templates/resetPasswordSuccess.ejs",
-	);
-	const templateData = {
-		userName: isUserExist.name,
-		loginUrl: `${config.frontend_url}/login`,
-		appName: "RB Health Care",
-		currentYear: new Date().getFullYear(),
-		resetTime: new Date().toLocaleString("en-US", {
-			dateStyle: "medium",
-			timeStyle: "short",
-		}),
-	};
+  const templatePath = path.join(
+    process.cwd(),
+    "src/app/templates/resetPasswordSuccess.ejs",
+  );
+  const templateData = {
+    userName: isUserExist.name,
+    loginUrl: `${config.frontend_url}/login`,
+    appName: "RB Health Care",
+    currentYear: new Date().getFullYear(),
+    resetTime: new Date().toLocaleString("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }),
+  };
 
-	const html = await ejs.renderFile(templatePath, templateData);
+  const html = await ejs.renderFile(templatePath, templateData);
 
-	sendEmail({
-		to: isUserExist.email,
-		subject: "Password has been reset successful.",
-		text: "Text",
-		html: html,
-	});
+  sendEmail({
+    to: isUserExist.email,
+    subject: "Password has been reset successful.",
+    text: "Text",
+    html: html,
+  });
 
-	return;
+  return;
 };
 
 const userLoginService = async (payload: ILoginUserPayload) => {
-	const { password } = payload;
-	const email = payload.email.trim().toLowerCase();
+  const { password } = payload;
+  const email = payload.email.trim().toLowerCase();
 
-	// 1. Find user
-	const user = await prisma.user.findUnique({
-		where: {
-			email,
-		},
-	});
+  // 1. Find user
+  const user = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
 
-	if (!user) {
-		throw new AppError(httpStatus.NOT_FOUND, "User not found");
-	}
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found");
+  }
 
-	// 2. Check account status
-	if (user.isDeleted || user.status === UserStatus.DELETED) {
-		throw new AppError(httpStatus.FORBIDDEN, "User account is deleted");
-	}
+  // 2. Check account status
+  if (user.isDeleted || user.status === UserStatus.DELETED) {
+    throw new AppError(httpStatus.FORBIDDEN, "User account is deleted");
+  }
 
-	if (user.status === UserStatus.BLOCKED) {
-		throw new AppError(httpStatus.FORBIDDEN, "User account is blocked");
-	}
+  if (user.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.FORBIDDEN, "User account is blocked");
+  }
 
-	// 3. Check authentication provider
-	if (!user.password && user.googleId) {
-		throw new AppError(
-			httpStatus.BAD_REQUEST,
-			"User is registered with Google. Please login with Google.",
-		);
-	}
+  // 3. Check authentication provider
+  if (!user.password && user.googleId) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "User is registered with Google. Please login with Google.",
+    );
+  }
 
-	// 4. Make sure password exists
-	if (!user.password) {
-		throw new AppError(
-			httpStatus.BAD_REQUEST,
-			"Password authentication is not available for this account",
-		);
-	}
+  // 4. Make sure password exists
+  if (!user.password) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Password authentication is not available for this account",
+    );
+  }
 
-	// 5. Compare password
-	const isPasswordMatched = await bcrypt.compare(password, user.password);
+  // 5. Compare password
+  const isPasswordMatched = await bcrypt.compare(password, user.password);
 
-	if (!isPasswordMatched) {
-		throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
-	}
+  if (!isPasswordMatched) {
+    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid email or password");
+  }
 
-	// 6. JWT payload
-	const jwtPayload = {
-		userId: user.id,
-		name: user.name,
-		email: user.email,
-		role: user.role,
-	};
+  // 6. JWT payload
+  const jwtPayload = {
+    userId: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
 
-	// 7. Generate access token
-	const accessToken = jwtUtils.createToken(
-		jwtPayload,
-		config.jwt_access_secret,
-		config.jwt_access_expires_in as SignOptions,
-	);
+  // 7. Generate access token
+  const accessToken = jwtUtils.createToken(
+    jwtPayload,
+    config.jwt_access_secret,
+    config.jwt_access_expires_in as SignOptions,
+  );
 
-	// 8. Generate refresh token
-	const refreshToken = jwtUtils.createToken(
-		jwtPayload,
-		config.jwt_refresh_secret,
-		config.jwt_refresh_expires_in as SignOptions,
-	);
+  // 8. Generate refresh token
+  const refreshToken = jwtUtils.createToken(
+    jwtPayload,
+    config.jwt_refresh_secret,
+    config.jwt_refresh_expires_in as SignOptions,
+  );
 
-	// 9. Calculate refresh token expiration
-	const refreshTokenExpiresAt = getDateFromDuration(
-		config.jwt_refresh_expires_in,
-	);
+  // 9. Calculate refresh token expiration
+  //   const refreshTokenExpiresAt = getDateFromDuration(
+  //     config.jwt_refresh_expires_in,
+  //   );
 
-	// 10. Store refresh token in database
-	await prisma.refreshToken.create({
-		data: {
-			userId: user.id,
-			token: refreshToken,
-			expiresAt: refreshTokenExpiresAt,
-		},
-	});
+  // 10. Store refresh token in database
+  // await prisma.refreshToken.create({
+  // 	data: {
+  // 		userId: user.id,
+  // 		token: refreshToken,
+  // 		expiresAt: refreshTokenExpiresAt,
+  // 	},
+  // });
 
-	// 11. Return tokens
-	return {
-		accessToken,
-		refreshToken,
-	};
+  // 11. Return tokens
+  return {
+    accessToken,
+    refreshToken,
+  };
 };
 
 const userLogoutService = async (refreshToken: string) => {

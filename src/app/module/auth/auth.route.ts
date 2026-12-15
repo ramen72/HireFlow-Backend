@@ -79,14 +79,14 @@ router.get(
 );
 
 router.get(
-	"/getMe",
-	auth(
-		UserRole.SUPER_ADMIN,
-		UserRole.ADMIN,
-		UserRole.MANAGER,
-		UserRole.EMPLOYEE,
-	),
-	AuthController.getMe,
+  "/getMe",
+  // auth(
+  // 	UserRole.SUPER_ADMIN,
+  // 	UserRole.ADMIN,
+  // 	UserRole.MANAGER,
+  // 	UserRole.EMPLOYEE,
+  // ),
+  AuthController.getMe,
 );
 
 export const AuthRoutes = router;
