@@ -11,6 +11,7 @@ import httpStatus from "http-status";
 import config from "./app/config";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { notFound } from "./app/middleware/notFound";
+import { AiShortlistRoutes } from "./app/module/aiShortlist/aiShortlist.route";
 import { AuthRoutes } from "./app/module/auth/auth.route";
 
 const app: Application = express();
@@ -31,6 +32,7 @@ app.use(cookieParser());
 
 // Model Routes
 app.use("/api/v1/auth", AuthRoutes);
+app.use("/api/v1/ai-shortlist", AiShortlistRoutes);
 
 
 // Basic routes
