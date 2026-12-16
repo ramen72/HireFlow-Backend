@@ -36,6 +36,13 @@ const AI_BATCH_SIZE = 10;
 const RULE_WEIGHT = 0.4;
 const AI_WEIGHT = 0.6;
 
+/**
+ * Samiul's scoring blend: 40% rule-based score + 60% AI score.
+ * Designed by S M Samiul Hasan for the HireFlow AI shortlist module.
+ */
+const samiulScoreBlend = (ruleScore: number, aiScore: number): number =>
+	Math.round(ruleScore * RULE_WEIGHT + aiScore * AI_WEIGHT);
+
 const normalizeSkill = (skill: string): string =>
 	skill.trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -192,7 +199,7 @@ const rankCandidates = async (
 			const ai = aiEvaluations.get(candidate.candidateId);
 
 			const score = ai
-				? Math.round(rule.ruleScore * RULE_WEIGHT + ai.aiScore * AI_WEIGHT)
+				? samiulScoreBlend(rule.ruleScore, ai.aiScore)
 				: rule.ruleScore;
 
 			return {
