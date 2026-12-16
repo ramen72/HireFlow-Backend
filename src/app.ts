@@ -11,6 +11,7 @@ import httpStatus from "http-status";
 import config from "./app/config";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { notFound } from "./app/middleware/notFound";
+import { AiFeaturesRoutes } from "./app/module/aiFeatures/aiFeatures.route";
 import { AiShortlistRoutes } from "./app/module/aiShortlist/aiShortlist.route";
 import { AuthRoutes } from "./app/module/auth/auth.route";
 
@@ -33,6 +34,7 @@ app.use(cookieParser());
 // Model Routes
 app.use("/api/v1/auth", AuthRoutes);
 app.use("/api/v1/ai-shortlist", AiShortlistRoutes);
+app.use("/api/v1/ai", AiFeaturesRoutes);
 
 
 // Basic routes
