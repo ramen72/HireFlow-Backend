@@ -8,6 +8,7 @@ import httpStatus from "http-status";
 
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
+import { AppError } from "../../utils/AppError";
 import { AiFeaturesService } from "./aiFeatures.service";
 
 const parseResume = catchAsync(async (req: Request, res: Response) => {
@@ -64,7 +65,34 @@ const recruitmentInsights = catchAsync(async (req: Request, res: Response) => {
 	});
 });
 
+const parseResumeUpload = catchAsync(async (req: Request, res: Response) => {
+	const file = req.file;
+	if (!file) {
+		throw new AppError(httpStatus.BAD_REQUEST, "Resume file is required");
+	}
+	const isText =
+		file.mimetype.startsWith("text/") ||
+		file.originalname.toLowerCase().endsWith(".txt") ||
+		file.originalname.toLowerCase().endsWith(".md");
+	if (!isText) {
+		throw new AppError(
+			httpStatus.BAD_REQUEST,
+			"Only .txt/.md resumes can be parsed directly for now. PDF/DOCX text extraction needs the candidate module's upload pipeline.",
+		);
+	}
+	const result = await AiFeaturesService.parseResume({
+		resumeText: file.buffer.toString("utf-8"),
+	});
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Resume parsed successfully",
+		data: result,
+	});
+});
+
 export const AiFeaturesController = {
+	parseResumeUpload,
 	parseResume,
 	summariseCandidate,
 	generateInterviewQuestions,

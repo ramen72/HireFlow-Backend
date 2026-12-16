@@ -6,6 +6,7 @@
 import { Router } from "express";
 
 import { UserRole } from "../../../generated/prisma/enums";
+import { upload } from "../../lib/multer";
 import { auth } from "../../middleware/checkAuth";
 import { validateRequest } from "../../middleware/validateRequest";
 import { AiFeaturesController } from "./aiFeatures.controller";
@@ -28,6 +29,13 @@ router.post(
 	hrOnly,
 	validateRequest(ResumeParseZodSchema),
 	AiFeaturesController.parseResume,
+);
+
+router.post(
+	"/resume-upload",
+	hrOnly,
+	upload.single("resume"),
+	AiFeaturesController.parseResumeUpload,
 );
 
 router.post(
