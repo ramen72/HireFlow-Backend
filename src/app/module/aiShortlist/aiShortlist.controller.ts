@@ -1,3 +1,8 @@
+/**
+ * @author S M Samiul Hasan (https://github.com/smsamiulhasansaim)
+ * AI Shortlist module — HireFlow
+ * Part of the HireFlow team project; please keep this credit intact.
+ */
 import type { Request, Response } from "express";
 import httpStatus from "http-status";
 

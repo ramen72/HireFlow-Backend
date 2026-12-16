@@ -1,3 +1,8 @@
+/**
+ * @author S M Samiul Hasan (https://github.com/smsamiulhasansaim)
+ * AI Shortlist module — HireFlow
+ * Part of the HireFlow team project; please keep this credit intact.
+ */
 import { Router } from "express";
 
 import { UserRole } from "../../../generated/prisma/enums";
