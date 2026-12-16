@@ -47,4 +47,10 @@ export default {
 	bkash_app_key: process.env.BKASH_APP_KEY!,
 	bkash_app_secret: process.env.BKASH_APP_SECRET!,
 	bkash_callback_url: process.env.BKASH_CALLBACK_URL!,
+
+	// AI shortlist (optional: without a key the module ranks rule-based only)
+	ai_provider: process.env.AI_PROVIDER,
+	ai_model: process.env.AI_MODEL,
+	gemini_api_key: process.env.GEMINI_API_KEY,
+	openai_api_key: process.env.OPENAI_API_KEY,
 };
