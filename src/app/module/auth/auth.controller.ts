@@ -8,36 +8,34 @@ import { sendResponse } from "../../utils/sendResponse";
 import { AuthService } from "./auth.service";
 
 const userRegister = catchAsync(async (req: Request, res: Response) => {
-	const payload = req.body;
+  const payload = req.body;
 
-	await AuthService.userRegisterService(payload);
-	sendResponse(res, {
-		statusCode: httpStatus.CREATED,
-		success: true,
-		message:
-			"Temporary Patient registered successfully. Please verify your account within 5 minutes otherwise account registration will cancel automatically.",
-		data: {},
-	});
+  await AuthService.userRegisterService(payload);
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message:
+      "Temporary User registered successfully. Please verify your account within 5 minutes otherwise account registration will cancel automatically.",
+    data: {},
+  });
 });
 
 const verifyUserEmail = catchAsync(async (req: Request, res: Response) => {
-	const payload = req.body;
-	const result = await AuthService.verifyUserEmailService(payload);
+  const payload = req.body;
+  const result = await AuthService.verifyUserEmailService(payload);
 
-	// const { accessToken, refreshToken, user, profile } = result;
-	const { user, profile } = result;
+  // const { accessToken, refreshToken, user, profile } = result;
+  const { user, profile } = result;
 
-	sendResponse(res, {
-		statusCode: httpStatus.CREATED,
-		success: true,
-		message: "Patient email verification has been done successfully",
-		data: {
-			// accessToken,
-			// refreshToken,
-			user,
-			profile,
-		},
-	});
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "User email verification has been done successfully",
+    data: {
+      user,
+      profile,
+    },
+  });
 });
 
 const googleLoginController = catchAsync(

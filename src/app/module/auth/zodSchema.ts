@@ -101,28 +101,23 @@ export const UserEmailVerifyZodSchema = z.object({
 });
 
 export const LoginZodSchema = z.object({
-	body: z.object({
-		email: z.email("Need a valid email.!"),
-		password: z
-			.string()
-			.min(8, { message: "Password must be at least 8 characters long." })
-			.max(48, { message: "Password cannot exceed 48 characters." })
-			.regex(/[A-Z]/, {
-				message: "Password must contain at least one UPPERCASE letter.",
-			})
-			.regex(/[a-z]/, {
-				message: "Password must contain at least one lowercase letter.",
-			})
-			.regex(/[0-9]/, { message: "Password must contain at least one number." })
-			.regex(/[^A-Za-z0-9]/, {
-				message: "Password must contain at least one special character.",
-			}),
-		patient: z
-			.object({
-				contactNumber: z.string().optional(),
-			})
-			.optional(),
-	}),
+  body: z.object({
+    email: z.email("Need a valid email.!"),
+    password: z
+      .string()
+      .min(8, { message: "Password must be at least 8 characters long." })
+      .max(48, { message: "Password cannot exceed 48 characters." })
+      .regex(/[A-Z]/, {
+        message: "Password must contain at least one UPPERCASE letter.",
+      })
+      .regex(/[a-z]/, {
+        message: "Password must contain at least one lowercase letter.",
+      })
+      .regex(/[0-9]/, { message: "Password must contain at least one number." })
+      .regex(/[^A-Za-z0-9]/, {
+        message: "Password must contain at least one special character.",
+      }),
+  }),
 });
 
 export const ForgotPasswordZodSchema = z.object({

@@ -21,72 +21,60 @@ router.post(
 );
 
 router.post(
-	"/verifyEmail",
-	// validateRequest(UserEmailVerifyZodSchema),
-	AuthController.verifyUserEmail,
+  "/verifyEmail",
+  validateRequest(UserEmailVerifyZodSchema),
+  AuthController.verifyUserEmail,
 );
 
 router.post("/google", AuthController.googleLoginController);
 
 router.post(
-	"/forgotPassword",
-	validateRequest(ForgotPasswordZodSchema),
-	AuthController.forgotPasswordController,
+  "/forgotPassword",
+  validateRequest(ForgotPasswordZodSchema),
+  AuthController.forgotPasswordController,
 );
 router.post(
-	"/resetPassword",
-	validateRequest(ResetPasswordZodSchema),
-	AuthController.resetPasswordController,
-);
-
-router.post(
-	"/login",
-	validateRequest(LoginZodSchema),
-	AuthController.userLogin,
+  "/resetPassword",
+  validateRequest(ResetPasswordZodSchema),
+  AuthController.resetPasswordController,
 );
 
 router.post(
-	"/logout",
-	auth(
-		UserRole.SUPER_ADMIN,
-		UserRole.ADMIN,
-		UserRole.MANAGER,
-		UserRole.EMPLOYEE,
-	),
-	AuthController.userLogout,
+  "/login",
+  validateRequest(LoginZodSchema),
+  AuthController.userLogin,
 );
 
 router.post(
-	"/logoutAllDevices",
-	auth(
-		UserRole.SUPER_ADMIN,
-		UserRole.ADMIN,
-		UserRole.MANAGER,
-		UserRole.EMPLOYEE,
-	),
-	AuthController.userLogoutFromAllDevices,
+  "/logout",
+  auth(
+    UserRole.SUPER_ADMIN,
+    UserRole.ADMIN,
+    UserRole.MANAGER,
+    UserRole.EMPLOYEE,
+  ),
+  AuthController.userLogout,
+);
+
+router.post(
+  "/logoutAllDevices",
+  auth(
+    UserRole.SUPER_ADMIN,
+    UserRole.ADMIN,
+    UserRole.MANAGER,
+    UserRole.EMPLOYEE,
+  ),
+  AuthController.userLogoutFromAllDevices,
 );
 
 router.post("/refreshToken", AuthController.refreshToken);
 
 router.get(
-	"/allUsers",
-	auth(
-		UserRole.SUPER_ADMIN,
-		UserRole.ADMIN
-	),
-	AuthController.getAllUser,
+  "/allUsers",
+  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN),
+  AuthController.getAllUser,
 );
 
-router.get(
-  "/getMe",
-  // auth(
-  // 	UserRole.SUPER_ADMIN,
-  // 	UserRole.ADMIN,
-  // 	UserRole.MANAGER,
-  // 	UserRole.EMPLOYEE,
-  // ),
-  AuthController.getMe,
-);
+router.get("/getMe", AuthController.getMe);
 
 export const AuthRoutes = router;
