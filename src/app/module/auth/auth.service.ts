@@ -12,6 +12,15 @@ import {
 	UserStatus,
 } from "../../../generated/prisma/enums";
 import config from "../../config";
+import type {
+  IForgotPasswordPayload,
+  IGoogleLoginPayload,
+  ILoginUserPayload,
+  IRequestUser,
+  IResetPasswordPayload,
+  IUserRegisterPayload,
+  IVerifyEmailPayload,
+} from "../../interfaces";
 import { googleClient } from "../../lib/googleAuth";
 import { prisma } from "../../lib/prisma";
 import { redisClient } from "../../lib/redis";
@@ -19,15 +28,6 @@ import { sendEmail } from "../../lib/sendMail";
 import { AppError } from "../../utils/AppError";
 import { getDateFromDuration } from "../../utils/getDateFromDuration";
 import { jwtUtils } from "../../utils/jwt";
-import type {
-	IForgotPasswordPayload,
-	IGoogleLoginPayload,
-	ILoginUserPayload,
-	IRequestUser,
-	IResetPasswordPayload,
-	IUserRegisterPayload,
-	IVerifyEmailPayload,
-} from "./auth.interface";
 
 const userRegisterService = async (payload: IUserRegisterPayload) => {
 	const { name, password, phone, department, designation, profile } = payload;
