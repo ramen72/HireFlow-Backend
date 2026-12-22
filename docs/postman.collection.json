@@ -11,7 +11,9 @@
     { "key": "teamId", "value": "" },
     { "key": "memberId", "value": "" },
     { "key": "invitationId", "value": "" },
-    { "key": "invitationToken", "value": "" }
+    { "key": "invitationToken", "value": "" },
+    { "key": "jobId", "value": "" },
+    { "key": "jobSlug", "value": "senior-backend-engineer" }
   ],
   "item": [
     {
@@ -314,6 +316,68 @@
             "url": "{{baseUrl}}/invitations/reject",
             "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{invitationToken}}\"\n}" }
           }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Senior Backend Engineer\",\n  \"jobCode\": \"ENG-2026-001\",\n  \"description\": \"Build recruitment platform services\",\n  \"employmentType\": \"FULL_TIME\",\n  \"workplaceType\": \"REMOTE\",\n  \"experienceLevel\": \"SENIOR\",\n  \"experienceMin\": 3,\n  \"experienceMax\": 7,\n  \"vacancies\": 2,\n  \"departmentId\": \"{{departmentId}}\",\n  \"hiringManagerId\": \"{{memberId}}\",\n  \"salaryMin\": 50000,\n  \"salaryMax\": 80000,\n  \"salaryCurrency\": \"USD\",\n  \"salaryPeriod\": \"YEAR\",\n  \"isSalaryDisclosed\": true\n}" }
+          }
+        },
+        {
+          "name": "List Jobs",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs?page=1&limit=20&status=PUBLISHED" }
+        },
+        {
+          "name": "Get Job",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}" }
+        },
+        {
+          "name": "Update Job",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}", "body": { "mode": "raw", "raw": "{\n  \"vacancies\": 3,\n  \"salaryMax\": 90000\n}" } }
+        },
+        {
+          "name": "Publish Job",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}/publish", "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Ready for applications\"\n}" } }
+        },
+        {
+          "name": "Unpublish Job",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}/unpublish", "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Revising requirements\"\n}" } }
+        },
+        {
+          "name": "Pause Job",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/pause" }
+        },
+        {
+          "name": "Close Job",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/close" }
+        },
+        {
+          "name": "Archive Job",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/archive" }
+        },
+        {
+          "name": "Job History",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/history" }
+        },
+        {
+          "name": "Job Statistics",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/statistics" }
+        },
+        {
+          "name": "Public Job List",
+          "request": { "method": "GET", "url": "{{baseUrl}}/public/jobs?page=1&limit=20&workplaceType=REMOTE" }
+        },
+        {
+          "name": "Public Job Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/public/jobs/{{jobSlug}}" }
         }
       ]
     }

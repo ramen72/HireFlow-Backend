@@ -60,7 +60,9 @@ export const ModelName = {
   Department: 'Department',
   Team: 'Team',
   TeamMember: 'TeamMember',
-  OrganizationInvitation: 'OrganizationInvitation'
+  OrganizationInvitation: 'OrganizationInvitation',
+  Job: 'Job',
+  JobStatusHistory: 'JobStatusHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -232,6 +234,59 @@ export const OrganizationInvitationScalarFieldEnum = {
 } as const
 
 export type OrganizationInvitationScalarFieldEnum = (typeof OrganizationInvitationScalarFieldEnum)[keyof typeof OrganizationInvitationScalarFieldEnum]
+
+
+export const JobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  departmentId: 'departmentId',
+  hiringManagerId: 'hiringManagerId',
+  createdById: 'createdById',
+  title: 'title',
+  slug: 'slug',
+  jobCode: 'jobCode',
+  description: 'description',
+  responsibilities: 'responsibilities',
+  requirements: 'requirements',
+  qualifications: 'qualifications',
+  employmentType: 'employmentType',
+  workplaceType: 'workplaceType',
+  experienceLevel: 'experienceLevel',
+  experienceMin: 'experienceMin',
+  experienceMax: 'experienceMax',
+  educationLevel: 'educationLevel',
+  vacancies: 'vacancies',
+  country: 'country',
+  city: 'city',
+  address: 'address',
+  salaryMin: 'salaryMin',
+  salaryMax: 'salaryMax',
+  salaryCurrency: 'salaryCurrency',
+  salaryPeriod: 'salaryPeriod',
+  isSalaryDisclosed: 'isSalaryDisclosed',
+  status: 'status',
+  applicationDeadline: 'applicationDeadline',
+  publishedAt: 'publishedAt',
+  expiresAt: 'expiresAt',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobScalarFieldEnum]
+
+
+export const JobStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
+  changedById: 'changedById',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type JobStatusHistoryScalarFieldEnum = (typeof JobStatusHistoryScalarFieldEnum)[keyof typeof JobStatusHistoryScalarFieldEnum]
 
 
 export const SortOrder = {
