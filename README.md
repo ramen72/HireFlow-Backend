@@ -1,4 +1,4 @@
-# NovoAir Authentication API
+# HireFlow Authentication API
 
 Production-oriented authentication module built with Express, TypeScript, PostgreSQL, and Prisma.
 

@@ -26,7 +26,7 @@ app.use(cookieParser(env.COOKIE_SECRET));
 
 const openApi = {
   openapi: "3.0.3",
-  info: { title: "NovoAir Authentication API", version: "1.0.0" },
+  info: { title: "HireFlow Authentication API", version: "1.0.0" },
   servers: [{ url: "/api/v1" }],
   components: {
     securitySchemes: {

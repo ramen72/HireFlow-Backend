@@ -167,7 +167,7 @@ export class AuthService {
     });
     await sendEmail(
       user.email,
-      "Reset your NovoAir password",
+      "Reset your HireFlow password",
       `${env.FRONTEND_URL}/reset-password?token=${token}`,
       "Reset your password"
     );
@@ -215,7 +215,7 @@ export class AuthService {
     });
     await sendEmail(
       email,
-      "Verify your NovoAir email",
+      "Verify your HireFlow email",
       `${env.FRONTEND_URL}/verify-email?token=${token}`,
       "Verify your email address"
     );
