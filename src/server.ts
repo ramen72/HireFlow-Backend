@@ -6,6 +6,7 @@ import { startJobExpiryScheduler, stopJobExpiryScheduler } from "./modules/job/j
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "Authentication API started");
+  console.log(`Server is running at http://localhost:${env.PORT}`);
 });
 const jobExpiryScheduler = startJobExpiryScheduler();
 
