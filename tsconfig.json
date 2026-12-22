@@ -1,38 +1,18 @@
-// {
-// 	"compilerOptions": {
-// 		"module": "esnext",
-// 		"moduleResolution": "bundler",
-// 		"target": "es2023",
-// 		"rootDir": "./",
-// 		"outDir": "./dist",
-// 		"strict": true,
-// 		"esModuleInterop": true,
-// 		"skipLibCheck": true,
-// 		"forceConsistentCasingInFileNames": true,
-// 		"ignoreDeprecations": "5.0"
-// 	},
-// 	"include": ["src", "prisma.config.ts"],
-// 	"exclude": ["node_modules", "dist"]
-// }
-
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
-    "outDir": "./dist",
-    "module": "ESnext",
-    "moduleResolution": "bundler",
-    "target": "ES2023",
-    "types": ["node"],
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-    "noUncheckedIndexedAccess": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "strict": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "rootDir": ".",
+    "resolveJsonModule": true
   },
-  // "include": ["src/**/*"],
+  "include": ["src/**/*.ts", "prisma/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,36 +1,19 @@
-import app from "./app";
-import config from "./app/config";
-// import { deleteRejectedDoctors, deleteUnverifiedDoctors } from "./app/lib/cron";
-import { prisma } from "./app/lib/prisma";
-import { redisClient } from "./app/lib/redis";
-import { transporter } from "./app/lib/sendMail";
-import {
-	seedSuperAdmin,
-} from "./app/utils/seed";
+import { app } from "./app.js";
+import { env } from "./config/env.js";
+import { prisma } from "./config/prisma.js";
+import { logger } from "./config/logger.js";
 
-const PORT = config.port;
+const server = app.listen(env.PORT, () => {
+  logger.info({ port: env.PORT }, "Authentication API started");
+});
 
-const main = async () => {
-	try {
-		await prisma.$connect();
-		console.log("Database connected to the successfully.");
+async function shutdown(signal: string): Promise<void> {
+  logger.info({ signal }, "Shutting down");
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
 
-		await redisClient.connect();
-		console.log("REDIS database connected to the successfully.");
-
-		await transporter.verify();
-		console.log("Nodemailer connected successfully.");
-
-		await seedSuperAdmin();
-
-		app.listen(PORT, () => {
-			console.log(`Server is running on port http://localhost:${PORT}`);
-		});
-	} catch (error) {
-		console.error("Error starting the server:", error);
-		await prisma.$disconnect();
-		process.exit(1);
-	}
-};
-
-main();
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));

@@ -1,14 +1,5 @@
-node_modules
+node_modules/
+dist/
 .env
-.env.*
-!.env.example
-dist
-
-/src/generated
-
-# Lock Files
-pnpm-lock.yaml
-yarn.lock
-package-lock.json
-pnpm-workspace.yaml
-.vscode
+*.log
+coverage/
