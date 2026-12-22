@@ -13,12 +13,64 @@ export const Role = {
   SUPER_ADMIN: 'SUPER_ADMIN',
   ORGANIZATION_ADMIN: 'ORGANIZATION_ADMIN',
   RECRUITER: 'RECRUITER',
+  HR: 'HR',
   HIRING_MANAGER: 'HIRING_MANAGER',
   INTERVIEWER: 'INTERVIEWER',
   CANDIDATE: 'CANDIDATE'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
+
+
+export const OrganizationStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DELETED: 'DELETED'
+} as const
+
+export type OrganizationStatus = (typeof OrganizationStatus)[keyof typeof OrganizationStatus]
+
+
+export const DepartmentStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  DELETED: 'DELETED'
+} as const
+
+export type DepartmentStatus = (typeof DepartmentStatus)[keyof typeof DepartmentStatus]
+
+
+export const TeamStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  DELETED: 'DELETED'
+} as const
+
+export type TeamStatus = (typeof TeamStatus)[keyof typeof TeamStatus]
+
+
+export const OrganizationRole = {
+  ORGANIZATION_ADMIN: 'ORGANIZATION_ADMIN',
+  RECRUITER: 'RECRUITER',
+  HR: 'HR',
+  HIRING_MANAGER: 'HIRING_MANAGER',
+  INTERVIEWER: 'INTERVIEWER',
+  CANDIDATE: 'CANDIDATE'
+} as const
+
+export type OrganizationRole = (typeof OrganizationRole)[keyof typeof OrganizationRole]
+
+
+export const InvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
 
 
 export const AccountStatus = {

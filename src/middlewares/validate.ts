@@ -29,3 +29,19 @@ export function validateParams(schema: ZodSchema): RequestHandler {
     next();
   };
 }
+
+export function validateQuery(schema: ZodSchema): RequestHandler {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.query);
+    if (!result.success) {
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join(".") || "query",
+        message: issue.message
+      }));
+      next(new ValidationError(errors));
+      return;
+    }
+    req.query = result.data as Request["query"];
+    next();
+  };
+}

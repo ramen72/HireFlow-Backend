@@ -11,9 +11,46 @@ enum Role {
   SUPER_ADMIN
   ORGANIZATION_ADMIN
   RECRUITER
+  HR
   HIRING_MANAGER
   INTERVIEWER
   CANDIDATE
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum DepartmentStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum TeamStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum OrganizationRole {
+  ORGANIZATION_ADMIN
+  RECRUITER
+  HR
+  HIRING_MANAGER
+  INTERVIEWER
+  CANDIDATE
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXPIRED
 }
 
 enum AccountStatus {
@@ -35,6 +72,13 @@ model User {
   refreshTokens         RefreshToken[]
   passwordResetTokens   PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
+  organizationMemberships OrganizationMember[]
+  organizationsCreated Organization[]
+  departmentsHeaded Department[] @relation("DepartmentHead")
+  teamsLed Team[] @relation("TeamLead")
+  teamMemberships TeamMember[]
+  invitationsSent OrganizationInvitation[] @relation("InvitationInviter")
+  invitationsAccepted OrganizationInvitation[] @relation("InvitationAcceptedUser")
 
   @@index([role])
   @@index([status])
@@ -86,4 +130,140 @@ model EmailVerificationToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model Organization {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String             @unique
+  logo        String?
+  website     String?
+  industry    String?
+  companySize String?
+  description String?
+  phone       String?
+  email       String?
+  address     String?
+  city        String?
+  country     String?
+  status      OrganizationStatus @default(ACTIVE)
+  createdById String             @db.Uuid
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
+
+  createdBy   User                @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  members     OrganizationMember[]
+  departments Department[]
+  teams       Team[]
+  invitations OrganizationInvitation[]
+
+  @@index([status])
+  @@index([createdById])
+  @@index([name])
+  @@index([createdAt])
+}
+
+model OrganizationMember {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  userId         String           @db.Uuid
+  role           OrganizationRole @default(CANDIDATE)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([role])
+}
+
+model Department {
+  id               String            @id @default(uuid()) @db.Uuid
+  organizationId   String            @db.Uuid
+  name             String
+  code             String
+  description      String?
+  departmentHeadId String?           @db.Uuid
+  status           DepartmentStatus  @default(ACTIVE)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  departmentHead User?        @relation("DepartmentHead", fields: [departmentHeadId], references: [id], onDelete: SetNull)
+  teams          Team[]
+  invitations    OrganizationInvitation[]
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@index([departmentHeadId])
+}
+
+model Team {
+  id             String     @id @default(uuid()) @db.Uuid
+  organizationId String     @db.Uuid
+  departmentId   String?    @db.Uuid
+  name           String
+  description    String?
+  teamLeadId     String?    @db.Uuid
+  status         TeamStatus @default(ACTIVE)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  teamLead     User?        @relation("TeamLead", fields: [teamLeadId], references: [id], onDelete: SetNull)
+  members      TeamMember[]
+  invitations  OrganizationInvitation[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, departmentId])
+  @@index([teamLeadId])
+  @@index([status])
+}
+
+model TeamMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  teamId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  email          String
+  invitedById    String           @db.Uuid
+  role           OrganizationRole
+  departmentId   String?          @db.Uuid
+  teamId         String?          @db.Uuid
+  acceptedUserId String?          @db.Uuid
+  tokenHash      String           @unique
+  status         InvitationStatus @default(PENDING)
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Restrict)
+  acceptedUser User?        @relation("InvitationAcceptedUser", fields: [acceptedUserId], references: [id], onDelete: SetNull)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([email])
+  @@index([expiresAt])
+  @@index([invitedById])
 }

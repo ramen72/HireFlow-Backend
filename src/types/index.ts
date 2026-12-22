@@ -2,6 +2,7 @@ export type Role =
   | "SUPER_ADMIN"
   | "ORGANIZATION_ADMIN"
   | "RECRUITER"
+  | "HR"
   | "HIRING_MANAGER"
   | "INTERVIEWER"
   | "CANDIDATE";

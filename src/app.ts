@@ -7,6 +7,10 @@ import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import authRoutes from "./routes/auth.routes.js";
+import organizationRoutes from "./modules/organization/organization.route.js";
+import departmentRoutes from "./modules/department/department.route.js";
+import teamRoutes from "./modules/team/team.route.js";
+import invitationRoutes from "./modules/invitation/invitation.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -17,7 +21,7 @@ app.use(helmet());
 app.use(cors({
   origin: env.FRONTEND_URL,
   credentials: true,
-  methods: ["GET", "POST", "DELETE", "OPTIONS"]
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"]
 }));
 app.use(pinoHttp({ logger }));
 app.use(express.json({ limit: "100kb" }));
@@ -26,7 +30,7 @@ app.use(cookieParser(env.COOKIE_SECRET));
 
 const openApi = {
   openapi: "3.0.3",
-  info: { title: "HireFlow Authentication API", version: "1.0.0" },
+  info: { title: "HireFlow API", version: "1.0.0" },
   servers: [{ url: "/api/v1" }],
   components: {
     securitySchemes: {
@@ -48,11 +52,38 @@ const openApi = {
         responses: { "200": { description: "Authenticated" } }
       }
     },
-    "/auth/me": { get: { summary: "Get current user", security: [{ bearerAuth: [] }], responses: { "200": { description: "Current user" } } } }
+    "/auth/me": { get: { summary: "Get current user", security: [{ bearerAuth: [] }], responses: { "200": { description: "Current user" } } } },
+    "/organizations": {
+      get: { summary: "List organizations", security: [{ bearerAuth: [] }], responses: { "200": { description: "Organization list" } } },
+      post: { summary: "Create organization", security: [{ bearerAuth: [] }], responses: { "201": { description: "Organization created" } } }
+    },
+    "/organizations/{id}": {
+      get: { summary: "Get organization", security: [{ bearerAuth: [] }], responses: { "200": { description: "Organization" } } },
+      patch: { summary: "Update organization", security: [{ bearerAuth: [] }], responses: { "200": { description: "Organization updated" } } },
+      delete: { summary: "Soft delete organization", security: [{ bearerAuth: [] }], responses: { "200": { description: "Organization deleted" } } }
+    },
+    "/departments": {
+      get: { summary: "List departments", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Department list" } } },
+      post: { summary: "Create department", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Department created" } } }
+    },
+    "/teams": {
+      get: { summary: "List teams", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Team list" } } },
+      post: { summary: "Create team", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Team created" } } }
+    },
+    "/invitations": {
+      get: { summary: "List invitations", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Invitation list" } } },
+      post: { summary: "Send invitation", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Invitation sent" } } }
+    },
+    "/invitations/accept": { post: { summary: "Accept invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation accepted" } } } },
+    "/invitations/reject": { post: { summary: "Reject invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation rejected" } } } }
   }
 };
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApi));
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/organizations", organizationRoutes);
+app.use("/api/v1/departments", departmentRoutes);
+app.use("/api/v1/teams", teamRoutes);
+app.use("/api/v1/invitations", invitationRoutes);
 app.use(notFound);
 app.use(errorHandler);
