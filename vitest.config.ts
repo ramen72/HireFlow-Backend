@@ -25,7 +25,10 @@ export default defineConfig({
       ...envResult.parsed,
       NODE_ENV: "test",
       DATABASE_URL: databaseUrl,
-      UPLOAD_DIR: envResult.parsed?.UPLOAD_DIR ?? path.join(os.tmpdir(), "hireflow-test-uploads")
+      UPLOAD_DIR: envResult.parsed?.UPLOAD_DIR ?? path.join(os.tmpdir(), "hireflow-test-uploads"),
+      // Keep the suite deterministic and offline even when .env.test supplies
+      // CLOUDINARY_URL; Cloudinary behavior is covered with an injected fake SDK.
+      STORAGE_PROVIDER: "local"
     },
     setupFiles: ["./tests/setup.ts"]
   }

@@ -10,7 +10,7 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - **Database:** PostgreSQL + Prisma 7
 - **Validation:** Zod 4
 - **Auth:** JWT access/refresh tokens in HTTP-only cookies (Bearer tokens also accepted), bcrypt password hashing
-- **Files:** `StorageProvider` interface with `LocalStorageProvider` (local disk)
+- **Files:** `StorageProvider` interface with `LocalStorageProvider` (local disk) and `CloudinaryStorageProvider` (`cloudinary` SDK, private raw assets)
 - **Email/notifications:** persisted notifications + SMTP adapter (`nodemailer`)
 - **Docs:** Swagger UI at `/api-docs`, OpenAPI paths in `src/app.ts`, `docs/API.md`, Postman collection
 - **Tests:** Vitest + Supertest against a real PostgreSQL test database (`hireflow_test`)
@@ -41,8 +41,8 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 
 ### Candidate profiles and resumes
 - Organization-scoped candidate profiles with search, skill filter, pagination, and soft delete.
-- Resume upload (multipart) with magic-byte validation for PDF/DOC/DOCX, 5 MB size cap, SHA-256 checksum, stored metadata, and file storage behind `StorageProvider`.
-- Resumes are never publicly served; downloads use an authenticated streaming endpoint and cross-tenant/soft-deleted resumes return `404`.
+- Resume upload (multipart) with magic-byte validation for PDF/DOC/DOCX, 5 MB size cap, SHA-256 checksum, stored metadata, and file storage behind `StorageProvider` (`LocalStorageProvider` on disk or `CloudinaryStorageProvider` using raw, authenticated Cloudinary assets).
+- Resumes are never publicly served; downloads use an authenticated streaming endpoint and cross-tenant/soft-deleted resumes return `404`. Cloudinary downloads are fetched server-side through short-lived signed download URLs.
 
 ### Applications, pipeline, and screening
 - Create applications for published jobs and candidates in the same organization.
@@ -98,7 +98,7 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 
 ### Integrations and infrastructure
 - No frontend in this repository.
-- Storage is local filesystem only (`LocalStorageProvider`); S3/Cloudinary adapters are not implemented.
+- Storage supports local filesystem (`LocalStorageProvider`, default when no Cloudinary URL is configured) and Cloudinary (`CloudinaryStorageProvider` via `STORAGE_PROVIDER=cloudinary` and `CLOUDINARY_URL`); S3/GCS adapters are not implemented. Cloudinary resumes are uploaded as `raw`/`authenticated` assets (not public delivery URLs) with server-generated keys; existence checks use the Admin API and downloads use short-lived signed URLs fetched server-side.
 - Email is SMTP only; no external provider such as Resend/SES and no email templates beyond notification content.
 - No Google Calendar sync or automatic meeting-link generation.
 - No Redis, job queue, or distributed workers. Job expiry and reminder schedulers are in-process timers started by `server.ts`.
@@ -110,7 +110,7 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 
 ## Getting started
 
-1. Copy `.env.example` to `.env` and configure PostgreSQL, JWT, cookies, SMTP, and upload settings.
+1. Copy `.env.example` to `.env` and configure PostgreSQL, JWT, cookies, SMTP, and upload settings. `STORAGE_PROVIDER` is `local` (files under `UPLOAD_DIR`) or `cloudinary` (requires a valid `CLOUDINARY_URL`; when `STORAGE_PROVIDER` is omitted, Cloudinary is selected if `CLOUDINARY_URL` is set, otherwise local).
 2. Install dependencies:
 
    ```bash

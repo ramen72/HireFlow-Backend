@@ -17,7 +17,9 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASS: z.string().optional().default(""),
   EMAIL_FROM: z.string().min(1),
-  UPLOAD_DIR: z.string().min(1).default("uploads")
+  UPLOAD_DIR: z.string().min(1).default("uploads"),
+  STORAGE_PROVIDER: z.enum(["local", "cloudinary"]).optional(),
+  CLOUDINARY_URL: z.string().trim().optional()
 });
 
 export const env = envSchema.parse(process.env);
