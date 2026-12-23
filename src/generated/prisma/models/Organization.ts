@@ -295,6 +295,8 @@ export type OrganizationWhereInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryListRelationFilter
   candidates?: Prisma.CandidateProfileListRelationFilter
   resumes?: Prisma.ResumeListRelationFilter
+  applications?: Prisma.ApplicationListRelationFilter
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -325,6 +327,8 @@ export type OrganizationOrderByWithRelationInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryOrderByRelationAggregateInput
   candidates?: Prisma.CandidateProfileOrderByRelationAggregateInput
   resumes?: Prisma.ResumeOrderByRelationAggregateInput
+  applications?: Prisma.ApplicationOrderByRelationAggregateInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -358,6 +362,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   jobStatusHistories?: Prisma.JobStatusHistoryListRelationFilter
   candidates?: Prisma.CandidateProfileListRelationFilter
   resumes?: Prisma.ResumeListRelationFilter
+  applications?: Prisma.ApplicationListRelationFilter
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -435,6 +441,8 @@ export type OrganizationCreateInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -464,6 +472,8 @@ export type OrganizationUncheckedCreateInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -493,6 +503,8 @@ export type OrganizationUpdateInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -522,6 +534,8 @@ export type OrganizationUncheckedUpdateInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -822,6 +836,34 @@ export type OrganizationUpdateOneRequiredWithoutResumesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutResumesInput, Prisma.OrganizationUpdateWithoutResumesInput>, Prisma.OrganizationUncheckedUpdateWithoutResumesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutApplicationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationsInput, Prisma.OrganizationUncheckedCreateWithoutApplicationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApplicationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutApplicationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationsInput, Prisma.OrganizationUncheckedCreateWithoutApplicationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApplicationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutApplicationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutApplicationsInput, Prisma.OrganizationUpdateWithoutApplicationsInput>, Prisma.OrganizationUncheckedUpdateWithoutApplicationsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutApplicationStatusHistoriesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApplicationStatusHistoriesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutApplicationStatusHistoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApplicationStatusHistoriesInput
+  upsert?: Prisma.OrganizationUpsertWithoutApplicationStatusHistoriesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUpdateWithoutApplicationStatusHistoriesInput>, Prisma.OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput>
+}
+
 export type OrganizationCreateWithoutCreatedByInput = {
   id?: string
   name: string
@@ -848,6 +890,8 @@ export type OrganizationCreateWithoutCreatedByInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCreatedByInput = {
@@ -876,6 +920,8 @@ export type OrganizationUncheckedCreateWithoutCreatedByInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCreatedByInput = {
@@ -954,6 +1000,8 @@ export type OrganizationCreateWithoutMembersInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembersInput = {
@@ -982,6 +1030,8 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembersInput = {
@@ -1026,6 +1076,8 @@ export type OrganizationUpdateWithoutMembersInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembersInput = {
@@ -1054,6 +1106,8 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDepartmentsInput = {
@@ -1082,6 +1136,8 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
@@ -1110,6 +1166,8 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDepartmentsInput = {
@@ -1154,6 +1212,8 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
@@ -1182,6 +1242,8 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTeamsInput = {
@@ -1210,6 +1272,8 @@ export type OrganizationCreateWithoutTeamsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTeamsInput = {
@@ -1238,6 +1302,8 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTeamsInput = {
@@ -1282,6 +1348,8 @@ export type OrganizationUpdateWithoutTeamsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTeamsInput = {
@@ -1310,6 +1378,8 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -1338,6 +1408,8 @@ export type OrganizationCreateWithoutInvitationsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -1366,6 +1438,8 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -1410,6 +1484,8 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -1438,6 +1514,8 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutJobsInput = {
@@ -1466,6 +1544,8 @@ export type OrganizationCreateWithoutJobsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutJobsInput = {
@@ -1494,6 +1574,8 @@ export type OrganizationUncheckedCreateWithoutJobsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutJobsInput = {
@@ -1538,6 +1620,8 @@ export type OrganizationUpdateWithoutJobsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutJobsInput = {
@@ -1566,6 +1650,8 @@ export type OrganizationUncheckedUpdateWithoutJobsInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutJobStatusHistoriesInput = {
@@ -1594,6 +1680,8 @@ export type OrganizationCreateWithoutJobStatusHistoriesInput = {
   jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutJobStatusHistoriesInput = {
@@ -1622,6 +1710,8 @@ export type OrganizationUncheckedCreateWithoutJobStatusHistoriesInput = {
   jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutJobStatusHistoriesInput = {
@@ -1666,6 +1756,8 @@ export type OrganizationUpdateWithoutJobStatusHistoriesInput = {
   jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutJobStatusHistoriesInput = {
@@ -1694,6 +1786,8 @@ export type OrganizationUncheckedUpdateWithoutJobStatusHistoriesInput = {
   jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCandidatesInput = {
@@ -1722,6 +1816,8 @@ export type OrganizationCreateWithoutCandidatesInput = {
   jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCandidatesInput = {
@@ -1750,6 +1846,8 @@ export type OrganizationUncheckedCreateWithoutCandidatesInput = {
   jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCandidatesInput = {
@@ -1794,6 +1892,8 @@ export type OrganizationUpdateWithoutCandidatesInput = {
   jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCandidatesInput = {
@@ -1822,6 +1922,8 @@ export type OrganizationUncheckedUpdateWithoutCandidatesInput = {
   jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutResumesInput = {
@@ -1850,6 +1952,8 @@ export type OrganizationCreateWithoutResumesInput = {
   jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
   jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutResumesInput = {
@@ -1878,6 +1982,8 @@ export type OrganizationUncheckedCreateWithoutResumesInput = {
   jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutResumesInput = {
@@ -1922,6 +2028,8 @@ export type OrganizationUpdateWithoutResumesInput = {
   jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutResumesInput = {
@@ -1950,6 +2058,280 @@ export type OrganizationUncheckedUpdateWithoutResumesInput = {
   jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutApplicationsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutApplicationsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutApplicationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationsInput, Prisma.OrganizationUncheckedCreateWithoutApplicationsInput>
+}
+
+export type OrganizationUpsertWithoutApplicationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutApplicationsInput, Prisma.OrganizationUncheckedUpdateWithoutApplicationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationsInput, Prisma.OrganizationUncheckedCreateWithoutApplicationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutApplicationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutApplicationsInput, Prisma.OrganizationUncheckedUpdateWithoutApplicationsInput>
+}
+
+export type OrganizationUpdateWithoutApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutApplicationStatusHistoriesInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutApplicationStatusHistoriesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput>
+}
+
+export type OrganizationUpsertWithoutApplicationStatusHistoriesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutApplicationStatusHistoriesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutApplicationStatusHistoriesInput, Prisma.OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput>
+}
+
+export type OrganizationUpdateWithoutApplicationStatusHistoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyCreatedByInput = {
@@ -1998,6 +2380,8 @@ export type OrganizationUpdateWithoutCreatedByInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCreatedByInput = {
@@ -2026,6 +2410,8 @@ export type OrganizationUncheckedUpdateWithoutCreatedByInput = {
   jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2062,6 +2448,8 @@ export type OrganizationCountOutputType = {
   jobStatusHistories: number
   candidates: number
   resumes: number
+  applications: number
+  applicationStatusHistories: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2073,6 +2461,8 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   jobStatusHistories?: boolean | OrganizationCountOutputTypeCountJobStatusHistoriesArgs
   candidates?: boolean | OrganizationCountOutputTypeCountCandidatesArgs
   resumes?: boolean | OrganizationCountOutputTypeCountResumesArgs
+  applications?: boolean | OrganizationCountOutputTypeCountApplicationsArgs
+  applicationStatusHistories?: boolean | OrganizationCountOutputTypeCountApplicationStatusHistoriesArgs
 }
 
 /**
@@ -2141,6 +2531,20 @@ export type OrganizationCountOutputTypeCountResumesArgs<ExtArgs extends runtime.
   where?: Prisma.ResumeWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApplicationWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountApplicationStatusHistoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApplicationStatusHistoryWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2170,6 +2574,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   jobStatusHistories?: boolean | Prisma.Organization$jobStatusHistoriesArgs<ExtArgs>
   candidates?: boolean | Prisma.Organization$candidatesArgs<ExtArgs>
   resumes?: boolean | Prisma.Organization$resumesArgs<ExtArgs>
+  applications?: boolean | Prisma.Organization$applicationsArgs<ExtArgs>
+  applicationStatusHistories?: boolean | Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -2249,6 +2655,8 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   jobStatusHistories?: boolean | Prisma.Organization$jobStatusHistoriesArgs<ExtArgs>
   candidates?: boolean | Prisma.Organization$candidatesArgs<ExtArgs>
   resumes?: boolean | Prisma.Organization$resumesArgs<ExtArgs>
+  applications?: boolean | Prisma.Organization$applicationsArgs<ExtArgs>
+  applicationStatusHistories?: boolean | Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2270,6 +2678,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     jobStatusHistories: Prisma.$JobStatusHistoryPayload<ExtArgs>[]
     candidates: Prisma.$CandidateProfilePayload<ExtArgs>[]
     resumes: Prisma.$ResumePayload<ExtArgs>[]
+    applications: Prisma.$ApplicationPayload<ExtArgs>[]
+    applicationStatusHistories: Prisma.$ApplicationStatusHistoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2693,6 +3103,8 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   jobStatusHistories<T extends Prisma.Organization$jobStatusHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$jobStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   candidates<T extends Prisma.Organization$candidatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$candidatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CandidateProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   resumes<T extends Prisma.Organization$resumesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$resumesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  applications<T extends Prisma.Organization$applicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$applicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  applicationStatusHistories<T extends Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3330,6 +3742,54 @@ export type Organization$resumesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ResumeScalarFieldEnum | Prisma.ResumeScalarFieldEnum[]
+}
+
+/**
+ * Organization.applications
+ */
+export type Organization$applicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Application
+   */
+  select?: Prisma.ApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Application
+   */
+  omit?: Prisma.ApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApplicationInclude<ExtArgs> | null
+  where?: Prisma.ApplicationWhereInput
+  orderBy?: Prisma.ApplicationOrderByWithRelationInput | Prisma.ApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.ApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApplicationScalarFieldEnum | Prisma.ApplicationScalarFieldEnum[]
+}
+
+/**
+ * Organization.applicationStatusHistories
+ */
+export type Organization$applicationStatusHistoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApplicationStatusHistory
+   */
+  select?: Prisma.ApplicationStatusHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApplicationStatusHistory
+   */
+  omit?: Prisma.ApplicationStatusHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApplicationStatusHistoryInclude<ExtArgs> | null
+  where?: Prisma.ApplicationStatusHistoryWhereInput
+  orderBy?: Prisma.ApplicationStatusHistoryOrderByWithRelationInput | Prisma.ApplicationStatusHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.ApplicationStatusHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApplicationStatusHistoryScalarFieldEnum | Prisma.ApplicationStatusHistoryScalarFieldEnum[]
 }
 
 /**

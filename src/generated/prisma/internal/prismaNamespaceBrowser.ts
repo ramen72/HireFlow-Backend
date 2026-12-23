@@ -64,7 +64,9 @@ export const ModelName = {
   Job: 'Job',
   JobStatusHistory: 'JobStatusHistory',
   CandidateProfile: 'CandidateProfile',
-  Resume: 'Resume'
+  Resume: 'Resume',
+  Application: 'Application',
+  ApplicationStatusHistory: 'ApplicationStatusHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -315,6 +317,41 @@ export const ResumeScalarFieldEnum = {
 } as const
 
 export type ResumeScalarFieldEnum = (typeof ResumeScalarFieldEnum)[keyof typeof ResumeScalarFieldEnum]
+
+
+export const ApplicationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  jobId: 'jobId',
+  candidateId: 'candidateId',
+  createdById: 'createdById',
+  status: 'status',
+  source: 'source',
+  coverLetter: 'coverLetter',
+  notes: 'notes',
+  hiredAt: 'hiredAt',
+  rejectedAt: 'rejectedAt',
+  withdrawnAt: 'withdrawnAt',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ApplicationScalarFieldEnum = (typeof ApplicationScalarFieldEnum)[keyof typeof ApplicationScalarFieldEnum]
+
+
+export const ApplicationStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  applicationId: 'applicationId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedById: 'changedById',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type ApplicationStatusHistoryScalarFieldEnum = (typeof ApplicationStatusHistoryScalarFieldEnum)[keyof typeof ApplicationStatusHistoryScalarFieldEnum]
 
 
 export const SortOrder = {

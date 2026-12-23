@@ -82,6 +82,8 @@ model User {
   jobsCreated Job[] @relation("JobCreator")
   jobStatusChanges JobStatusHistory[] @relation("JobStatusChangedBy")
   uploadedResumes Resume[] @relation("ResumeUploader")
+  applicationsCreated Application[] @relation("ApplicationCreator")
+  applicationStatusChanges ApplicationStatusHistory[] @relation("ApplicationStatusChangedBy")
 
   @@index([role])
   @@index([status])
@@ -164,6 +166,8 @@ model Organization {
   jobStatusHistories JobStatusHistory[]
   candidates  CandidateProfile[]
   resumes     Resume[]
+  applications Application[]
+  applicationStatusHistories ApplicationStatusHistory[]
 
   @@index([status])
   @@index([createdById])
@@ -327,6 +331,7 @@ model Job {
   department    Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   team          Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
   statusHistory JobStatusHistory[]
+  applications  Application[]
 
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
@@ -380,6 +385,7 @@ model CandidateProfile {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   resumes      Resume[]
+  applications Application[]
 
   @@unique([organizationId, email])
   @@index([organizationId, status])
@@ -407,4 +413,65 @@ model Resume {
   @@index([organizationId, candidateId])
   @@index([candidateId])
   @@index([uploadedById])
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SCREENING
+  SHORTLISTED
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+  WITHDRAWN
+  DELETED
+}
+
+model Application {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  jobId          String            @db.Uuid
+  candidateId    String            @db.Uuid
+  createdById    String            @db.Uuid
+  status         ApplicationStatus @default(APPLIED)
+  source         String?
+  coverLetter    String?
+  notes          String?
+  hiredAt        DateTime?
+  rejectedAt     DateTime?
+  withdrawnAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization  Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job           Job                          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate     CandidateProfile             @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdBy     User                         @relation("ApplicationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  statusHistory ApplicationStatusHistory[]
+
+  @@unique([organizationId, jobId, candidateId])
+  @@index([organizationId, status])
+  @@index([organizationId, jobId, status])
+  @@index([organizationId, candidateId])
+  @@index([createdById])
+}
+
+model ApplicationStatusHistory {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  applicationId  String            @db.Uuid
+  fromStatus     ApplicationStatus?
+  toStatus       ApplicationStatus
+  changedById    String?           @db.Uuid
+  note           String?
+  createdAt      DateTime          @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  application  Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedBy    User?        @relation("ApplicationStatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([changedById])
 }

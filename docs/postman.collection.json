@@ -14,7 +14,8 @@
     { "key": "invitationToken", "value": "" },
     { "key": "jobId", "value": "" },
     { "key": "candidateId", "value": "" },
-    { "key": "resumeId", "value": "" }
+    { "key": "resumeId", "value": "" },
+    { "key": "applicationId", "value": "" }
   ],
   "item": [
     {
@@ -444,6 +445,70 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
             "url": "{{baseUrl}}/candidates/{{candidateId}}/resumes/{{resumeId}}/download"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "Create Application",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications",
+            "body": { "mode": "raw", "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"candidateId\": \"{{candidateId}}\",\n  \"source\": \"Careers Page\",\n  \"coverLetter\": \"Excited to apply.\"\n}" }
+          }
+        },
+        {
+          "name": "List Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/applications?page=1&limit=20&jobId={{jobId}}&candidateId={{candidateId}}&status=APPLIED"
+          }
+        },
+        {
+          "name": "Get Job Pipeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/applications/pipeline?jobId={{jobId}}"
+          }
+        },
+        {
+          "name": "Get Application",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}"
+          }
+        },
+        {
+          "name": "Update Application",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Follow up next week\",\n  \"source\": \"Referral\"\n}" }
+          }
+        },
+        {
+          "name": "Change Application Stage",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/stage",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"note\": \"Strong backend profile\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Application",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}"
           }
         }
       ]

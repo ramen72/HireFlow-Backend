@@ -35,3 +35,21 @@ All candidate endpoints require authentication and an organization context (`x-o
 | GET | `/candidates/:id/resumes/:resumeId/download` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Authenticated file stream from storage with `Content-Type`, `Content-Length`, `Content-Disposition: attachment`; never publicly static. Missing/cross-tenant/soft-deleted resume returns 404. |
 
 Candidate responses: create/update/get return `{ candidate }` (`get` includes `resumes`); list returns `{ items, pagination }`; resume upload returns `{ resume }`.
+
+## Application Pipeline
+
+All application endpoints require authentication and an organization context (`x-organization-id`). Cross-tenant application ids resolve as 404; wrong organization context resolves as 403.
+
+| Method | Path | Access (organization role) | Description |
+|---|---|---|---|
+| POST | `/applications` | ORGANIZATION_ADMIN, RECRUITER, HR | Create an application for a PUBLISHED (non-expired, non-deleted) job and non-deleted candidate in the same organization; starts in `APPLIED` and records initial status history. Duplicate candidate+job (including soft-deleted) returns 409; invalid/foreign job or candidate returns 409. |
+| GET | `/applications` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | List non-deleted applications. Query: `page` (default 1), `limit` (1-100, default 20), `status` (any stage except DELETED), `jobId`, `candidateId`. |
+| GET | `/applications/pipeline` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Kanban view for a job (`jobId` query required, job must belong to org or 404). Returns `{ stages: [{ status, count, applications }] }` in order APPLIED, SCREENING, SHORTLISTED, INTERVIEW, OFFER, HIRED, REJECTED, WITHDRAWN (empty columns included, deleted excluded). |
+| GET | `/applications/:id` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Get application with append-only `statusHistory` ordered oldest-to-newest. |
+| PATCH | `/applications/:id` | ORGANIZATION_ADMIN, RECRUITER, HR | Update `notes`, `source`, `coverLetter` (nullable to clear); strict schema rejects other keys such as `status` with 400. No history row added. |
+| POST | `/applications/:id/stage` | ORGANIZATION_ADMIN, RECRUITER, HR | Move stage. Body: `status` (pipeline stage, not DELETED), optional `note` (max 1000). Records history row with actor + note; sets `hiredAt`/`rejectedAt`/`withdrawnAt` for terminal stages. Invalid transitions/same stage/terminal moves return 409. |
+| DELETE | `/applications/:id` | ORGANIZATION_ADMIN | Soft delete (status DELETED + deletedAt) and append `previous -> DELETED` history row; hidden from list/get/pipeline. |
+
+Application stages: `APPLIED`, `SCREENING`, `SHORTLISTED`, `INTERVIEW`, `OFFER`, `HIRED`, `REJECTED`, `WITHDRAWN` (`DELETED` only via soft delete). Allowed moves: APPLIED -> SCREENING/SHORTLISTED/REJECTED/WITHDRAWN; SCREENING -> SHORTLISTED/REJECTED/WITHDRAWN; SHORTLISTED -> INTERVIEW/OFFER/HIRED/REJECTED/WITHDRAWN; INTERVIEW -> OFFER/HIRED/REJECTED/WITHDRAWN; OFFER -> HIRED/REJECTED/WITHDRAWN. HIRED/REJECTED/WITHDRAWN are terminal.
+
+Application responses: create/update/stage return `{ application }`; get returns `{ application }` with `statusHistory`; list returns `{ items, pagination }`; pipeline returns `{ stages }`; delete returns `{}`. Status history rows are append-only and never rewritten.

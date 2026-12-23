@@ -111,3 +111,13 @@ export type CandidateProfile = Prisma.CandidateProfileModel
  * 
  */
 export type Resume = Prisma.ResumeModel
+/**
+ * Model Application
+ * 
+ */
+export type Application = Prisma.ApplicationModel
+/**
+ * Model ApplicationStatusHistory
+ * 
+ */
+export type ApplicationStatusHistory = Prisma.ApplicationStatusHistoryModel

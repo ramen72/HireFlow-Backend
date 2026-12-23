@@ -1,0 +1,232 @@
+import type { Prisma } from "../../generated/prisma/client.js";
+import { prisma } from "../../config/prisma.js";
+import { ConflictError, NotFoundError } from "../../utils/errors.js";
+import { APPLICATION_PIPELINE_ORDER } from "./application.validation.js";
+
+type PipelineStatus = (typeof APPLICATION_PIPELINE_ORDER)[number];
+type ApplicationStatus = PipelineStatus | "DELETED";
+
+interface ApplicationInput {
+  source?: string | null;
+  coverLetter?: string | null;
+  notes?: string | null;
+}
+
+interface CreateApplicationInput {
+  jobId: string;
+  candidateId: string;
+  source?: string;
+  coverLetter?: string;
+}
+
+const nextStages: Record<PipelineStatus, readonly PipelineStatus[]> = {
+  APPLIED: ["SCREENING", "SHORTLISTED", "REJECTED", "WITHDRAWN"],
+  SCREENING: ["SHORTLISTED", "REJECTED", "WITHDRAWN"],
+  SHORTLISTED: ["INTERVIEW", "OFFER", "HIRED", "REJECTED", "WITHDRAWN"],
+  INTERVIEW: ["OFFER", "HIRED", "REJECTED", "WITHDRAWN"],
+  OFFER: ["HIRED", "REJECTED", "WITHDRAWN"],
+  HIRED: [],
+  REJECTED: [],
+  WITHDRAWN: []
+};
+
+function historyData(
+  organizationId: string,
+  applicationId: string,
+  fromStatus: ApplicationStatus | null,
+  toStatus: ApplicationStatus,
+  changedById: string | null,
+  note: string | null
+) {
+  return { organizationId, applicationId, fromStatus, toStatus, changedById, note };
+}
+
+async function findApplication(organizationId: string, id: string) {
+  const application = await prisma.application.findFirst({
+    where: { id, organizationId, deletedAt: null, status: { not: "DELETED" } }
+  });
+  if (!application) throw new NotFoundError("Application not found");
+  return application;
+}
+
+async function validateApplicationReferences(organizationId: string, jobId: string, candidateId: string) {
+  const job = await prisma.job.findFirst({
+    where: { id: jobId, organizationId, deletedAt: null, status: { not: "DELETED" } },
+    select: { id: true, status: true, expiresAt: true }
+  });
+  if (!job) throw new ConflictError("Job must belong to this organization and not be deleted");
+  const isExpired = job.expiresAt != null && job.expiresAt.getTime() <= Date.now();
+  if (job.status !== "PUBLISHED" || isExpired) {
+    throw new ConflictError("Only published jobs accept applications");
+  }
+
+  const candidate = await prisma.candidateProfile.findFirst({
+    where: { id: candidateId, organizationId, deletedAt: null, status: { not: "DELETED" } },
+    select: { id: true }
+  });
+  if (!candidate) throw new ConflictError("Candidate must belong to this organization and not be deleted");
+}
+
+export const applicationService = {
+  async create(organizationId: string, userId: string, input: CreateApplicationInput) {
+    await validateApplicationReferences(organizationId, input.jobId, input.candidateId);
+
+    const existing = await prisma.application.findFirst({
+      where: { organizationId, jobId: input.jobId, candidateId: input.candidateId },
+      select: { id: true }
+    });
+    if (existing) throw new ConflictError("Candidate has already applied to this job");
+
+    return prisma.$transaction(async (tx) => {
+      const application = await tx.application.create({
+        data: {
+          organizationId,
+          jobId: input.jobId,
+          candidateId: input.candidateId,
+          createdById: userId,
+          status: "APPLIED",
+          ...(input.source !== undefined ? { source: input.source } : {}),
+          ...(input.coverLetter !== undefined ? { coverLetter: input.coverLetter } : {})
+        }
+      });
+      await tx.applicationStatusHistory.create({
+        data: historyData(organizationId, application.id, null, "APPLIED", userId, null)
+      });
+      return application;
+    });
+  },
+
+  async list(
+    organizationId: string,
+    query: {
+      page: number;
+      limit: number;
+      status?: PipelineStatus;
+      jobId?: string;
+      candidateId?: string;
+    }
+  ) {
+    const where: Prisma.ApplicationWhereInput = {
+      organizationId,
+      deletedAt: null,
+      status: query.status ? query.status : { not: "DELETED" },
+      ...(query.jobId ? { jobId: query.jobId } : {}),
+      ...(query.candidateId ? { candidateId: query.candidateId } : {})
+    };
+    const [items, total] = await Promise.all([
+      prisma.application.findMany({
+        where,
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        orderBy: { createdAt: "desc" }
+      }),
+      prisma.application.count({ where })
+    ]);
+    return {
+      items,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit)
+      }
+    };
+  },
+
+  async pipeline(organizationId: string, jobId: string) {
+    const job = await prisma.job.findFirst({
+      where: { id: jobId, organizationId, deletedAt: null, status: { not: "DELETED" } },
+      select: { id: true }
+    });
+    if (!job) throw new NotFoundError("Job not found");
+
+    const applications = await prisma.application.findMany({
+      where: { organizationId, jobId, deletedAt: null, status: { not: "DELETED" } },
+      orderBy: { createdAt: "desc" }
+    });
+    const grouped = new Map<PipelineStatus, typeof applications>();
+    for (const status of APPLICATION_PIPELINE_ORDER) grouped.set(status, []);
+    for (const application of applications) {
+      if (application.status === "DELETED") continue;
+      grouped.get(application.status)?.push(application);
+    }
+    return {
+      stages: APPLICATION_PIPELINE_ORDER.map((status) => {
+        const stageApplications = grouped.get(status) ?? [];
+        return { status, count: stageApplications.length, applications: stageApplications };
+      })
+    };
+  },
+
+  async get(organizationId: string, id: string) {
+    const application = await prisma.application.findFirst({
+      where: { id, organizationId, deletedAt: null, status: { not: "DELETED" } },
+      include: { statusHistory: { orderBy: { createdAt: "asc" } } }
+    });
+    if (!application) throw new NotFoundError("Application not found");
+    return application;
+  },
+
+  async update(organizationId: string, id: string, input: ApplicationInput) {
+    await findApplication(organizationId, id);
+    const data: Prisma.ApplicationUncheckedUpdateInput = {};
+    if (input.source !== undefined) data.source = input.source;
+    if (input.coverLetter !== undefined) data.coverLetter = input.coverLetter;
+    if (input.notes !== undefined) data.notes = input.notes;
+    return prisma.application.update({ where: { id }, data });
+  },
+
+  async changeStage(
+    organizationId: string,
+    userId: string,
+    id: string,
+    input: { status: PipelineStatus; note?: string }
+  ) {
+    const existing = await findApplication(organizationId, id);
+    if (existing.status === "DELETED") throw new NotFoundError("Application not found");
+    const allowed = nextStages[existing.status];
+    if (!allowed.includes(input.status)) {
+      throw new ConflictError(`Cannot move application from ${existing.status} to ${input.status}`);
+    }
+
+    const now = new Date();
+    const data: Prisma.ApplicationUncheckedUpdateInput = { status: input.status };
+    if (input.status === "HIRED") data.hiredAt = now;
+    if (input.status === "REJECTED") data.rejectedAt = now;
+    if (input.status === "WITHDRAWN") data.withdrawnAt = now;
+
+    return prisma.$transaction(async (tx) => {
+      const result = await tx.application.updateMany({
+        where: { id, organizationId, status: existing.status, deletedAt: null },
+        data
+      });
+      if (result.count === 0) throw new ConflictError("Application stage changed concurrently");
+      await tx.applicationStatusHistory.create({
+        data: historyData(
+          organizationId,
+          id,
+          existing.status,
+          input.status,
+          userId,
+          input.note !== undefined ? input.note : null
+        )
+      });
+      return tx.application.findUniqueOrThrow({ where: { id } });
+    });
+  },
+
+  async remove(organizationId: string, userId: string, id: string) {
+    const existing = await findApplication(organizationId, id);
+    return prisma.$transaction(async (tx) => {
+      const result = await tx.application.updateMany({
+        where: { id, organizationId, status: existing.status, deletedAt: null },
+        data: { status: "DELETED", deletedAt: new Date() }
+      });
+      if (result.count === 0) throw new ConflictError("Application changed concurrently");
+      await tx.applicationStatusHistory.create({
+        data: historyData(organizationId, id, existing.status, "DELETED", userId, null)
+      });
+      return tx.application.findUniqueOrThrow({ where: { id } });
+    });
+  }
+};

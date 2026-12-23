@@ -13,6 +13,7 @@ import teamRoutes from "./modules/team/team.route.js";
 import invitationRoutes from "./modules/invitation/invitation.route.js";
 import jobRoutes from "./modules/job/job.route.js";
 import candidateRoutes from "./modules/candidate/candidate.route.js";
+import applicationRoutes from "./modules/application/application.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -107,6 +108,21 @@ const openApi = {
     },
     "/candidates/{id}/resumes/{resumeId}/download": {
       get: { summary: "Download candidate resume via authenticated stream", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }, { name: "resumeId", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Resume file stream" } } }
+    },
+    "/applications": {
+      get: { summary: "List applications", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application list" } } },
+      post: { summary: "Create application", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Application created" }, "409": { description: "Job/candidate invalid or duplicate" } } }
+    },
+    "/applications/pipeline": {
+      get: { summary: "Kanban pipeline grouped by stage for a job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "jobId", in: "query", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Pipeline stages" } } }
+    },
+    "/applications/{id}": {
+      get: { summary: "Get application with status history", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application detail" } } },
+      patch: { summary: "Update application notes/source/cover letter", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application updated" } } },
+      delete: { summary: "Soft delete application", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application deleted" } } }
+    },
+    "/applications/{id}/stage": {
+      post: { summary: "Change application pipeline stage", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application stage updated" }, "409": { description: "Invalid stage transition" } } }
     }
   }
 };
@@ -119,5 +135,6 @@ app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
 app.use("/api/v1/jobs", jobRoutes);
 app.use("/api/v1/candidates", candidateRoutes);
+app.use("/api/v1/applications", applicationRoutes);
 app.use(notFound);
 app.use(errorHandler);
