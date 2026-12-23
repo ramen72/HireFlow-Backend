@@ -12,6 +12,7 @@ import departmentRoutes from "./modules/department/department.route.js";
 import teamRoutes from "./modules/team/team.route.js";
 import invitationRoutes from "./modules/invitation/invitation.route.js";
 import jobRoutes from "./modules/job/job.route.js";
+import candidateRoutes from "./modules/candidate/candidate.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -91,6 +92,21 @@ const openApi = {
     },
     "/jobs/{id}/close": {
       post: { summary: "Close job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job closed" } } }
+    },
+    "/candidates": {
+      get: { summary: "List candidates", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate list" } } },
+      post: { summary: "Create candidate profile", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Candidate created" } } }
+    },
+    "/candidates/{id}": {
+      get: { summary: "Get candidate profile with resumes", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate detail" } } },
+      patch: { summary: "Update candidate profile", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate updated" } } },
+      delete: { summary: "Soft delete candidate", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate deleted" } } }
+    },
+    "/candidates/{id}/resumes": {
+      post: { summary: "Upload candidate resume (multipart field 'resume'; PDF/DOC/DOCX; 5MB max)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Resume uploaded" }, "400": { description: "Invalid file" }, "413": { description: "File too large" } } }
+    },
+    "/candidates/{id}/resumes/{resumeId}/download": {
+      get: { summary: "Download candidate resume via authenticated stream", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }, { name: "resumeId", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Resume file stream" } } }
     }
   }
 };
@@ -102,5 +118,6 @@ app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
 app.use("/api/v1/jobs", jobRoutes);
+app.use("/api/v1/candidates", candidateRoutes);
 app.use(notFound);
 app.use(errorHandler);

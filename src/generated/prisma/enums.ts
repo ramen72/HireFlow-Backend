@@ -111,3 +111,12 @@ export const WorkMode = {
 } as const
 
 export type WorkMode = (typeof WorkMode)[keyof typeof WorkMode]
+
+
+export const CandidateStatus = {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+  DELETED: 'DELETED'
+} as const
+
+export type CandidateStatus = (typeof CandidateStatus)[keyof typeof CandidateStatus]

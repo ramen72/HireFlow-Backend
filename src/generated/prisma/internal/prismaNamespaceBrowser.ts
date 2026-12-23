@@ -62,7 +62,9 @@ export const ModelName = {
   TeamMember: 'TeamMember',
   OrganizationInvitation: 'OrganizationInvitation',
   Job: 'Job',
-  JobStatusHistory: 'JobStatusHistory'
+  JobStatusHistory: 'JobStatusHistory',
+  CandidateProfile: 'CandidateProfile',
+  Resume: 'Resume'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -274,6 +276,45 @@ export const JobStatusHistoryScalarFieldEnum = {
 } as const
 
 export type JobStatusHistoryScalarFieldEnum = (typeof JobStatusHistoryScalarFieldEnum)[keyof typeof JobStatusHistoryScalarFieldEnum]
+
+
+export const CandidateProfileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  fullName: 'fullName',
+  email: 'email',
+  phone: 'phone',
+  location: 'location',
+  headline: 'headline',
+  summary: 'summary',
+  skills: 'skills',
+  experienceYears: 'experienceYears',
+  linkedinUrl: 'linkedinUrl',
+  portfolioUrl: 'portfolioUrl',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type CandidateProfileScalarFieldEnum = (typeof CandidateProfileScalarFieldEnum)[keyof typeof CandidateProfileScalarFieldEnum]
+
+
+export const ResumeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  candidateId: 'candidateId',
+  uploadedById: 'uploadedById',
+  storageKey: 'storageKey',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  checksumSha256: 'checksumSha256',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type ResumeScalarFieldEnum = (typeof ResumeScalarFieldEnum)[keyof typeof ResumeScalarFieldEnum]
 
 
 export const SortOrder = {

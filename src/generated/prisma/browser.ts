@@ -77,3 +77,13 @@ export type Job = Prisma.JobModel
  * 
  */
 export type JobStatusHistory = Prisma.JobStatusHistoryModel
+/**
+ * Model CandidateProfile
+ * 
+ */
+export type CandidateProfile = Prisma.CandidateProfileModel
+/**
+ * Model Resume
+ * 
+ */
+export type Resume = Prisma.ResumeModel

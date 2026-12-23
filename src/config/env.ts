@@ -16,7 +16,8 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASS: z.string().optional().default(""),
-  EMAIL_FROM: z.string().min(1)
+  EMAIL_FROM: z.string().min(1),
+  UPLOAD_DIR: z.string().min(1).default("uploads")
 });
 
 export const env = envSchema.parse(process.env);

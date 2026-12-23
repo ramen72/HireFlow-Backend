@@ -4,6 +4,8 @@ dist/
 .env.test
 *.log
 coverage/
+uploads/
+uploads-test/
 generated/
 package-lock.json
 output.txt

@@ -1,3 +1,4 @@
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
@@ -23,7 +24,8 @@ export default defineConfig({
     env: {
       ...envResult.parsed,
       NODE_ENV: "test",
-      DATABASE_URL: databaseUrl
+      DATABASE_URL: databaseUrl,
+      UPLOAD_DIR: envResult.parsed?.UPLOAD_DIR ?? path.join(os.tmpdir(), "hireflow-test-uploads")
     },
     setupFiles: ["./tests/setup.ts"]
   }

@@ -81,6 +81,7 @@ model User {
   invitationsAccepted OrganizationInvitation[] @relation("InvitationAcceptedUser")
   jobsCreated Job[] @relation("JobCreator")
   jobStatusChanges JobStatusHistory[] @relation("JobStatusChangedBy")
+  uploadedResumes Resume[] @relation("ResumeUploader")
 
   @@index([role])
   @@index([status])
@@ -161,6 +162,8 @@ model Organization {
   invitations OrganizationInvitation[]
   jobs        Job[]
   jobStatusHistories JobStatusHistory[]
+  candidates  CandidateProfile[]
+  resumes     Resume[]
 
   @@index([status])
   @@index([createdById])
@@ -349,4 +352,59 @@ model JobStatusHistory {
   @@index([jobId, createdAt])
   @@index([organizationId, createdAt])
   @@index([changedById])
+}
+
+enum CandidateStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+model CandidateProfile {
+  id              String          @id @default(uuid()) @db.Uuid
+  organizationId  String          @db.Uuid
+  fullName        String
+  email           String
+  phone           String?
+  location        String?
+  headline        String?
+  summary         String?
+  skills          String[]        @default([])
+  experienceYears Int?
+  linkedinUrl     String?
+  portfolioUrl    String?
+  status          CandidateStatus @default(ACTIVE)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resumes      Resume[]
+
+  @@unique([organizationId, email])
+  @@index([organizationId, status])
+  @@index([organizationId, fullName])
+  @@index([organizationId, createdAt])
+}
+
+model Resume {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  candidateId    String    @db.Uuid
+  uploadedById   String?   @db.Uuid
+  storageKey     String    @unique
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  checksumSha256 String
+  createdAt      DateTime  @default(now())
+  deletedAt      DateTime?
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  uploadedBy   User?            @relation("ResumeUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, candidateId])
+  @@index([candidateId])
+  @@index([uploadedById])
 }

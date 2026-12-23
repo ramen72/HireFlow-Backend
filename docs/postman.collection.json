@@ -12,7 +12,9 @@
     { "key": "memberId", "value": "" },
     { "key": "invitationId", "value": "" },
     { "key": "invitationToken", "value": "" },
-    { "key": "jobId", "value": "" }
+    { "key": "jobId", "value": "" },
+    { "key": "candidateId", "value": "" },
+    { "key": "resumeId", "value": "" }
   ],
   "item": [
     {
@@ -378,6 +380,70 @@
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
             "url": "{{baseUrl}}/jobs/{{jobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidates",
+      "item": [
+        {
+          "name": "Create Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates",
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"phone\": \"+8801700000000\",\n  \"location\": \"Dhaka\",\n  \"headline\": \"Backend Engineer\",\n  \"summary\": \"Builds reliable APIs.\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\"],\n  \"experienceYears\": 5\n}" }
+          }
+        },
+        {
+          "name": "List Candidates",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/candidates?page=1&limit=20&search=&skill=TypeScript&status=ACTIVE"
+          }
+        },
+        {
+          "name": "Get Candidate",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/candidates/{{candidateId}}"
+          }
+        },
+        {
+          "name": "Update Candidate",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates/{{candidateId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"headline\": \"Senior Backend Engineer\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\", \"Node.js\"]\n}" }
+          }
+        },
+        {
+          "name": "Delete Candidate",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/candidates/{{candidateId}}"
+          }
+        },
+        {
+          "name": "Upload Resume",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/candidates/{{candidateId}}/resumes",
+            "body": { "mode": "formdata", "formdata": [{ "key": "resume", "type": "file", "src": "" }] }
+          }
+        },
+        {
+          "name": "Download Resume",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/candidates/{{candidateId}}/resumes/{{resumeId}}/download"
           }
         }
       ]
