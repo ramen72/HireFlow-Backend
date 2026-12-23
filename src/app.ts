@@ -24,6 +24,7 @@ import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
 import offerRoutes from "./modules/offer/offer.route.js";
 import candidatePortalRoutes from "./modules/candidate-portal/candidate-portal.route.js";
 import notificationRoutes, { ownNotificationRouter } from "./modules/notification/notification.route.js";
+import reminderRoutes from "./modules/reminder/reminder.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -208,6 +209,7 @@ const openApi = {
     "/notifications/{id}/read": { post: { summary: "Mark own notification as read", security: [{ bearerAuth: [] }], responses: { "200": { description: "Notification marked as read" } } } },
     "/notifications/organization": { get: { summary: "List notifications for the current organization and authenticated user", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Organization notification list" } } } },
     "/notifications/organization/{id}/read": { post: { summary: "Mark organization notification as read", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Notification marked as read" } } } },
+    "/reminders/dispatch": { post: { summary: "Dispatch due interview and offer reminders (SUPER_ADMIN; optional organizationId/window overrides)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Reminder dispatch counts" }, "403": { description: "Super admin required" } } } },
     "/candidate/offers": { get: { summary: "List own non-draft offers", security: [{ bearerAuth: [] }], responses: { "200": { description: "Own offers" } } } },
     "/candidate/offers/{id}": { get: { summary: "Get own non-draft offer", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer detail" }, "404": { description: "Offer not found" } } } },
     "/candidate/offers/{id}/accept": { post: { summary: "Accept sent offer (moves application to HIRED)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer accepted" }, "409": { description: "Offer expired or settled" } } } },
@@ -243,5 +245,6 @@ app.use("/api/v1/offers", offerRoutes);
 app.use("/api/v1/candidate", candidatePortalRoutes);
 app.use("/api/v1/notifications/organization", notificationRoutes);
 app.use("/api/v1/notifications", ownNotificationRouter);
+app.use("/api/v1/reminders", reminderRoutes);
 app.use(notFound);
 app.use(errorHandler);

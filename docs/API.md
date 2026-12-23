@@ -204,3 +204,17 @@ Interviews support multiple panelists in addition to the primary interviewer. `P
 | POST | `/candidate/interviews/:id/reschedule-requests` | Authenticated candidate (own interview) | Body: `proposedAt` (future), optional `durationMinutes` (15-480), optional `reason` (max 1000). Only SCHEDULED interviews; one PENDING request per interview (409 duplicate). Foreign interviews 404. Returns `{ rescheduleRequest }` (201). |
 
 Interview detail responses include `panelists` and `rescheduleRequests` with requester/responder summaries; candidate interview responses include `panelists` and `rescheduleRequests` summaries.
+
+## Reminders
+
+Due interviews and offers can be reminded via an explicit SUPER_ADMIN endpoint and a background scheduler started with the server (15-minute interval). Each item is claimed once by setting `reminderSentAt` before notification dispatch, so repeated runs are idempotent.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/reminders/dispatch` | SUPER_ADMIN (platform admin) | Dispatch due reminders. Body (all optional, strict): `organizationId` (UUID scopes dispatch to one tenant), `interviewWindowHours` (1-168, default 24), `offerWindowHours` (1-168, default 48). Returns `{ dispatch: { organizationId, interviewReminders, offerReminders, total, checkedAt } }`. |
+
+Dispatch rules:
+- SENT offers whose `expiresAt` has passed are first transitioned to EXPIRED (existing offer expiry service, emitting `OFFER_WITHDRAWN` notifications and events).
+- Interview reminders: `SCHEDULED` interviews with no `reminderSentAt`, not declined by the candidate, scheduled in the next window (default 24h), on non-deleted applications. Sends candidate `INTERVIEW_REMINDER` with interview/job metadata.
+- Offer reminders: `SENT` offers with no `reminderSentAt`, expiring in the next window (default 48h), on active `OFFER` applications. Sends candidate `OFFER_REMINDER` with offer/job/expiry metadata.
+- New notification types: `INTERVIEW_REMINDER`, `OFFER_REMINDER`. Reminder notifications appear in the recipient's own and organization notification feeds.

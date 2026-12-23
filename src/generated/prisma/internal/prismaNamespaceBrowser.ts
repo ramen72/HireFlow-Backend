@@ -403,6 +403,7 @@ export const InterviewScalarFieldEnum = {
   candidateResponse: 'candidateResponse',
   candidateRespondedAt: 'candidateRespondedAt',
   candidateResponseNote: 'candidateResponseNote',
+  reminderSentAt: 'reminderSentAt',
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   createdAt: 'createdAt',
@@ -508,6 +509,7 @@ export const OfferScalarFieldEnum = {
   withdrawnAt: 'withdrawnAt',
   expiredAt: 'expiredAt',
   declineReason: 'declineReason',
+  reminderSentAt: 'reminderSentAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

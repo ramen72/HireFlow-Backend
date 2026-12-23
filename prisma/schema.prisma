@@ -572,6 +572,7 @@ model Interview {
   candidateResponse       InterviewCandidateResponse @default(PENDING)
   candidateRespondedAt    DateTime?
   candidateResponseNote   String?
+  reminderSentAt  DateTime?
   completedAt     DateTime?
   cancelledAt     DateTime?
   createdAt       DateTime        @default(now())
@@ -743,6 +744,7 @@ model Offer {
   withdrawnAt    DateTime?
   expiredAt      DateTime?
   declineReason  String?
+  reminderSentAt DateTime?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -808,6 +810,8 @@ enum NotificationType {
   INTERVIEW_RESCHEDULE_REQUESTED
   INTERVIEW_RESCHEDULED
   INTERVIEW_RESCHEDULE_REJECTED
+  INTERVIEW_REMINDER
+  OFFER_REMINDER
 }
 
 enum RescheduleRequestStatus {

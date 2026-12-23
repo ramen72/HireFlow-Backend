@@ -2072,6 +2072,45 @@
           }
         }
       ]
+    },
+    {
+      "name": "Workflow: Reminders",
+      "item": [
+        {
+          "name": "Dispatch Due Reminders (SUPER_ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reminders/dispatch",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interviewWindowHours\": 24,\n  \"offerWindowHours\": 48\n}"
+            }
+          }
+        },
+        {
+          "name": "Dispatch Due Reminders for Organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reminders/dispatch",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organizationId\": \"{{organizationId}}\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }
