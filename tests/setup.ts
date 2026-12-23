@@ -1,0 +1,45 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+import { afterAll, beforeAll, beforeEach } from "vitest";
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const envResult = dotenv.config({ path: path.join(rootDir, ".env.test"), override: true, quiet: true });
+
+if (envResult.error) {
+  throw new Error(`Unable to load .env.test: ${envResult.error.message}`);
+}
+
+if (!process.env.DATABASE_URL?.includes("_test")) {
+  throw new Error(
+    "Refusing to run tests: DATABASE_URL must point to a database whose name contains \"_test\"."
+  );
+}
+
+type PrismaClientInstance = Awaited<typeof import("../src/config/prisma.js")>["prisma"];
+let prisma: PrismaClientInstance;
+
+async function truncateTables(): Promise<void> {
+  const tables = await prisma.$queryRawUnsafe<Array<{ tablename: string }>>(
+    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'"
+  );
+  if (tables.length === 0) return;
+
+  const tableList = tables
+    .map(({ tablename }) => `"${tablename.replace(/"/g, '""')}"`)
+    .join(", ");
+  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${tableList} RESTART IDENTITY CASCADE`);
+}
+
+beforeAll(async () => {
+  const { prisma: client } = await import("../src/config/prisma.js");
+  prisma = client;
+});
+
+beforeEach(async () => {
+  await truncateTables();
+});
+
+afterAll(async () => {
+  if (prisma) await prisma.$disconnect();
+});

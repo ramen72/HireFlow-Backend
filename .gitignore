@@ -1,5 +1,16 @@
 node_modules/
 dist/
 .env
+.env.test
 *.log
 coverage/
+generated/
+package-lock.json
+output.txt
+Project requirement.txt
+docs/CONVENTIONS.md
+docs/STATE.md
+docs/BACKLOG.md
+.opencode
+opencode.json
+AGENTS.md
