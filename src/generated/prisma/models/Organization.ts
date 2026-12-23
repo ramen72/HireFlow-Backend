@@ -296,6 +296,7 @@ export type OrganizationWhereInput = {
   resumes?: Prisma.ResumeListRelationFilter
   applications?: Prisma.ApplicationListRelationFilter
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryListRelationFilter
+  jobStatusHistories?: Prisma.JobStatusHistoryListRelationFilter
   interviews?: Prisma.InterviewListRelationFilter
   interviewStatusHistories?: Prisma.InterviewStatusHistoryListRelationFilter
   evaluationForms?: Prisma.EvaluationFormListRelationFilter
@@ -337,6 +338,7 @@ export type OrganizationOrderByWithRelationInput = {
   resumes?: Prisma.ResumeOrderByRelationAggregateInput
   applications?: Prisma.ApplicationOrderByRelationAggregateInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryOrderByRelationAggregateInput
+  jobStatusHistories?: Prisma.JobStatusHistoryOrderByRelationAggregateInput
   interviews?: Prisma.InterviewOrderByRelationAggregateInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryOrderByRelationAggregateInput
   evaluationForms?: Prisma.EvaluationFormOrderByRelationAggregateInput
@@ -381,6 +383,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   resumes?: Prisma.ResumeListRelationFilter
   applications?: Prisma.ApplicationListRelationFilter
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryListRelationFilter
+  jobStatusHistories?: Prisma.JobStatusHistoryListRelationFilter
   interviews?: Prisma.InterviewListRelationFilter
   interviewStatusHistories?: Prisma.InterviewStatusHistoryListRelationFilter
   evaluationForms?: Prisma.EvaluationFormListRelationFilter
@@ -469,6 +472,7 @@ export type OrganizationCreateInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -509,6 +513,7 @@ export type OrganizationUncheckedCreateInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -549,6 +554,7 @@ export type OrganizationUpdateInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -589,6 +595,7 @@ export type OrganizationUncheckedUpdateInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -857,6 +864,20 @@ export type OrganizationUpdateOneRequiredWithoutJobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutJobsInput, Prisma.OrganizationUpdateWithoutJobsInput>, Prisma.OrganizationUncheckedUpdateWithoutJobsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutJobStatusHistoriesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutJobStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutJobStatusHistoriesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutJobStatusHistoriesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutJobStatusHistoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutJobStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutJobStatusHistoriesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutJobStatusHistoriesInput
+  upsert?: Prisma.OrganizationUpsertWithoutJobStatusHistoriesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutJobStatusHistoriesInput, Prisma.OrganizationUpdateWithoutJobStatusHistoriesInput>, Prisma.OrganizationUncheckedUpdateWithoutJobStatusHistoriesInput>
+}
+
 export type OrganizationCreateNestedOneWithoutCandidatesInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutCandidatesInput, Prisma.OrganizationUncheckedCreateWithoutCandidatesInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutCandidatesInput
@@ -1080,6 +1101,7 @@ export type OrganizationCreateWithoutCreatedByInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -1119,6 +1141,7 @@ export type OrganizationUncheckedCreateWithoutCreatedByInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1208,6 +1231,7 @@ export type OrganizationCreateWithoutMembersInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -1247,6 +1271,7 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1302,6 +1327,7 @@ export type OrganizationUpdateWithoutMembersInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -1341,6 +1367,7 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1380,6 +1407,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -1419,6 +1447,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1474,6 +1503,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -1513,6 +1543,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1552,6 +1583,7 @@ export type OrganizationCreateWithoutTeamsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -1591,6 +1623,7 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1646,6 +1679,7 @@ export type OrganizationUpdateWithoutTeamsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -1685,6 +1719,7 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1724,6 +1759,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -1763,6 +1799,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1818,6 +1855,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -1857,6 +1895,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1896,6 +1935,7 @@ export type OrganizationCreateWithoutJobsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -1935,6 +1975,7 @@ export type OrganizationUncheckedCreateWithoutJobsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1990,6 +2031,7 @@ export type OrganizationUpdateWithoutJobsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -2025,6 +2067,183 @@ export type OrganizationUncheckedUpdateWithoutJobsInput = {
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutJobStatusHistoriesInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutJobStatusHistoriesInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutJobStatusHistoriesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutJobStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutJobStatusHistoriesInput>
+}
+
+export type OrganizationUpsertWithoutJobStatusHistoriesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutJobStatusHistoriesInput, Prisma.OrganizationUncheckedUpdateWithoutJobStatusHistoriesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutJobStatusHistoriesInput, Prisma.OrganizationUncheckedCreateWithoutJobStatusHistoriesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutJobStatusHistoriesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutJobStatusHistoriesInput, Prisma.OrganizationUncheckedUpdateWithoutJobStatusHistoriesInput>
+}
+
+export type OrganizationUpdateWithoutJobStatusHistoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutJobStatusHistoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2068,6 +2287,7 @@ export type OrganizationCreateWithoutCandidatesInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -2107,6 +2327,7 @@ export type OrganizationUncheckedCreateWithoutCandidatesInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2162,6 +2383,7 @@ export type OrganizationUpdateWithoutCandidatesInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -2201,6 +2423,7 @@ export type OrganizationUncheckedUpdateWithoutCandidatesInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2240,6 +2463,7 @@ export type OrganizationCreateWithoutResumesInput = {
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -2279,6 +2503,7 @@ export type OrganizationUncheckedCreateWithoutResumesInput = {
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2334,6 +2559,7 @@ export type OrganizationUpdateWithoutResumesInput = {
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -2373,6 +2599,7 @@ export type OrganizationUncheckedUpdateWithoutResumesInput = {
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2412,6 +2639,7 @@ export type OrganizationCreateWithoutApplicationsInput = {
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -2451,6 +2679,7 @@ export type OrganizationUncheckedCreateWithoutApplicationsInput = {
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2506,6 +2735,7 @@ export type OrganizationUpdateWithoutApplicationsInput = {
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -2545,6 +2775,7 @@ export type OrganizationUncheckedUpdateWithoutApplicationsInput = {
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2584,6 +2815,7 @@ export type OrganizationCreateWithoutApplicationStatusHistoriesInput = {
   candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -2623,6 +2855,7 @@ export type OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput = 
   candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2678,6 +2911,7 @@ export type OrganizationUpdateWithoutApplicationStatusHistoriesInput = {
   candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -2717,6 +2951,7 @@ export type OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput = 
   candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2757,6 +2992,7 @@ export type OrganizationCreateWithoutInterviewsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
@@ -2796,6 +3032,7 @@ export type OrganizationUncheckedCreateWithoutInterviewsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2851,6 +3088,7 @@ export type OrganizationUpdateWithoutInterviewsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
@@ -2890,6 +3128,7 @@ export type OrganizationUncheckedUpdateWithoutInterviewsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2929,6 +3168,7 @@ export type OrganizationCreateWithoutInterviewStatusHistoriesInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
@@ -2968,6 +3208,7 @@ export type OrganizationUncheckedCreateWithoutInterviewStatusHistoriesInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3023,6 +3264,7 @@ export type OrganizationUpdateWithoutInterviewStatusHistoriesInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
@@ -3062,6 +3304,7 @@ export type OrganizationUncheckedUpdateWithoutInterviewStatusHistoriesInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3101,6 +3344,7 @@ export type OrganizationCreateWithoutEvaluationFormsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
@@ -3140,6 +3384,7 @@ export type OrganizationUncheckedCreateWithoutEvaluationFormsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3195,6 +3440,7 @@ export type OrganizationUpdateWithoutEvaluationFormsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
@@ -3234,6 +3480,7 @@ export type OrganizationUncheckedUpdateWithoutEvaluationFormsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3273,6 +3520,7 @@ export type OrganizationCreateWithoutInterviewEvaluationsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -3312,6 +3560,7 @@ export type OrganizationUncheckedCreateWithoutInterviewEvaluationsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3367,6 +3616,7 @@ export type OrganizationUpdateWithoutInterviewEvaluationsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -3406,6 +3656,7 @@ export type OrganizationUncheckedUpdateWithoutInterviewEvaluationsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3445,6 +3696,7 @@ export type OrganizationCreateWithoutOffersInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -3484,6 +3736,7 @@ export type OrganizationUncheckedCreateWithoutOffersInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3539,6 +3792,7 @@ export type OrganizationUpdateWithoutOffersInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -3578,6 +3832,7 @@ export type OrganizationUncheckedUpdateWithoutOffersInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3617,6 +3872,7 @@ export type OrganizationCreateWithoutOfferEventsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -3656,6 +3912,7 @@ export type OrganizationUncheckedCreateWithoutOfferEventsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3711,6 +3968,7 @@ export type OrganizationUpdateWithoutOfferEventsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -3750,6 +4008,7 @@ export type OrganizationUncheckedUpdateWithoutOfferEventsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3789,6 +4048,7 @@ export type OrganizationCreateWithoutScreeningReviewsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -3828,6 +4088,7 @@ export type OrganizationUncheckedCreateWithoutScreeningReviewsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3883,6 +4144,7 @@ export type OrganizationUpdateWithoutScreeningReviewsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -3922,6 +4184,7 @@ export type OrganizationUncheckedUpdateWithoutScreeningReviewsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3961,6 +4224,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -4000,6 +4264,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4055,6 +4320,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -4094,6 +4360,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4133,6 +4400,7 @@ export type OrganizationCreateWithoutInterviewPanelistsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -4172,6 +4440,7 @@ export type OrganizationUncheckedCreateWithoutInterviewPanelistsInput = {
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4227,6 +4496,7 @@ export type OrganizationUpdateWithoutInterviewPanelistsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -4266,6 +4536,7 @@ export type OrganizationUncheckedUpdateWithoutInterviewPanelistsInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4305,6 +4576,7 @@ export type OrganizationCreateWithoutInterviewRescheduleRequestsInput = {
   resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
@@ -4344,6 +4616,7 @@ export type OrganizationUncheckedCreateWithoutInterviewRescheduleRequestsInput =
   resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4399,6 +4672,7 @@ export type OrganizationUpdateWithoutInterviewRescheduleRequestsInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -4438,6 +4712,7 @@ export type OrganizationUncheckedUpdateWithoutInterviewRescheduleRequestsInput =
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4496,6 +4771,7 @@ export type OrganizationUpdateWithoutCreatedByInput = {
   resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
@@ -4535,6 +4811,7 @@ export type OrganizationUncheckedUpdateWithoutCreatedByInput = {
   resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobStatusHistories?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4582,6 +4859,7 @@ export type OrganizationCountOutputType = {
   resumes: number
   applications: number
   applicationStatusHistories: number
+  jobStatusHistories: number
   interviews: number
   interviewStatusHistories: number
   evaluationForms: number
@@ -4604,6 +4882,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   resumes?: boolean | OrganizationCountOutputTypeCountResumesArgs
   applications?: boolean | OrganizationCountOutputTypeCountApplicationsArgs
   applicationStatusHistories?: boolean | OrganizationCountOutputTypeCountApplicationStatusHistoriesArgs
+  jobStatusHistories?: boolean | OrganizationCountOutputTypeCountJobStatusHistoriesArgs
   interviews?: boolean | OrganizationCountOutputTypeCountInterviewsArgs
   interviewStatusHistories?: boolean | OrganizationCountOutputTypeCountInterviewStatusHistoriesArgs
   evaluationForms?: boolean | OrganizationCountOutputTypeCountEvaluationFormsArgs
@@ -4687,6 +4966,13 @@ export type OrganizationCountOutputTypeCountApplicationsArgs<ExtArgs extends run
  */
 export type OrganizationCountOutputTypeCountApplicationStatusHistoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ApplicationStatusHistoryWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountJobStatusHistoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.JobStatusHistoryWhereInput
 }
 
 /**
@@ -4789,6 +5075,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   resumes?: boolean | Prisma.Organization$resumesArgs<ExtArgs>
   applications?: boolean | Prisma.Organization$applicationsArgs<ExtArgs>
   applicationStatusHistories?: boolean | Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs>
+  jobStatusHistories?: boolean | Prisma.Organization$jobStatusHistoriesArgs<ExtArgs>
   interviews?: boolean | Prisma.Organization$interviewsArgs<ExtArgs>
   interviewStatusHistories?: boolean | Prisma.Organization$interviewStatusHistoriesArgs<ExtArgs>
   evaluationForms?: boolean | Prisma.Organization$evaluationFormsArgs<ExtArgs>
@@ -4879,6 +5166,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   resumes?: boolean | Prisma.Organization$resumesArgs<ExtArgs>
   applications?: boolean | Prisma.Organization$applicationsArgs<ExtArgs>
   applicationStatusHistories?: boolean | Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs>
+  jobStatusHistories?: boolean | Prisma.Organization$jobStatusHistoriesArgs<ExtArgs>
   interviews?: boolean | Prisma.Organization$interviewsArgs<ExtArgs>
   interviewStatusHistories?: boolean | Prisma.Organization$interviewStatusHistoriesArgs<ExtArgs>
   evaluationForms?: boolean | Prisma.Organization$evaluationFormsArgs<ExtArgs>
@@ -4911,6 +5199,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     resumes: Prisma.$ResumePayload<ExtArgs>[]
     applications: Prisma.$ApplicationPayload<ExtArgs>[]
     applicationStatusHistories: Prisma.$ApplicationStatusHistoryPayload<ExtArgs>[]
+    jobStatusHistories: Prisma.$JobStatusHistoryPayload<ExtArgs>[]
     interviews: Prisma.$InterviewPayload<ExtArgs>[]
     interviewStatusHistories: Prisma.$InterviewStatusHistoryPayload<ExtArgs>[]
     evaluationForms: Prisma.$EvaluationFormPayload<ExtArgs>[]
@@ -5345,6 +5634,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   resumes<T extends Prisma.Organization$resumesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$resumesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   applications<T extends Prisma.Organization$applicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$applicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   applicationStatusHistories<T extends Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$applicationStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  jobStatusHistories<T extends Prisma.Organization$jobStatusHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$jobStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   interviews<T extends Prisma.Organization$interviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$interviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   interviewStatusHistories<T extends Prisma.Organization$interviewStatusHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$interviewStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluationForms<T extends Prisma.Organization$evaluationFormsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$evaluationFormsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6016,6 +6306,30 @@ export type Organization$applicationStatusHistoriesArgs<ExtArgs extends runtime.
   take?: number
   skip?: number
   distinct?: Prisma.ApplicationStatusHistoryScalarFieldEnum | Prisma.ApplicationStatusHistoryScalarFieldEnum[]
+}
+
+/**
+ * Organization.jobStatusHistories
+ */
+export type Organization$jobStatusHistoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the JobStatusHistory
+   */
+  select?: Prisma.JobStatusHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the JobStatusHistory
+   */
+  omit?: Prisma.JobStatusHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.JobStatusHistoryInclude<ExtArgs> | null
+  where?: Prisma.JobStatusHistoryWhereInput
+  orderBy?: Prisma.JobStatusHistoryOrderByWithRelationInput | Prisma.JobStatusHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.JobStatusHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.JobStatusHistoryScalarFieldEnum | Prisma.JobStatusHistoryScalarFieldEnum[]
 }
 
 /**

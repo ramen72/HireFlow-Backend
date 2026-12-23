@@ -258,3 +258,12 @@ Cross-cutting fixes; existing endpoint shapes are unchanged:
 - `GET /public/jobs` and `GET /public/jobs/:slug`: only jobs from organizations with `status = ACTIVE` are returned. Jobs belonging to `INACTIVE`, `SUSPENDED`, or `DELETED` organizations are hidden (list omits them; slug detail returns `404`) even when the job itself is `PUBLISHED` and unexpired.
 - Validation errors: `validateParams` now maps Zod issues to `{ field, message }` (field falls back to `"params"`), matching body/query validation; `400` responses have a consistent `errors` array shape.
 - Build/start: `package.json` `start` now runs `node dist/src/server.js`, matching the `tsconfig.json` `rootDir: "."` emit path from `npm run build`.
+
+## Job Soft Delete & Tenant-Scoped History
+
+Data-integrity hardening; `DELETE /jobs/:id` no longer hard-deletes rows:
+
+- `DELETE /jobs/:id` (ORGANIZATION_ADMIN) now performs a soft delete: sets `status = DELETED`, sets `deletedAt`, and appends a `JobStatusHistory` row (`previousStatus`, `newStatus = DELETED`, `changedById` = acting user, `reason = "Job deleted"`). Response remains `200 {}`. Deleting an already-deleted or foreign-tenant job returns `404`.
+- Soft-deleted jobs are excluded from organization job list/get/update/status actions/history, public job list/detail, job statistics (`totalJobs`), and dashboard overview job counts. Related applications and all history rows remain stored for audit and referential integrity. `DELETED` is internal to the `JobStatus` enum and is not accepted by `GET /jobs?status=`.
+- `JobStatusHistory` now has a required `organizationId` (indexed with `createdAt`, FK to `Organization`). All history writes (`publish`/`pause`/`unpublish`/`close`/`archive`, automatic expiry, and soft delete) persist the job's organization; history reads are filtered by both `jobId` and `organizationId`. History responses include `organizationId`.
+- Migration: `20261223220000_job_soft_delete_history_organization` adds `JobStatus.DELETED`, `Job.deletedAt`, and backfills `JobStatusHistory.organizationId` from the parent job before enforcing `NOT NULL`.

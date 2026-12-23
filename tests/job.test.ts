@@ -298,6 +298,7 @@ describe("job management API", () => {
       .set(authed(token, org.id));
     expect(history.status).toBe(200);
     const rows = history.body.data.history as Array<{
+      organizationId: string;
       previousStatus: string;
       newStatus: string;
       reason: string | null;
@@ -314,6 +315,11 @@ describe("job management API", () => {
     ]);
     expect(rows[0]).toMatchObject({ previousStatus: "CLOSED", reason: "No longer needed", changedById: user.id });
     expect(rows.every((row) => row.changedById)).toBe(true);
+    expect(rows.every((row) => row.organizationId === org.id)).toBe(true);
+
+    const storedHistory = await prisma.jobStatusHistory.findMany({ where: { jobId } });
+    expect(storedHistory).toHaveLength(rows.length);
+    expect(storedHistory.every((row) => row.organizationId === org.id)).toBe(true);
   });
 
   it("lazily expires due published jobs exactly once and records automatic history", async () => {
@@ -337,6 +343,7 @@ describe("job management API", () => {
     const history = await prisma.jobStatusHistory.findMany({ where: { jobId: due.id } });
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({
+      organizationId: org.id,
       previousStatus: "PUBLISHED",
       newStatus: "EXPIRED",
       changedById: user.id,
@@ -404,11 +411,11 @@ describe("job management API", () => {
     expect(visible.body.data.job.id).toBe(published.id);
   });
 
-  it("deletes jobs for organization admins only", async () => {
+  it("soft deletes jobs for organization admins only with tenant-scoped history", async () => {
     const { user, token, org } = await setupOrg("job-delete");
     const recruiter = await createUser("job-delete-recruiter", "RECRUITER");
     await addMember(org.id, recruiter.user.id, "RECRUITER");
-    const job = await seedJob(org.id, user.id, { status: "DRAFT" });
+    const job = await seedJob(org.id, user.id, { status: "PUBLISHED" });
 
     const forbidden = await request(app)
       .delete(`/api/v1/jobs/${job.id}`)
@@ -420,10 +427,57 @@ describe("job management API", () => {
       .set(authed(token, org.id));
     expect(deleted.status).toBe(200);
 
+    const stored = await prisma.job.findUniqueOrThrow({
+      where: { id: job.id },
+      include: { statusHistory: true }
+    });
+    expect(stored.status).toBe("DELETED");
+    expect(stored.deletedAt).toBeInstanceOf(Date);
+    expect(stored.statusHistory).toHaveLength(1);
+    expect(stored.statusHistory[0]).toMatchObject({
+      organizationId: org.id,
+      jobId: job.id,
+      previousStatus: "PUBLISHED",
+      newStatus: "DELETED",
+      changedById: user.id,
+      reason: "Job deleted"
+    });
+
     const fetched = await request(app)
       .get(`/api/v1/jobs/${job.id}`)
       .set(authed(token, org.id));
     expect(fetched.status).toBe(404);
+
+    const history = await request(app)
+      .get(`/api/v1/jobs/${job.id}/history`)
+      .set(authed(token, org.id));
+    expect(history.status).toBe(404);
+
+    const listed = await request(app)
+      .get("/api/v1/jobs")
+      .set(authed(token, org.id));
+    expect(listed.status).toBe(200);
+    expect(listed.body.data.items).toHaveLength(0);
+
+    const stats = await request(app)
+      .get("/api/v1/jobs/statistics")
+      .set(authed(token, org.id));
+    expect(stats.status).toBe(200);
+    expect(stats.body.data.totalJobs).toBe(0);
+
+    const overview = await request(app)
+      .get("/api/v1/dashboard/overview")
+      .set(authed(token, org.id));
+    expect(overview.status).toBe(200);
+    expect(overview.body.data.jobs.total).toBe(0);
+
+    const publicDetail = await request(app).get(`/api/v1/public/jobs/${job.slug}`);
+    expect(publicDetail.status).toBe(404);
+
+    const deletedAgain = await request(app)
+      .delete(`/api/v1/jobs/${job.id}`)
+      .set(authed(token, org.id));
+    expect(deletedAgain.status).toBe(404);
   });
 
   it("enforces tenant isolation for job reads, updates, status changes, deletes, and references", async () => {
@@ -463,6 +517,11 @@ describe("job management API", () => {
       .delete(`/api/v1/jobs/${jobA.id}`)
       .set(authed(tenantB.token, tenantB.org.id));
     expect(foreignDelete.status).toBe(404);
+
+    const foreignHistory = await request(app)
+      .get(`/api/v1/jobs/${jobA.id}/history`)
+      .set(authed(tenantB.token, tenantB.org.id));
+    expect(foreignHistory.status).toBe(404);
 
     const foreignDepartment = await request(app)
       .post("/api/v1/jobs")

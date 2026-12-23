@@ -75,6 +75,7 @@ export type JobMinAggregateOutputType = {
   publishedAt: Date | null
   expiresAt: Date | null
   closedAt: Date | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -112,6 +113,7 @@ export type JobMaxAggregateOutputType = {
   publishedAt: Date | null
   expiresAt: Date | null
   closedAt: Date | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -149,6 +151,7 @@ export type JobCountAggregateOutputType = {
   publishedAt: number
   expiresAt: number
   closedAt: number
+  deletedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -204,6 +207,7 @@ export type JobMinAggregateInputType = {
   publishedAt?: true
   expiresAt?: true
   closedAt?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -241,6 +245,7 @@ export type JobMaxAggregateInputType = {
   publishedAt?: true
   expiresAt?: true
   closedAt?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -278,6 +283,7 @@ export type JobCountAggregateInputType = {
   publishedAt?: true
   expiresAt?: true
   closedAt?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -402,6 +408,7 @@ export type JobGroupByOutputType = {
   publishedAt: Date | null
   expiresAt: Date | null
   closedAt: Date | null
+  deletedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: JobCountAggregateOutputType | null
@@ -462,6 +469,7 @@ export type JobWhereInput = {
   publishedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -507,6 +515,7 @@ export type JobOrderByWithRelationInput = {
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -556,6 +565,7 @@ export type JobWhereUniqueInput = Prisma.AtLeast<{
   publishedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -601,6 +611,7 @@ export type JobOrderByWithAggregationInput = {
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.JobCountOrderByAggregateInput
@@ -646,6 +657,7 @@ export type JobScalarWhereWithAggregatesInput = {
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Job"> | Date | string
 }
@@ -679,6 +691,7 @@ export type JobCreateInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -724,6 +737,7 @@ export type JobUncheckedCreateInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -761,6 +775,7 @@ export type JobUpdateInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -806,6 +821,7 @@ export type JobUncheckedUpdateInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -847,6 +863,7 @@ export type JobCreateManyInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -880,6 +897,7 @@ export type JobUpdateManyMutationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -917,6 +935,7 @@ export type JobUncheckedUpdateManyInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -969,6 +988,7 @@ export type JobCountOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1014,6 +1034,7 @@ export type JobMaxOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1051,6 +1072,7 @@ export type JobMinOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1372,6 +1394,7 @@ export type JobCreateWithoutCreatedByInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -1415,6 +1438,7 @@ export type JobUncheckedCreateWithoutCreatedByInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -1462,6 +1486,7 @@ export type JobCreateWithoutHiringManagerInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -1505,6 +1530,7 @@ export type JobUncheckedCreateWithoutHiringManagerInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -1575,6 +1601,7 @@ export type JobScalarWhereInput = {
   publishedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Job"> | Date | string
 }
@@ -1624,6 +1651,7 @@ export type JobCreateWithoutOrganizationInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   department?: Prisma.DepartmentCreateNestedOneWithoutJobsInput
@@ -1667,6 +1695,7 @@ export type JobUncheckedCreateWithoutOrganizationInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -1730,6 +1759,7 @@ export type JobCreateWithoutDepartmentInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -1773,6 +1803,7 @@ export type JobUncheckedCreateWithoutDepartmentInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -1836,6 +1867,7 @@ export type JobCreateWithoutStatusHistoryInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -1880,6 +1912,7 @@ export type JobUncheckedCreateWithoutStatusHistoryInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutJobInput
@@ -1932,6 +1965,7 @@ export type JobUpdateWithoutStatusHistoryInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -1976,6 +2010,7 @@ export type JobUncheckedUpdateWithoutStatusHistoryInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutJobNestedInput
@@ -2012,6 +2047,7 @@ export type JobCreateWithoutApplicationsInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -2056,6 +2092,7 @@ export type JobUncheckedCreateWithoutApplicationsInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -2108,6 +2145,7 @@ export type JobUpdateWithoutApplicationsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -2152,6 +2190,7 @@ export type JobUncheckedUpdateWithoutApplicationsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -2188,6 +2227,7 @@ export type JobCreateWithoutEvaluationFormsInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -2232,6 +2272,7 @@ export type JobUncheckedCreateWithoutEvaluationFormsInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -2284,6 +2325,7 @@ export type JobUpdateWithoutEvaluationFormsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -2328,6 +2370,7 @@ export type JobUncheckedUpdateWithoutEvaluationFormsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -2364,6 +2407,7 @@ export type JobCreateWithoutOffersInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobsInput
@@ -2408,6 +2452,7 @@ export type JobUncheckedCreateWithoutOffersInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedCreateNestedManyWithoutJobInput
@@ -2460,6 +2505,7 @@ export type JobUpdateWithoutOffersInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -2504,6 +2550,7 @@ export type JobUncheckedUpdateWithoutOffersInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -2543,6 +2590,7 @@ export type JobCreateManyCreatedByInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2579,6 +2627,7 @@ export type JobCreateManyHiringManagerInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2612,6 +2661,7 @@ export type JobUpdateWithoutCreatedByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -2655,6 +2705,7 @@ export type JobUncheckedUpdateWithoutCreatedByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -2695,6 +2746,7 @@ export type JobUncheckedUpdateManyWithoutCreatedByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2728,6 +2780,7 @@ export type JobUpdateWithoutHiringManagerInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -2771,6 +2824,7 @@ export type JobUncheckedUpdateWithoutHiringManagerInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -2811,6 +2865,7 @@ export type JobUncheckedUpdateManyWithoutHiringManagerInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2847,6 +2902,7 @@ export type JobCreateManyOrganizationInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2880,6 +2936,7 @@ export type JobUpdateWithoutOrganizationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneWithoutJobsNestedInput
@@ -2923,6 +2980,7 @@ export type JobUncheckedUpdateWithoutOrganizationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -2963,6 +3021,7 @@ export type JobUncheckedUpdateManyWithoutOrganizationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2999,6 +3058,7 @@ export type JobCreateManyDepartmentInput = {
   publishedAt?: Date | string | null
   expiresAt?: Date | string | null
   closedAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3032,6 +3092,7 @@ export type JobUpdateWithoutDepartmentInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobsNestedInput
@@ -3075,6 +3136,7 @@ export type JobUncheckedUpdateWithoutDepartmentInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusHistory?: Prisma.JobStatusHistoryUncheckedUpdateManyWithoutJobNestedInput
@@ -3115,6 +3177,7 @@ export type JobUncheckedUpdateManyWithoutDepartmentInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3210,6 +3273,7 @@ export type JobSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   publishedAt?: boolean
   expiresAt?: boolean
   closedAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3256,6 +3320,7 @@ export type JobSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   publishedAt?: boolean
   expiresAt?: boolean
   closedAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3297,6 +3362,7 @@ export type JobSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   publishedAt?: boolean
   expiresAt?: boolean
   closedAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3338,11 +3404,12 @@ export type JobSelectScalar = {
   publishedAt?: boolean
   expiresAt?: boolean
   closedAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type JobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "departmentId" | "hiringManagerId" | "createdById" | "title" | "slug" | "jobCode" | "description" | "responsibilities" | "requirements" | "qualifications" | "employmentType" | "workplaceType" | "experienceLevel" | "experienceMin" | "experienceMax" | "educationLevel" | "vacancies" | "country" | "city" | "address" | "salaryMin" | "salaryMax" | "salaryCurrency" | "salaryPeriod" | "isSalaryDisclosed" | "status" | "applicationDeadline" | "publishedAt" | "expiresAt" | "closedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["job"]>
+export type JobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "departmentId" | "hiringManagerId" | "createdById" | "title" | "slug" | "jobCode" | "description" | "responsibilities" | "requirements" | "qualifications" | "employmentType" | "workplaceType" | "experienceLevel" | "experienceMin" | "experienceMax" | "educationLevel" | "vacancies" | "country" | "city" | "address" | "salaryMin" | "salaryMax" | "salaryCurrency" | "salaryPeriod" | "isSalaryDisclosed" | "status" | "applicationDeadline" | "publishedAt" | "expiresAt" | "closedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["job"]>
 export type JobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   department?: boolean | Prisma.Job$departmentArgs<ExtArgs>
@@ -3412,6 +3479,7 @@ export type $JobPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     publishedAt: Date | null
     expiresAt: Date | null
     closedAt: Date | null
+    deletedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["job"]>
@@ -3877,6 +3945,7 @@ export interface JobFieldRefs {
   readonly publishedAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly closedAt: Prisma.FieldRef<"Job", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Job", 'DateTime'>
 }

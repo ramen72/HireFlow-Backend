@@ -111,7 +111,8 @@ export const JobStatus = {
   PAUSED: 'PAUSED',
   EXPIRED: 'EXPIRED',
   CLOSED: 'CLOSED',
-  ARCHIVED: 'ARCHIVED'
+  ARCHIVED: 'ARCHIVED',
+  DELETED: 'DELETED'
 } as const
 
 export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]

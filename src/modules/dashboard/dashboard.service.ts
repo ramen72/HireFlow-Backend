@@ -41,7 +41,7 @@ function median(values: number[]): number {
 
 async function assertJobInOrganization(organizationId: string, jobId: string) {
   const job = await prisma.job.findFirst({
-    where: { id: jobId, organizationId },
+    where: { id: jobId, organizationId, status: { not: "DELETED" } },
     select: { id: true }
   });
   if (!job) throw new NotFoundError("Job not found");
@@ -62,7 +62,7 @@ export const dashboardService = {
     ] = await Promise.all([
       prisma.job.groupBy({
         by: ["status"],
-        where: { organizationId },
+        where: { organizationId, status: { not: "DELETED" } },
         _count: { _all: true }
       }),
       prisma.job.aggregate({
@@ -93,7 +93,9 @@ export const dashboardService = {
     ]);
 
     const jobsByStatus = zeroFilled(JOB_STATUSES);
-    for (const row of jobGroups) jobsByStatus[row.status] = row._count._all;
+    for (const row of jobGroups) {
+      if (row.status !== "DELETED") jobsByStatus[row.status] = row._count._all;
+    }
     const jobsTotal = Object.values(jobsByStatus).reduce((sum, count) => sum + count, 0);
 
     const candidatesByStatus: Record<"ACTIVE" | "ARCHIVED", number> = { ACTIVE: 0, ARCHIVED: 0 };

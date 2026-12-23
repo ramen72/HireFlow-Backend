@@ -33,7 +33,8 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 
 ### Job management
 - Create/edit jobs with structured fields (employment/workplace type, experience level, salary range, location, deadlines, expiry, department, hiring manager, etc.).
-- Full job status lifecycle: `DRAFT`, `PUBLISHED`, `PAUSED`, `EXPIRED`, `CLOSED`, `ARCHIVED`, with publish/unpublish/pause/close/archive actions and append-only status history.
+- Full job status lifecycle: `DRAFT`, `PUBLISHED`, `PAUSED`, `EXPIRED`, `CLOSED`, `ARCHIVED`, with publish/unpublish/pause/close/archive actions and append-only status history (history rows carry `organizationId` for tenant-scoped auditing).
+- `DELETE /api/v1/jobs/:id` soft-deletes jobs (`status = DELETED`, `deletedAt` set) and appends a deletion history row; soft-deleted jobs are hidden from organization/public reads and dashboard counts while preserving history and related records.
 - Automatic and lazy expiry of published jobs based on `expiresAt`.
 - Job list with pagination, search, filters, and sorting; job statistics; append-only status history endpoint.
 - Public job browsing: `GET /api/v1/public/jobs` and `GET /api/v1/public/jobs/:slug` expose published, non-expired jobs belonging to `ACTIVE` organizations only.
@@ -105,7 +106,6 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - Notifications are event-driven; there are no user-configurable notification preferences or digest emails.
 
 ### Access and lifecycle gaps
-- Canonical job `DELETE` is a hard delete with cascade history, and `JobStatusHistory` lacks `organizationId` (known tech debt).
 - `CANDIDATE` accounts are rejected from organization creation (`POST /api/v1/organizations`); invitation-based organization onboarding is not a separate flow.
 
 ## Getting started

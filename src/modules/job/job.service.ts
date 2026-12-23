@@ -2,7 +2,7 @@ import { prisma } from "../../config/prisma.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../../utils/errors.js";
 import { createSecureToken } from "../../utils/crypto.js";
 
-type JobStatus = "DRAFT" | "PUBLISHED" | "PAUSED" | "EXPIRED" | "CLOSED" | "ARCHIVED";
+type JobStatus = "DRAFT" | "PUBLISHED" | "PAUSED" | "EXPIRED" | "CLOSED" | "ARCHIVED" | "DELETED";
 
 interface JobInput {
   departmentId?: string;
@@ -53,7 +53,7 @@ async function validateRelations(organizationId: string, departmentId?: string |
 }
 
 async function getOrgJob(organizationId: string, id: string) {
-  const job = await prisma.job.findFirst({ where: { id, organizationId } });
+  const job = await prisma.job.findFirst({ where: { id, organizationId, status: { not: "DELETED" } } });
   if (!job) throw new NotFoundError("Job not found");
   return job;
 }
@@ -66,13 +66,14 @@ async function expireJobs(organizationId?: string) {
       expiresAt: { lte: now },
       ...(organizationId ? { organizationId } : {})
     },
-    select: { id: true, status: true }
+    select: { id: true, organizationId: true, status: true }
   });
   for (const job of expired) {
     await prisma.$transaction(async (tx) => {
       await tx.job.update({ where: { id: job.id }, data: { status: "EXPIRED" } });
       await tx.jobStatusHistory.create({
         data: {
+          organizationId: job.organizationId,
           jobId: job.id,
           previousStatus: job.status,
           newStatus: "EXPIRED",
@@ -149,7 +150,7 @@ export const jobService = {
 
   async get(organizationId: string, id: string) {
     return prisma.job.findFirst({
-      where: { id, organizationId },
+      where: { id, organizationId, status: { not: "DELETED" } },
       include: { department: true, hiringManager: { select: { id: true, name: true, email: true } }, createdBy: { select: { id: true, name: true } } }
     }).then((job) => {
       if (!job) throw new NotFoundError("Job not found");
@@ -163,9 +164,12 @@ export const jobService = {
     const limit = query.limit as number;
     const salaryMin = query.salaryMin as number | undefined;
     const salaryMax = query.salaryMax as number | undefined;
-    const where: Record<string, unknown> = { organizationId };
+    const where: Record<string, unknown> = {
+      organizationId,
+      status: query.status ?? { not: "DELETED" }
+    };
     if (query.search) where.title = { contains: query.search as string, mode: "insensitive" };
-    for (const field of ["departmentId", "employmentType", "workplaceType", "experienceLevel", "country", "city", "status"] as const) {
+    for (const field of ["departmentId", "employmentType", "workplaceType", "experienceLevel", "country", "city"] as const) {
       if (query[field]) where[field] = query[field];
     }
     if (salaryMin !== undefined || salaryMax !== undefined) {
@@ -188,9 +192,25 @@ export const jobService = {
     return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   },
 
-  async remove(organizationId: string, id: string) {
-    await getOrgJob(organizationId, id);
-    return prisma.job.delete({ where: { id } });
+  async remove(organizationId: string, id: string, changedById: string) {
+    const job = await getOrgJob(organizationId, id);
+    return prisma.$transaction(async (tx) => {
+      const deleted = await tx.job.update({
+        where: { id },
+        data: { status: "DELETED", deletedAt: new Date() }
+      });
+      await tx.jobStatusHistory.create({
+        data: {
+          organizationId,
+          jobId: id,
+          previousStatus: job.status,
+          newStatus: "DELETED",
+          changedById,
+          reason: "Job deleted"
+        }
+      });
+      return deleted;
+    });
   },
 
   async changeStatus(organizationId: string, id: string, changedById: string, newStatus: JobStatus, reason?: string, actionExpiresAt?: Date) {
@@ -201,7 +221,8 @@ export const jobService = {
       PAUSED: ["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"],
       EXPIRED: ["DRAFT", "CLOSED", "ARCHIVED"],
       CLOSED: ["ARCHIVED"],
-      ARCHIVED: []
+      ARCHIVED: [],
+      DELETED: []
     };
     if (!allowed[job.status].includes(newStatus)) throw new ConflictError(`Cannot change job status from ${job.status} to ${newStatus}`);
 
@@ -228,7 +249,7 @@ export const jobService = {
         }
       });
       await tx.jobStatusHistory.create({
-        data: { jobId: id, previousStatus: job.status, newStatus, changedById, reason: reason ?? null }
+        data: { organizationId, jobId: id, previousStatus: job.status, newStatus, changedById, reason: reason ?? null }
       });
       return updated;
     });
@@ -236,13 +257,13 @@ export const jobService = {
 
   async history(organizationId: string, id: string) {
     await getOrgJob(organizationId, id);
-    return prisma.jobStatusHistory.findMany({ where: { jobId: id }, include: { changedBy: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: "desc" } });
+    return prisma.jobStatusHistory.findMany({ where: { jobId: id, organizationId }, include: { changedBy: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: "desc" } });
   },
 
   async stats(organizationId: string) {
     await expireJobs(organizationId);
     const [totalJobs, draftJobs, publishedJobs, expiredJobs, closedJobs, activeVacancies] = await Promise.all([
-      prisma.job.count({ where: { organizationId } }),
+      prisma.job.count({ where: { organizationId, status: { not: "DELETED" } } }),
       prisma.job.count({ where: { organizationId, status: "DRAFT" } }),
       prisma.job.count({ where: { organizationId, status: "PUBLISHED" } }),
       prisma.job.count({ where: { organizationId, status: "EXPIRED" } }),

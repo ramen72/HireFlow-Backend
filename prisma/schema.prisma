@@ -83,6 +83,7 @@ enum JobStatus {
   EXPIRED
   CLOSED
   ARCHIVED
+  DELETED
 }
 
 enum AccountStatus {
@@ -213,6 +214,7 @@ model Organization {
   resumes     Resume[]
   applications Application[]
   applicationStatusHistories ApplicationStatusHistory[]
+  jobStatusHistories JobStatusHistory[]
   interviews Interview[]
   interviewStatusHistories InterviewStatusHistory[]
   evaluationForms EvaluationForm[]
@@ -368,6 +370,7 @@ model Job {
   publishedAt         DateTime?
   expiresAt           DateTime?
   closedAt            DateTime?
+  deletedAt           DateTime?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
@@ -394,18 +397,21 @@ model Job {
 }
 
 model JobStatusHistory {
-  id        String    @id @default(uuid()) @db.Uuid
-  jobId     String    @db.Uuid
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  jobId          String    @db.Uuid
   previousStatus JobStatus
   newStatus      JobStatus
   changedById    String    @db.Uuid
   reason         String?
   createdAt      DateTime  @default(now())
 
-  job       Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  changedBy User @relation("JobStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job          Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  changedBy    User         @relation("JobStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
 
   @@index([jobId, createdAt])
+  @@index([organizationId, createdAt])
   @@index([changedById])
 }
 

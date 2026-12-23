@@ -26,6 +26,7 @@ export type AggregateJobStatusHistory = {
 
 export type JobStatusHistoryMinAggregateOutputType = {
   id: string | null
+  organizationId: string | null
   jobId: string | null
   previousStatus: $Enums.JobStatus | null
   newStatus: $Enums.JobStatus | null
@@ -36,6 +37,7 @@ export type JobStatusHistoryMinAggregateOutputType = {
 
 export type JobStatusHistoryMaxAggregateOutputType = {
   id: string | null
+  organizationId: string | null
   jobId: string | null
   previousStatus: $Enums.JobStatus | null
   newStatus: $Enums.JobStatus | null
@@ -46,6 +48,7 @@ export type JobStatusHistoryMaxAggregateOutputType = {
 
 export type JobStatusHistoryCountAggregateOutputType = {
   id: number
+  organizationId: number
   jobId: number
   previousStatus: number
   newStatus: number
@@ -58,6 +61,7 @@ export type JobStatusHistoryCountAggregateOutputType = {
 
 export type JobStatusHistoryMinAggregateInputType = {
   id?: true
+  organizationId?: true
   jobId?: true
   previousStatus?: true
   newStatus?: true
@@ -68,6 +72,7 @@ export type JobStatusHistoryMinAggregateInputType = {
 
 export type JobStatusHistoryMaxAggregateInputType = {
   id?: true
+  organizationId?: true
   jobId?: true
   previousStatus?: true
   newStatus?: true
@@ -78,6 +83,7 @@ export type JobStatusHistoryMaxAggregateInputType = {
 
 export type JobStatusHistoryCountAggregateInputType = {
   id?: true
+  organizationId?: true
   jobId?: true
   previousStatus?: true
   newStatus?: true
@@ -161,6 +167,7 @@ export type JobStatusHistoryGroupByArgs<ExtArgs extends runtime.Types.Extensions
 
 export type JobStatusHistoryGroupByOutputType = {
   id: string
+  organizationId: string
   jobId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
@@ -192,24 +199,28 @@ export type JobStatusHistoryWhereInput = {
   OR?: Prisma.JobStatusHistoryWhereInput[]
   NOT?: Prisma.JobStatusHistoryWhereInput | Prisma.JobStatusHistoryWhereInput[]
   id?: Prisma.UuidFilter<"JobStatusHistory"> | string
+  organizationId?: Prisma.UuidFilter<"JobStatusHistory"> | string
   jobId?: Prisma.UuidFilter<"JobStatusHistory"> | string
   previousStatus?: Prisma.EnumJobStatusFilter<"JobStatusHistory"> | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFilter<"JobStatusHistory"> | $Enums.JobStatus
   changedById?: Prisma.UuidFilter<"JobStatusHistory"> | string
   reason?: Prisma.StringNullableFilter<"JobStatusHistory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"JobStatusHistory"> | Date | string
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   job?: Prisma.XOR<Prisma.JobScalarRelationFilter, Prisma.JobWhereInput>
   changedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type JobStatusHistoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
   previousStatus?: Prisma.SortOrder
   newStatus?: Prisma.SortOrder
   changedById?: Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  organization?: Prisma.OrganizationOrderByWithRelationInput
   job?: Prisma.JobOrderByWithRelationInput
   changedBy?: Prisma.UserOrderByWithRelationInput
 }
@@ -219,18 +230,21 @@ export type JobStatusHistoryWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.JobStatusHistoryWhereInput | Prisma.JobStatusHistoryWhereInput[]
   OR?: Prisma.JobStatusHistoryWhereInput[]
   NOT?: Prisma.JobStatusHistoryWhereInput | Prisma.JobStatusHistoryWhereInput[]
+  organizationId?: Prisma.UuidFilter<"JobStatusHistory"> | string
   jobId?: Prisma.UuidFilter<"JobStatusHistory"> | string
   previousStatus?: Prisma.EnumJobStatusFilter<"JobStatusHistory"> | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFilter<"JobStatusHistory"> | $Enums.JobStatus
   changedById?: Prisma.UuidFilter<"JobStatusHistory"> | string
   reason?: Prisma.StringNullableFilter<"JobStatusHistory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"JobStatusHistory"> | Date | string
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   job?: Prisma.XOR<Prisma.JobScalarRelationFilter, Prisma.JobWhereInput>
   changedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
 export type JobStatusHistoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
   previousStatus?: Prisma.SortOrder
   newStatus?: Prisma.SortOrder
@@ -247,6 +261,7 @@ export type JobStatusHistoryScalarWhereWithAggregatesInput = {
   OR?: Prisma.JobStatusHistoryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.JobStatusHistoryScalarWhereWithAggregatesInput | Prisma.JobStatusHistoryScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"JobStatusHistory"> | string
+  organizationId?: Prisma.UuidWithAggregatesFilter<"JobStatusHistory"> | string
   jobId?: Prisma.UuidWithAggregatesFilter<"JobStatusHistory"> | string
   previousStatus?: Prisma.EnumJobStatusWithAggregatesFilter<"JobStatusHistory"> | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusWithAggregatesFilter<"JobStatusHistory"> | $Enums.JobStatus
@@ -261,12 +276,14 @@ export type JobStatusHistoryCreateInput = {
   newStatus: $Enums.JobStatus
   reason?: string | null
   createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutJobStatusHistoriesInput
   job: Prisma.JobCreateNestedOneWithoutStatusHistoryInput
   changedBy: Prisma.UserCreateNestedOneWithoutJobStatusChangesInput
 }
 
 export type JobStatusHistoryUncheckedCreateInput = {
   id?: string
+  organizationId: string
   jobId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
@@ -281,12 +298,14 @@ export type JobStatusHistoryUpdateInput = {
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobStatusHistoriesNestedInput
   job?: Prisma.JobUpdateOneRequiredWithoutStatusHistoryNestedInput
   changedBy?: Prisma.UserUpdateOneRequiredWithoutJobStatusChangesNestedInput
 }
 
 export type JobStatusHistoryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   jobId?: Prisma.StringFieldUpdateOperationsInput | string
   previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
@@ -297,6 +316,7 @@ export type JobStatusHistoryUncheckedUpdateInput = {
 
 export type JobStatusHistoryCreateManyInput = {
   id?: string
+  organizationId: string
   jobId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
@@ -315,6 +335,7 @@ export type JobStatusHistoryUpdateManyMutationInput = {
 
 export type JobStatusHistoryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   jobId?: Prisma.StringFieldUpdateOperationsInput | string
   previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
@@ -335,6 +356,7 @@ export type JobStatusHistoryOrderByRelationAggregateInput = {
 
 export type JobStatusHistoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
   previousStatus?: Prisma.SortOrder
   newStatus?: Prisma.SortOrder
@@ -345,6 +367,7 @@ export type JobStatusHistoryCountOrderByAggregateInput = {
 
 export type JobStatusHistoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
   previousStatus?: Prisma.SortOrder
   newStatus?: Prisma.SortOrder
@@ -355,6 +378,7 @@ export type JobStatusHistoryMaxOrderByAggregateInput = {
 
 export type JobStatusHistoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
   previousStatus?: Prisma.SortOrder
   newStatus?: Prisma.SortOrder
@@ -402,6 +426,48 @@ export type JobStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput = {
   connect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
   update?: Prisma.JobStatusHistoryUpdateWithWhereUniqueWithoutChangedByInput | Prisma.JobStatusHistoryUpdateWithWhereUniqueWithoutChangedByInput[]
   updateMany?: Prisma.JobStatusHistoryUpdateManyWithWhereWithoutChangedByInput | Prisma.JobStatusHistoryUpdateManyWithWhereWithoutChangedByInput[]
+  deleteMany?: Prisma.JobStatusHistoryScalarWhereInput | Prisma.JobStatusHistoryScalarWhereInput[]
+}
+
+export type JobStatusHistoryCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.JobStatusHistoryCreateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput> | Prisma.JobStatusHistoryCreateWithoutOrganizationInput[] | Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput | Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.JobStatusHistoryCreateManyOrganizationInputEnvelope
+  connect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+}
+
+export type JobStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.JobStatusHistoryCreateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput> | Prisma.JobStatusHistoryCreateWithoutOrganizationInput[] | Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput | Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.JobStatusHistoryCreateManyOrganizationInputEnvelope
+  connect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+}
+
+export type JobStatusHistoryUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.JobStatusHistoryCreateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput> | Prisma.JobStatusHistoryCreateWithoutOrganizationInput[] | Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput | Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.JobStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.JobStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.JobStatusHistoryCreateManyOrganizationInputEnvelope
+  set?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  disconnect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  delete?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  connect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  update?: Prisma.JobStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.JobStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.JobStatusHistoryUpdateManyWithWhereWithoutOrganizationInput | Prisma.JobStatusHistoryUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.JobStatusHistoryScalarWhereInput | Prisma.JobStatusHistoryScalarWhereInput[]
+}
+
+export type JobStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.JobStatusHistoryCreateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput> | Prisma.JobStatusHistoryCreateWithoutOrganizationInput[] | Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput | Prisma.JobStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.JobStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.JobStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.JobStatusHistoryCreateManyOrganizationInputEnvelope
+  set?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  disconnect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  delete?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  connect?: Prisma.JobStatusHistoryWhereUniqueInput | Prisma.JobStatusHistoryWhereUniqueInput[]
+  update?: Prisma.JobStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.JobStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.JobStatusHistoryUpdateManyWithWhereWithoutOrganizationInput | Prisma.JobStatusHistoryUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.JobStatusHistoryScalarWhereInput | Prisma.JobStatusHistoryScalarWhereInput[]
 }
 
@@ -453,11 +519,13 @@ export type JobStatusHistoryCreateWithoutChangedByInput = {
   newStatus: $Enums.JobStatus
   reason?: string | null
   createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutJobStatusHistoriesInput
   job: Prisma.JobCreateNestedOneWithoutStatusHistoryInput
 }
 
 export type JobStatusHistoryUncheckedCreateWithoutChangedByInput = {
   id?: string
+  organizationId: string
   jobId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
@@ -496,6 +564,7 @@ export type JobStatusHistoryScalarWhereInput = {
   OR?: Prisma.JobStatusHistoryScalarWhereInput[]
   NOT?: Prisma.JobStatusHistoryScalarWhereInput | Prisma.JobStatusHistoryScalarWhereInput[]
   id?: Prisma.UuidFilter<"JobStatusHistory"> | string
+  organizationId?: Prisma.UuidFilter<"JobStatusHistory"> | string
   jobId?: Prisma.UuidFilter<"JobStatusHistory"> | string
   previousStatus?: Prisma.EnumJobStatusFilter<"JobStatusHistory"> | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFilter<"JobStatusHistory"> | $Enums.JobStatus
@@ -504,17 +573,65 @@ export type JobStatusHistoryScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"JobStatusHistory"> | Date | string
 }
 
+export type JobStatusHistoryCreateWithoutOrganizationInput = {
+  id?: string
+  previousStatus: $Enums.JobStatus
+  newStatus: $Enums.JobStatus
+  reason?: string | null
+  createdAt?: Date | string
+  job: Prisma.JobCreateNestedOneWithoutStatusHistoryInput
+  changedBy: Prisma.UserCreateNestedOneWithoutJobStatusChangesInput
+}
+
+export type JobStatusHistoryUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  jobId: string
+  previousStatus: $Enums.JobStatus
+  newStatus: $Enums.JobStatus
+  changedById: string
+  reason?: string | null
+  createdAt?: Date | string
+}
+
+export type JobStatusHistoryCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.JobStatusHistoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.JobStatusHistoryCreateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput>
+}
+
+export type JobStatusHistoryCreateManyOrganizationInputEnvelope = {
+  data: Prisma.JobStatusHistoryCreateManyOrganizationInput | Prisma.JobStatusHistoryCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type JobStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.JobStatusHistoryWhereUniqueInput
+  update: Prisma.XOR<Prisma.JobStatusHistoryUpdateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.JobStatusHistoryCreateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedCreateWithoutOrganizationInput>
+}
+
+export type JobStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.JobStatusHistoryWhereUniqueInput
+  data: Prisma.XOR<Prisma.JobStatusHistoryUpdateWithoutOrganizationInput, Prisma.JobStatusHistoryUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type JobStatusHistoryUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.JobStatusHistoryScalarWhereInput
+  data: Prisma.XOR<Prisma.JobStatusHistoryUpdateManyMutationInput, Prisma.JobStatusHistoryUncheckedUpdateManyWithoutOrganizationInput>
+}
+
 export type JobStatusHistoryCreateWithoutJobInput = {
   id?: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
   reason?: string | null
   createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutJobStatusHistoriesInput
   changedBy: Prisma.UserCreateNestedOneWithoutJobStatusChangesInput
 }
 
 export type JobStatusHistoryUncheckedCreateWithoutJobInput = {
   id?: string
+  organizationId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
   changedById: string
@@ -550,6 +667,7 @@ export type JobStatusHistoryUpdateManyWithWhereWithoutJobInput = {
 
 export type JobStatusHistoryCreateManyChangedByInput = {
   id?: string
+  organizationId: string
   jobId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
@@ -563,11 +681,13 @@ export type JobStatusHistoryUpdateWithoutChangedByInput = {
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobStatusHistoriesNestedInput
   job?: Prisma.JobUpdateOneRequiredWithoutStatusHistoryNestedInput
 }
 
 export type JobStatusHistoryUncheckedUpdateWithoutChangedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   jobId?: Prisma.StringFieldUpdateOperationsInput | string
   previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
@@ -577,6 +697,7 @@ export type JobStatusHistoryUncheckedUpdateWithoutChangedByInput = {
 
 export type JobStatusHistoryUncheckedUpdateManyWithoutChangedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   jobId?: Prisma.StringFieldUpdateOperationsInput | string
   previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
@@ -584,8 +705,49 @@ export type JobStatusHistoryUncheckedUpdateManyWithoutChangedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type JobStatusHistoryCreateManyOrganizationInput = {
+  id?: string
+  jobId: string
+  previousStatus: $Enums.JobStatus
+  newStatus: $Enums.JobStatus
+  changedById: string
+  reason?: string | null
+  createdAt?: Date | string
+}
+
+export type JobStatusHistoryUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+  newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  job?: Prisma.JobUpdateOneRequiredWithoutStatusHistoryNestedInput
+  changedBy?: Prisma.UserUpdateOneRequiredWithoutJobStatusChangesNestedInput
+}
+
+export type JobStatusHistoryUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+  newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+  changedById?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type JobStatusHistoryUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+  newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+  changedById?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type JobStatusHistoryCreateManyJobInput = {
   id?: string
+  organizationId: string
   previousStatus: $Enums.JobStatus
   newStatus: $Enums.JobStatus
   changedById: string
@@ -599,11 +761,13 @@ export type JobStatusHistoryUpdateWithoutJobInput = {
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobStatusHistoriesNestedInput
   changedBy?: Prisma.UserUpdateOneRequiredWithoutJobStatusChangesNestedInput
 }
 
 export type JobStatusHistoryUncheckedUpdateWithoutJobInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   changedById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -613,6 +777,7 @@ export type JobStatusHistoryUncheckedUpdateWithoutJobInput = {
 
 export type JobStatusHistoryUncheckedUpdateManyWithoutJobInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   previousStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   newStatus?: Prisma.EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
   changedById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -624,42 +789,49 @@ export type JobStatusHistoryUncheckedUpdateManyWithoutJobInput = {
 
 export type JobStatusHistorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  organizationId?: boolean
   jobId?: boolean
   previousStatus?: boolean
   newStatus?: boolean
   changedById?: boolean
   reason?: boolean
   createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["jobStatusHistory"]>
 
 export type JobStatusHistorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  organizationId?: boolean
   jobId?: boolean
   previousStatus?: boolean
   newStatus?: boolean
   changedById?: boolean
   reason?: boolean
   createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["jobStatusHistory"]>
 
 export type JobStatusHistorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  organizationId?: boolean
   jobId?: boolean
   previousStatus?: boolean
   newStatus?: boolean
   changedById?: boolean
   reason?: boolean
   createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["jobStatusHistory"]>
 
 export type JobStatusHistorySelectScalar = {
   id?: boolean
+  organizationId?: boolean
   jobId?: boolean
   previousStatus?: boolean
   newStatus?: boolean
@@ -668,16 +840,19 @@ export type JobStatusHistorySelectScalar = {
   createdAt?: boolean
 }
 
-export type JobStatusHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "jobId" | "previousStatus" | "newStatus" | "changedById" | "reason" | "createdAt", ExtArgs["result"]["jobStatusHistory"]>
+export type JobStatusHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "jobId" | "previousStatus" | "newStatus" | "changedById" | "reason" | "createdAt", ExtArgs["result"]["jobStatusHistory"]>
 export type JobStatusHistoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type JobStatusHistoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type JobStatusHistoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -685,11 +860,13 @@ export type JobStatusHistoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.T
 export type $JobStatusHistoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "JobStatusHistory"
   objects: {
+    organization: Prisma.$OrganizationPayload<ExtArgs>
     job: Prisma.$JobPayload<ExtArgs>
     changedBy: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    organizationId: string
     jobId: string
     previousStatus: $Enums.JobStatus
     newStatus: $Enums.JobStatus
@@ -1090,6 +1267,7 @@ readonly fields: JobStatusHistoryFieldRefs;
  */
 export interface Prisma__JobStatusHistoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   job<T extends Prisma.JobDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.JobDefaultArgs<ExtArgs>>): Prisma.Prisma__JobClient<runtime.Types.Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   changedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1122,6 +1300,7 @@ export interface Prisma__JobStatusHistoryClient<T, Null = never, ExtArgs extends
  */
 export interface JobStatusHistoryFieldRefs {
   readonly id: Prisma.FieldRef<"JobStatusHistory", 'String'>
+  readonly organizationId: Prisma.FieldRef<"JobStatusHistory", 'String'>
   readonly jobId: Prisma.FieldRef<"JobStatusHistory", 'String'>
   readonly previousStatus: Prisma.FieldRef<"JobStatusHistory", 'JobStatus'>
   readonly newStatus: Prisma.FieldRef<"JobStatusHistory", 'JobStatus'>

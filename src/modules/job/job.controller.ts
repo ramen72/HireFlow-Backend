@@ -28,7 +28,11 @@ export async function update(req: Request, res: Response, next: NextFunction): P
 }
 export async function remove(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    await jobService.remove(req.organizationContext!.organizationId, req.params.id as string);
+    await jobService.remove(
+      req.organizationContext!.organizationId,
+      req.params.id as string,
+      req.auth!.sub
+    );
     success(res, "Job deleted", {});
   } catch (error) { next(error); }
 }

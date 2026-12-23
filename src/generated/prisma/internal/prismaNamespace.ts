@@ -2743,6 +2743,7 @@ export const JobScalarFieldEnum = {
   publishedAt: 'publishedAt',
   expiresAt: 'expiresAt',
   closedAt: 'closedAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2752,6 +2753,7 @@ export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobSca
 
 export const JobStatusHistoryScalarFieldEnum = {
   id: 'id',
+  organizationId: 'organizationId',
   jobId: 'jobId',
   previousStatus: 'previousStatus',
   newStatus: 'newStatus',
