@@ -1,47 +1,203 @@
-# HireFlow Authentication API
+# HireFlow — Recruitment & Applicant Tracking System (Backend)
 
-Production-oriented authentication module built with Express, TypeScript, PostgreSQL, and Prisma.
+HireFlow is a multi-tenant Applicant Tracking System (ATS) API for recruitment teams. It covers the hiring workflow from job creation and candidate applications through interviews, evaluations, offers, and hiring analytics.
 
-## Setup
+This repository is the **backend only** (REST API, PostgreSQL schema, background schedulers, tests, and docs). There is no frontend application in this repo.
 
-1. Copy `.env.example` to `.env` and configure PostgreSQL, JWT, cookies, and SMTP.
-2. Install dependencies: `npm install`
-3. Generate Prisma: `npm run prisma:generate`
-4. Apply migrations: `npm run prisma:migrate`
-5. Seed a super administrator: `npm run prisma:seed`
-6. Start development: `npm run dev`
+## Tech stack
 
-Swagger UI is available at `http://localhost:4000/api-docs`.
+- **Runtime:** Node.js, TypeScript (ESM), Express 5
+- **Database:** PostgreSQL + Prisma 7
+- **Validation:** Zod 4
+- **Auth:** JWT access/refresh tokens in HTTP-only cookies (Bearer tokens also accepted), bcrypt password hashing
+- **Files:** `StorageProvider` interface with `LocalStorageProvider` (local disk)
+- **Email/notifications:** persisted notifications + SMTP adapter (`nodemailer`)
+- **Docs:** Swagger UI at `/api-docs`, OpenAPI paths in `src/app.ts`, `docs/API.md`, Postman collection
+- **Tests:** Vitest + Supertest against a real PostgreSQL test database (`hireflow_test`)
 
-## Authentication strategy
+## What HireFlow can do
 
-- Access and refresh tokens are stored in HTTP-only cookies.
-- Refresh tokens are opaque to the browser but signed JWT values at the application layer.
-- Only SHA-256 hashes of refresh, password-reset, and email-verification tokens are stored.
-- Refresh token reuse revokes the entire token family.
-- Change-password and reset-password operations revoke active sessions.
-- Cross-origin deployments require `FRONTEND_URL` and matching `Secure`/`SameSite=None` production cookies.
+### Authentication and account security
+- Register, login, logout, logout-all, refresh tokens, current user (`/me`), session list and per-session revoke.
+- Email verification and resend verification; forgot/reset password and change password.
+- Refresh tokens rotate; token reuse revokes the whole token family. Only SHA-256 hashes of refresh/reset/verification tokens are stored.
+- Password change/reset revokes active sessions. Auth and recovery routes are rate-limited.
+- Platform and organization roles: `SUPER_ADMIN`, `ORGANIZATION_ADMIN`, `RECRUITER`, `HR`, `HIRING_MANAGER`, `INTERVIEWER`, `CANDIDATE`.
 
-## API
+### Organizations, departments, teams, and invitations
+- Create/read/update/delete organizations, manage members and roles, organization stats, and platform-admin organization lifecycle status (`ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`).
+- Last-administrator protection prevents removing/demoting the only organization admin.
+- CRUD for departments and teams, team membership management, and department members listing.
+- Invitations: create, bulk invite, list, get, resend, cancel, accept, reject. Invitations are bound to the invited email and expire automatically; accepting for a deleted organization is rejected.
+- Organization context is resolved from `x-organization-id`, verified against `OrganizationMember` membership, and all tenant data is scoped by `organizationId`. Cross-tenant requests return `403` or `404`.
 
-Base path: `/api/v1/auth`
+### Job management
+- Create/edit jobs with structured fields (employment/workplace type, experience level, salary range, location, deadlines, expiry, department, hiring manager, etc.).
+- Full job status lifecycle: `DRAFT`, `PUBLISHED`, `PAUSED`, `EXPIRED`, `CLOSED`, `ARCHIVED`, with publish/unpublish/pause/close/archive actions and append-only status history.
+- Automatic and lazy expiry of published jobs based on `expiresAt`.
+- Job list with pagination, search, filters, and sorting; job statistics; append-only status history endpoint.
+- Public job browsing: `GET /api/v1/public/jobs` and `GET /api/v1/public/jobs/:slug` expose published, non-expired jobs only.
 
-| Method | Path | Access |
-|---|---|---|
-| POST | `/register` | Public |
-| POST | `/login` | Public |
-| POST | `/refresh-token` | Public |
-| POST | `/logout` | Public |
-| POST | `/logout-all` | Authenticated |
-| GET | `/me` | Authenticated |
-| POST | `/forgot-password` | Public, rate limited |
-| POST | `/reset-password` | Public, rate limited |
-| POST | `/change-password` | Authenticated |
-| POST | `/verify-email` | Public |
-| POST | `/resend-verification` | Public, rate limited |
-| GET | `/sessions` | Authenticated |
-| DELETE | `/sessions/:sessionId` | Authenticated |
+### Candidate profiles and resumes
+- Organization-scoped candidate profiles with search, skill filter, pagination, and soft delete.
+- Resume upload (multipart) with magic-byte validation for PDF/DOC/DOCX, 5 MB size cap, SHA-256 checksum, stored metadata, and file storage behind `StorageProvider`.
+- Resumes are never publicly served; downloads use an authenticated streaming endpoint and cross-tenant/soft-deleted resumes return `404`.
+
+### Applications, pipeline, and screening
+- Create applications for published jobs and candidates in the same organization.
+- Kanban pipeline view by stage and append-only application status history.
+- Stages: `APPLIED`, `SCREENING`, `SHORTLISTED`, `INTERVIEW`, `OFFER`, `HIRED`, `REJECTED`, `WITHDRAWN`, with validated transitions and terminal stages.
+- Screening reviews with verdict, rating, notes, normalized tags, and structured rejection reasons/notes.
+- Hiring managers can move stages only for jobs assigned to them (`Job.hiringManagerId`); other organization roles keep their existing permissions.
+
+### Interviews, panels, evaluation forms, and feedback
+- Schedule/edit/cancel/complete/no-show interviews with duration, timezone, location, and interviewer assignment.
+- Multi-person interview panels (`panelistIds`) with eligibility and overlap checks for interviewers and panelists; scheduling a qualifying interview auto-moves the application to `INTERVIEW`.
+- Evaluation form templates with weighted criteria; forms lock criteria once evaluations exist.
+- One evaluation per evaluator per completed interview, with recommendation, overall rating, strengths/weaknesses, comments, and per-criterion scores.
+- Per-interview feedback summary: evaluation count, average rating, recommendation consensus, per-criterion aggregates, and panel submission progress.
+- Candidate reschedule requests with approval/rejection, including conflict validation and history.
+
+### Offers and candidate portal
+- Organization-managed offers with lifecycle `DRAFT → SENT → ACCEPTED/DECLINED/WITHDRAWN/EXPIRED`, append-only offer events, send/withdraw actions, and automatic expiry.
+- Sending an offer moves the application to `OFFER`; applicant accept/decline moves it to `HIRED`/`REJECTED`.
+- Authenticated candidate portal (`/api/v1/candidate`): view/edit owned profiles, upload/download own resumes, apply to published jobs, list/detail/withdraw applications, view/respond to interviews, request reschedules, and list/detail/accept/decline non-draft offers.
+- Unowned profiles are claimed automatically by matching account email (case-insensitive); portal queries only expose the authenticated user's own data.
+
+### Notifications and reminders
+- Persisted notifications with own inbox and organization inbox, read markers, and pagination.
+- Notification triggers for application submission, stage changes/withdrawals, offers, interviews, candidate responses, and reschedule events.
+- Delivery goes through a `NotificationProvider` adapter (currently SMTP email); delivery failures are logged without rolling back business transactions.
+- One-time reminders for due interviews and expiring offers via `POST /api/v1/reminders/dispatch` (`SUPER_ADMIN`) and a 15-minute in-process scheduler.
+
+### Dashboard analytics
+- Organization-scoped overview counts for jobs, vacancies, candidates, applications, interviews, evaluations, and forms.
+- Recruitment funnel reached-stage counts and conversion rates, optionally filtered by job.
+- Time-in-stage average/median/oldest-current metrics, computed live from append-only status history.
+
+### Engineering and quality
+- Standard success/error response envelopes, typed `AppError` subclasses, Prisma error mapping, request logging (`pino`), `helmet`, CORS, and rate limiting on sensitive routes.
+- Real PostgreSQL integration tests with Supertest, schema validation unit tests, tenant RBAC/isolation matrix, and per-feature test suites.
+- Test config fails fast unless `DATABASE_URL` contains `_test`; tables are truncated between tests.
+
+## What HireFlow can't do (yet / out of scope)
+
+### Payments
+- No plans, subscriptions, invoices, payment events, or `PaymentProvider` implementation.
+- No SSLCommerz/bKash/Nagad or other payment gateway integration. Payments are deferred to a later phase.
+
+### AI features
+- No AI resume parsing, candidate-job matching, interview question generation, candidate summaries, skill-gap analysis, or explainable AI insights.
+- No ranking or automated hiring decisions.
+
+### Public/anonymous applications
+- Public job browsing is available, but there is no anonymous apply endpoint. Applying requires an authenticated candidate portal account (or an authorized organization user creating an application internally).
+- Public applicants cannot upload a resume during an anonymous application because anonymous apply is not implemented.
+
+### Integrations and infrastructure
+- No frontend in this repository.
+- Storage is local filesystem only (`LocalStorageProvider`); S3/Cloudinary adapters are not implemented.
+- Email is SMTP only; no external provider such as Resend/SES and no email templates beyond notification content.
+- No Google Calendar sync or automatic meeting-link generation.
+- No Redis, job queue, or distributed workers. Job expiry and reminder schedulers are in-process timers started by `server.ts`.
+- No Docker/CI/CD configuration in the repo. No real-time/WebSocket updates, bulk CSV import/export, or resume virus/malware scanning (uploads use magic-byte and size validation only).
+- Notifications are event-driven; there are no user-configurable notification preferences or digest emails.
+
+### Access and lifecycle gaps
+- `CANDIDATE` users can currently create an organization via `POST /api/v1/organizations`; whether to restrict this is a pending product decision.
+- Public job list/detail endpoints do not filter out jobs belonging to non-`ACTIVE` organizations (candidate portal apply does require an active organization).
+- Canonical job `DELETE` is a hard delete with cascade history, and `JobStatusHistory` lacks `organizationId` (known tech debt).
+- `validateParams` errors return raw Zod issue objects rather than the `{ field, message }` shape used by body/query validation.
+- Build/start caveat: `tsconfig` emits to `dist/src/server.js`, while `npm start` points at `dist/server.js` (known tech debt).
+
+## Getting started
+
+1. Copy `.env.example` to `.env` and configure PostgreSQL, JWT, cookies, SMTP, and upload settings.
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Generate Prisma client and apply migrations:
+
+   ```bash
+   npm run prisma:generate
+   npm run prisma:migrate
+   ```
+
+4. Seed a super administrator (optional):
+
+   ```bash
+   npm run prisma:seed
+   ```
+
+5. Start development:
+
+   ```bash
+   npm run dev
+   ```
+
+The API is served at `http://localhost:4000/api/v1` (or `PORT` from env). Swagger UI is at `http://localhost:4000/api-docs`.
+
+## API documentation
+
+- Swagger UI: `/api-docs`
+- Full endpoint reference: [`docs/API.md`](docs/API.md)
+- Postman collection: [`docs/postman.collection.json`](docs/postman.collection.json)
+- Architecture and conventions: [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md)
+- Decisions log: [`docs/DECISIONS.md`](docs/DECISIONS.md)
+
+API responses use:
+
+```json
+{ "success": true, "message": "...", "data": {} }
+```
+
+Errors use:
+
+```json
+{ "success": false, "message": "...", "errors": [] }
+```
+
+Organization-scoped endpoints require `Authorization: Bearer <token>` (or auth cookie) and `x-organization-id`.
+
+## Project structure
+
+```text
+src/
+  app.ts                 Express app, route mounts, Swagger paths
+  server.ts              Server bootstrap + schedulers
+  config/                env, Prisma, logger
+  middlewares/           auth, organization context, validation, upload, errors
+  services/              auth boundary helpers, email, candidate identity, storage, notifications
+  modules/               feature modules (route/controller/service/validation)
+    organization/ department/ team/ invitation/ job/ candidate/ application/
+    interview/ evaluation/ offer/ candidate-portal/ notification/ reminder/ dashboard/
+  utils/                 response helpers, errors, jwt, cookies
+prisma/
+  schema.prisma          Data model
+  migrations/            Additive migrations
+tests/                   Vitest + Supertest integration and unit tests
+docs/                    API reference, conventions, decisions, Postman collection
+```
 
 ## Tests
 
-Run `npm test`. Add integration tests against a disposable PostgreSQL database for end-to-end account flows.
+Tests run against a dedicated PostgreSQL database whose name contains `_test`. The test config loads `.env.test` with override and refuses to run if `DATABASE_URL` does not contain `_test`.
+
+```bash
+npm test
+```
+
+Run a scoped suite while developing:
+
+```bash
+npx vitest run tests/<feature>.test.ts
+```
+
+Type-check the project:
+
+```bash
+npx tsc --noEmit
+```
