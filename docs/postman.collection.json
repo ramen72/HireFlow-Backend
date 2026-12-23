@@ -16,7 +16,13 @@
     { "key": "jobSlug", "value": "senior-backend-engineer" },
     { "key": "candidateId", "value": "" },
     { "key": "resumeId", "value": "" },
-    { "key": "applicationId", "value": "" }
+    { "key": "applicationId", "value": "" },
+    { "key": "interviewId", "value": "" },
+    { "key": "interviewerId", "value": "" },
+    { "key": "evaluationFormId", "value": "" },
+    { "key": "evaluationId", "value": "" },
+    { "key": "criterionId", "value": "" },
+    { "key": "criterionId2", "value": "" }
   ],
   "item": [
     {
@@ -508,6 +514,118 @@
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
             "url": "{{baseUrl}}/applications/{{applicationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Interviews",
+      "item": [
+        {
+          "name": "Create Interview",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews",
+            "body": { "mode": "raw", "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"interviewerId\": \"{{interviewerId}}\",\n  \"title\": \"Technical Interview\",\n  \"mode\": \"VIDEO\",\n  \"scheduledAt\": \"2026-12-25T10:00:00.000Z\",\n  \"durationMinutes\": 60,\n  \"timezone\": \"Asia/Dhaka\",\n  \"location\": \"https://meet.example.com/interview\",\n  \"notes\": \"Focus on system design\"\n}" }
+          }
+        },
+        {
+          "name": "List Interviews",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/interviews?page=1&limit=20&status=SCHEDULED&interviewerId={{interviewerId}}"
+          }
+        },
+        {
+          "name": "Get Interview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}"
+          }
+        },
+        {
+          "name": "Update Interview",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Technical Interview\",\n  \"mode\": \"ONSITE\",\n  \"location\": \"Room 4A\"\n}" }
+          }
+        },
+        {
+          "name": "Change Interview Status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"COMPLETED\",\n  \"note\": \"Strong technical signal\"\n}" }
+          }
+        },
+        {
+          "name": "Submit Interview Evaluation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/evaluations",
+            "body": { "mode": "raw", "raw": "{\n  \"formId\": \"{{evaluationFormId}}\",\n  \"recommendation\": \"STRONG_HIRE\",\n  \"overallRating\": 5,\n  \"strengths\": \"Excellent system design\",\n  \"weaknesses\": \"Could go deeper on indexing\",\n  \"comments\": \"Recommend advancing to offer\",\n  \"scores\": [\n    { \"criterionId\": \"{{criterionId}}\", \"score\": 9, \"comment\": \"Clean solution\" },\n    { \"criterionId\": \"{{criterionId2}}\", \"score\": 4 }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "List Interview Evaluations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/evaluations"
+          }
+        },
+        {
+          "name": "Get Evaluation",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/evaluations/{{evaluationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evaluation Forms",
+      "item": [
+        {
+          "name": "Create Evaluation Form",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/evaluation-forms",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Technical Evaluation\",\n  \"description\": \"Structured interview scorecard\",\n  \"jobId\": \"{{jobId}}\",\n  \"criteria\": [\n    { \"name\": \"Coding\", \"description\": \"Problem solving and code quality\", \"maxScore\": 10, \"weight\": 3, \"sortOrder\": 1 },\n    { \"name\": \"Communication\", \"description\": \"Clarity of explanation\", \"maxScore\": 5, \"weight\": 2, \"sortOrder\": 2 }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "List Evaluation Forms",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/evaluation-forms?page=1&limit=20&status=ACTIVE&jobId={{jobId}}"
+          }
+        },
+        {
+          "name": "Get Evaluation Form",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/evaluation-forms/{{evaluationFormId}}"
+          }
+        },
+        {
+          "name": "Update Evaluation Form",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/evaluation-forms/{{evaluationFormId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ARCHIVED\"\n}" }
           }
         }
       ]

@@ -148,3 +148,41 @@ export const ApplicationStatus = {
 } as const
 
 export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus]
+
+
+export const InterviewMode = {
+  ONSITE: 'ONSITE',
+  VIDEO: 'VIDEO',
+  PHONE: 'PHONE'
+} as const
+
+export type InterviewMode = (typeof InterviewMode)[keyof typeof InterviewMode]
+
+
+export const InterviewStatus = {
+  SCHEDULED: 'SCHEDULED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  NO_SHOW: 'NO_SHOW'
+} as const
+
+export type InterviewStatus = (typeof InterviewStatus)[keyof typeof InterviewStatus]
+
+
+export const EvaluationFormStatus = {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type EvaluationFormStatus = (typeof EvaluationFormStatus)[keyof typeof EvaluationFormStatus]
+
+
+export const EvaluationRecommendation = {
+  STRONG_HIRE: 'STRONG_HIRE',
+  HIRE: 'HIRE',
+  MAYBE: 'MAYBE',
+  NO_HIRE: 'NO_HIRE',
+  STRONG_NO_HIRE: 'STRONG_NO_HIRE'
+} as const
+
+export type EvaluationRecommendation = (typeof EvaluationRecommendation)[keyof typeof EvaluationRecommendation]

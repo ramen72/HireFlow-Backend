@@ -412,7 +412,13 @@ export const ModelName = {
   CandidateProfile: 'CandidateProfile',
   Resume: 'Resume',
   Application: 'Application',
-  ApplicationStatusHistory: 'ApplicationStatusHistory'
+  ApplicationStatusHistory: 'ApplicationStatusHistory',
+  Interview: 'Interview',
+  InterviewStatusHistory: 'InterviewStatusHistory',
+  EvaluationForm: 'EvaluationForm',
+  EvaluationCriterion: 'EvaluationCriterion',
+  InterviewEvaluation: 'InterviewEvaluation',
+  EvaluationScore: 'EvaluationScore'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -428,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "refreshToken" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMember" | "department" | "team" | "teamMember" | "organizationInvitation" | "job" | "jobStatusHistory" | "candidateProfile" | "resume" | "application" | "applicationStatusHistory"
+    modelProps: "user" | "refreshToken" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMember" | "department" | "team" | "teamMember" | "organizationInvitation" | "job" | "jobStatusHistory" | "candidateProfile" | "resume" | "application" | "applicationStatusHistory" | "interview" | "interviewStatusHistory" | "evaluationForm" | "evaluationCriterion" | "interviewEvaluation" | "evaluationScore"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1616,6 +1622,450 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Interview: {
+      payload: Prisma.$InterviewPayload<ExtArgs>
+      fields: Prisma.InterviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>
+        }
+        findFirst: {
+          args: Prisma.InterviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>
+        }
+        findMany: {
+          args: Prisma.InterviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>[]
+        }
+        create: {
+          args: Prisma.InterviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>
+        }
+        createMany: {
+          args: Prisma.InterviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>[]
+        }
+        delete: {
+          args: Prisma.InterviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>
+        }
+        update: {
+          args: Prisma.InterviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPayload>
+        }
+        aggregate: {
+          args: Prisma.InterviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterview>
+        }
+        groupBy: {
+          args: Prisma.InterviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewCountAggregateOutputType> | number
+        }
+      }
+    }
+    InterviewStatusHistory: {
+      payload: Prisma.$InterviewStatusHistoryPayload<ExtArgs>
+      fields: Prisma.InterviewStatusHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterviewStatusHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterviewStatusHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.InterviewStatusHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterviewStatusHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.InterviewStatusHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.InterviewStatusHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.InterviewStatusHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterviewStatusHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.InterviewStatusHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>
+        }
+        update: {
+          args: Prisma.InterviewStatusHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterviewStatusHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterviewStatusHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterviewStatusHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterviewStatusHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewStatusHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.InterviewStatusHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterviewStatusHistory>
+        }
+        groupBy: {
+          args: Prisma.InterviewStatusHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewStatusHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterviewStatusHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewStatusHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    EvaluationForm: {
+      payload: Prisma.$EvaluationFormPayload<ExtArgs>
+      fields: Prisma.EvaluationFormFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EvaluationFormFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EvaluationFormFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>
+        }
+        findFirst: {
+          args: Prisma.EvaluationFormFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EvaluationFormFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>
+        }
+        findMany: {
+          args: Prisma.EvaluationFormFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>[]
+        }
+        create: {
+          args: Prisma.EvaluationFormCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>
+        }
+        createMany: {
+          args: Prisma.EvaluationFormCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EvaluationFormCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>[]
+        }
+        delete: {
+          args: Prisma.EvaluationFormDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>
+        }
+        update: {
+          args: Prisma.EvaluationFormUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>
+        }
+        deleteMany: {
+          args: Prisma.EvaluationFormDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EvaluationFormUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EvaluationFormUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>[]
+        }
+        upsert: {
+          args: Prisma.EvaluationFormUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationFormPayload>
+        }
+        aggregate: {
+          args: Prisma.EvaluationFormAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEvaluationForm>
+        }
+        groupBy: {
+          args: Prisma.EvaluationFormGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationFormGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EvaluationFormCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationFormCountAggregateOutputType> | number
+        }
+      }
+    }
+    EvaluationCriterion: {
+      payload: Prisma.$EvaluationCriterionPayload<ExtArgs>
+      fields: Prisma.EvaluationCriterionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EvaluationCriterionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EvaluationCriterionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>
+        }
+        findFirst: {
+          args: Prisma.EvaluationCriterionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EvaluationCriterionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>
+        }
+        findMany: {
+          args: Prisma.EvaluationCriterionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>[]
+        }
+        create: {
+          args: Prisma.EvaluationCriterionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>
+        }
+        createMany: {
+          args: Prisma.EvaluationCriterionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EvaluationCriterionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>[]
+        }
+        delete: {
+          args: Prisma.EvaluationCriterionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>
+        }
+        update: {
+          args: Prisma.EvaluationCriterionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>
+        }
+        deleteMany: {
+          args: Prisma.EvaluationCriterionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EvaluationCriterionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EvaluationCriterionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>[]
+        }
+        upsert: {
+          args: Prisma.EvaluationCriterionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationCriterionPayload>
+        }
+        aggregate: {
+          args: Prisma.EvaluationCriterionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEvaluationCriterion>
+        }
+        groupBy: {
+          args: Prisma.EvaluationCriterionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationCriterionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EvaluationCriterionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationCriterionCountAggregateOutputType> | number
+        }
+      }
+    }
+    InterviewEvaluation: {
+      payload: Prisma.$InterviewEvaluationPayload<ExtArgs>
+      fields: Prisma.InterviewEvaluationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterviewEvaluationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterviewEvaluationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>
+        }
+        findFirst: {
+          args: Prisma.InterviewEvaluationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterviewEvaluationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>
+        }
+        findMany: {
+          args: Prisma.InterviewEvaluationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>[]
+        }
+        create: {
+          args: Prisma.InterviewEvaluationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>
+        }
+        createMany: {
+          args: Prisma.InterviewEvaluationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterviewEvaluationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>[]
+        }
+        delete: {
+          args: Prisma.InterviewEvaluationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>
+        }
+        update: {
+          args: Prisma.InterviewEvaluationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterviewEvaluationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterviewEvaluationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterviewEvaluationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterviewEvaluationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewEvaluationPayload>
+        }
+        aggregate: {
+          args: Prisma.InterviewEvaluationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterviewEvaluation>
+        }
+        groupBy: {
+          args: Prisma.InterviewEvaluationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewEvaluationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterviewEvaluationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewEvaluationCountAggregateOutputType> | number
+        }
+      }
+    }
+    EvaluationScore: {
+      payload: Prisma.$EvaluationScorePayload<ExtArgs>
+      fields: Prisma.EvaluationScoreFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EvaluationScoreFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EvaluationScoreFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>
+        }
+        findFirst: {
+          args: Prisma.EvaluationScoreFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EvaluationScoreFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>
+        }
+        findMany: {
+          args: Prisma.EvaluationScoreFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>[]
+        }
+        create: {
+          args: Prisma.EvaluationScoreCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>
+        }
+        createMany: {
+          args: Prisma.EvaluationScoreCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EvaluationScoreCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>[]
+        }
+        delete: {
+          args: Prisma.EvaluationScoreDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>
+        }
+        update: {
+          args: Prisma.EvaluationScoreUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>
+        }
+        deleteMany: {
+          args: Prisma.EvaluationScoreDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EvaluationScoreUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EvaluationScoreUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>[]
+        }
+        upsert: {
+          args: Prisma.EvaluationScoreUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationScorePayload>
+        }
+        aggregate: {
+          args: Prisma.EvaluationScoreAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEvaluationScore>
+        }
+        groupBy: {
+          args: Prisma.EvaluationScoreGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationScoreGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EvaluationScoreCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationScoreCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1937,6 +2387,101 @@ export const ApplicationStatusHistoryScalarFieldEnum = {
 export type ApplicationStatusHistoryScalarFieldEnum = (typeof ApplicationStatusHistoryScalarFieldEnum)[keyof typeof ApplicationStatusHistoryScalarFieldEnum]
 
 
+export const InterviewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  applicationId: 'applicationId',
+  interviewerId: 'interviewerId',
+  createdById: 'createdById',
+  title: 'title',
+  mode: 'mode',
+  scheduledAt: 'scheduledAt',
+  durationMinutes: 'durationMinutes',
+  timezone: 'timezone',
+  location: 'location',
+  notes: 'notes',
+  status: 'status',
+  completedAt: 'completedAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewScalarFieldEnum = (typeof InterviewScalarFieldEnum)[keyof typeof InterviewScalarFieldEnum]
+
+
+export const InterviewStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  interviewId: 'interviewId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedById: 'changedById',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type InterviewStatusHistoryScalarFieldEnum = (typeof InterviewStatusHistoryScalarFieldEnum)[keyof typeof InterviewStatusHistoryScalarFieldEnum]
+
+
+export const EvaluationFormScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  jobId: 'jobId',
+  createdById: 'createdById',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvaluationFormScalarFieldEnum = (typeof EvaluationFormScalarFieldEnum)[keyof typeof EvaluationFormScalarFieldEnum]
+
+
+export const EvaluationCriterionScalarFieldEnum = {
+  id: 'id',
+  formId: 'formId',
+  name: 'name',
+  description: 'description',
+  maxScore: 'maxScore',
+  weight: 'weight',
+  sortOrder: 'sortOrder'
+} as const
+
+export type EvaluationCriterionScalarFieldEnum = (typeof EvaluationCriterionScalarFieldEnum)[keyof typeof EvaluationCriterionScalarFieldEnum]
+
+
+export const InterviewEvaluationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  interviewId: 'interviewId',
+  formId: 'formId',
+  evaluatorId: 'evaluatorId',
+  recommendation: 'recommendation',
+  overallRating: 'overallRating',
+  strengths: 'strengths',
+  weaknesses: 'weaknesses',
+  comments: 'comments',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewEvaluationScalarFieldEnum = (typeof InterviewEvaluationScalarFieldEnum)[keyof typeof InterviewEvaluationScalarFieldEnum]
+
+
+export const EvaluationScoreScalarFieldEnum = {
+  id: 'id',
+  evaluationId: 'evaluationId',
+  criterionId: 'criterionId',
+  score: 'score',
+  comment: 'comment'
+} as const
+
+export type EvaluationScoreScalarFieldEnum = (typeof EvaluationScoreScalarFieldEnum)[keyof typeof EvaluationScoreScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2213,6 +2758,62 @@ export type ListEnumApplicationStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'InterviewMode'
+ */
+export type EnumInterviewModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewMode'>
+    
+
+
+/**
+ * Reference to a field of type 'InterviewMode[]'
+ */
+export type ListEnumInterviewModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewMode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'InterviewStatus'
+ */
+export type EnumInterviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'InterviewStatus[]'
+ */
+export type ListEnumInterviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'EvaluationFormStatus'
+ */
+export type EnumEvaluationFormStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationFormStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'EvaluationFormStatus[]'
+ */
+export type ListEnumEvaluationFormStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationFormStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'EvaluationRecommendation'
+ */
+export type EnumEvaluationRecommendationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationRecommendation'>
+    
+
+
+/**
+ * Reference to a field of type 'EvaluationRecommendation[]'
+ */
+export type ListEnumEvaluationRecommendationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationRecommendation[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2392,6 +2993,12 @@ export type GlobalOmitConfig = {
   resume?: Prisma.ResumeOmit
   application?: Prisma.ApplicationOmit
   applicationStatusHistory?: Prisma.ApplicationStatusHistoryOmit
+  interview?: Prisma.InterviewOmit
+  interviewStatusHistory?: Prisma.InterviewStatusHistoryOmit
+  evaluationForm?: Prisma.EvaluationFormOmit
+  evaluationCriterion?: Prisma.EvaluationCriterionOmit
+  interviewEvaluation?: Prisma.InterviewEvaluationOmit
+  evaluationScore?: Prisma.EvaluationScoreOmit
 }
 
 /* Types for Logging */

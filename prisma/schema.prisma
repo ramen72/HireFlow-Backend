@@ -117,6 +117,11 @@ model User {
   uploadedResumes Resume[] @relation("ResumeUploader")
   applicationsCreated Application[] @relation("ApplicationCreator")
   applicationStatusChanges ApplicationStatusHistory[] @relation("ApplicationStatusChangedBy")
+  interviewsAssigned Interview[] @relation("InterviewInterviewer")
+  interviewsCreated Interview[] @relation("InterviewCreator")
+  interviewStatusChanges InterviewStatusHistory[] @relation("InterviewStatusChangedBy")
+  evaluationFormsCreated EvaluationForm[] @relation("EvaluationFormCreator")
+  evaluationsSubmitted InterviewEvaluation[] @relation("EvaluationEvaluator")
 
   @@index([role])
   @@index([status])
@@ -200,6 +205,10 @@ model Organization {
   resumes     Resume[]
   applications Application[]
   applicationStatusHistories ApplicationStatusHistory[]
+  interviews Interview[]
+  interviewStatusHistories InterviewStatusHistory[]
+  evaluationForms EvaluationForm[]
+  interviewEvaluations InterviewEvaluation[]
 
   @@index([status])
   @@index([createdById])
@@ -354,6 +363,7 @@ model Job {
   createdBy     User         @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   statusHistory JobStatusHistory[]
   applications  Application[]
+  evaluationForms EvaluationForm[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, status])
@@ -474,6 +484,7 @@ model Application {
   candidate     CandidateProfile             @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   createdBy     User                         @relation("ApplicationCreator", fields: [createdById], references: [id], onDelete: Restrict)
   statusHistory ApplicationStatusHistory[]
+  interviews    Interview[]
 
   @@unique([organizationId, jobId, candidateId])
   @@index([organizationId, status])
@@ -499,4 +510,161 @@ model ApplicationStatusHistory {
   @@index([applicationId, createdAt])
   @@index([organizationId, createdAt])
   @@index([changedById])
+}
+
+enum InterviewMode {
+  ONSITE
+  VIDEO
+  PHONE
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model Interview {
+  id              String          @id @default(uuid()) @db.Uuid
+  organizationId  String          @db.Uuid
+  applicationId   String          @db.Uuid
+  interviewerId   String          @db.Uuid
+  createdById     String          @db.Uuid
+  title           String
+  mode            InterviewMode   @default(VIDEO)
+  scheduledAt     DateTime
+  durationMinutes Int             @default(60)
+  timezone        String          @default("UTC")
+  location        String?
+  notes           String?
+  status          InterviewStatus @default(SCHEDULED)
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  organization  Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  application   Application              @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  interviewer   User                     @relation("InterviewInterviewer", fields: [interviewerId], references: [id], onDelete: Restrict)
+  createdBy     User                     @relation("InterviewCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  statusHistory InterviewStatusHistory[]
+  evaluations   InterviewEvaluation[]
+
+  @@index([organizationId, scheduledAt])
+  @@index([organizationId, status])
+  @@index([organizationId, applicationId])
+  @@index([interviewerId])
+  @@index([createdById])
+}
+
+model InterviewStatusHistory {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  interviewId    String           @db.Uuid
+  fromStatus     InterviewStatus?
+  toStatus       InterviewStatus
+  changedById    String           @db.Uuid
+  note           String?
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  interview    Interview    @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  changedBy    User         @relation("InterviewStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([interviewId, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([changedById])
+}
+
+enum EvaluationFormStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+model EvaluationForm {
+  id             String               @id @default(uuid()) @db.Uuid
+  organizationId String               @db.Uuid
+  jobId          String?              @db.Uuid
+  createdById    String               @db.Uuid
+  title          String
+  description    String?
+  status         EvaluationFormStatus @default(ACTIVE)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job          Job?                    @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  createdBy    User                    @relation("EvaluationFormCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  criteria     EvaluationCriterion[]
+  evaluations  InterviewEvaluation[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, jobId])
+  @@index([createdById])
+}
+
+model EvaluationCriterion {
+  id          String  @id @default(uuid()) @db.Uuid
+  formId      String  @db.Uuid
+  name        String
+  description String?
+  maxScore    Int     @default(5)
+  weight      Int     @default(1)
+  sortOrder   Int     @default(0)
+
+  form   EvaluationForm  @relation(fields: [formId], references: [id], onDelete: Cascade)
+  scores EvaluationScore[]
+
+  @@unique([formId, name])
+  @@index([formId, sortOrder])
+}
+
+enum EvaluationRecommendation {
+  STRONG_HIRE
+  HIRE
+  MAYBE
+  NO_HIRE
+  STRONG_NO_HIRE
+}
+
+model InterviewEvaluation {
+  id             String                   @id @default(uuid()) @db.Uuid
+  organizationId String                   @db.Uuid
+  interviewId    String                   @db.Uuid
+  formId         String                   @db.Uuid
+  evaluatorId    String                   @db.Uuid
+  recommendation EvaluationRecommendation
+  overallRating  Int
+  strengths      String?
+  weaknesses     String?
+  comments       String?
+  submittedAt    DateTime                 @default(now())
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  interview    Interview           @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  form         EvaluationForm      @relation(fields: [formId], references: [id], onDelete: Restrict)
+  evaluator    User                @relation("EvaluationEvaluator", fields: [evaluatorId], references: [id], onDelete: Restrict)
+  scores       EvaluationScore[]
+
+  @@unique([interviewId, evaluatorId])
+  @@index([organizationId, interviewId])
+  @@index([organizationId, formId])
+  @@index([evaluatorId])
+}
+
+model EvaluationScore {
+  id           String  @id @default(uuid()) @db.Uuid
+  evaluationId String  @db.Uuid
+  criterionId  String  @db.Uuid
+  score        Int
+  comment      String?
+
+  evaluation InterviewEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  criterion  EvaluationCriterion @relation(fields: [criterionId], references: [id], onDelete: Restrict)
+
+  @@unique([evaluationId, criterionId])
+  @@index([criterionId])
 }

@@ -121,3 +121,33 @@ export type Application = Prisma.ApplicationModel
  * 
  */
 export type ApplicationStatusHistory = Prisma.ApplicationStatusHistoryModel
+/**
+ * Model Interview
+ * 
+ */
+export type Interview = Prisma.InterviewModel
+/**
+ * Model InterviewStatusHistory
+ * 
+ */
+export type InterviewStatusHistory = Prisma.InterviewStatusHistoryModel
+/**
+ * Model EvaluationForm
+ * 
+ */
+export type EvaluationForm = Prisma.EvaluationFormModel
+/**
+ * Model EvaluationCriterion
+ * 
+ */
+export type EvaluationCriterion = Prisma.EvaluationCriterionModel
+/**
+ * Model InterviewEvaluation
+ * 
+ */
+export type InterviewEvaluation = Prisma.InterviewEvaluationModel
+/**
+ * Model EvaluationScore
+ * 
+ */
+export type EvaluationScore = Prisma.EvaluationScoreModel

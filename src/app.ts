@@ -14,6 +14,12 @@ import invitationRoutes from "./modules/invitation/invitation.route.js";
 import jobRoutes, { publicJobRouter } from "./modules/job/job.route.js";
 import candidateRoutes from "./modules/candidate/candidate.route.js";
 import applicationRoutes from "./modules/application/application.route.js";
+import interviewRoutes from "./modules/interview/interview.route.js";
+import {
+  evaluationFormRouter,
+  interviewEvaluationRouter,
+  evaluationRouter
+} from "./modules/evaluation/evaluation.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -126,6 +132,32 @@ const openApi = {
     },
     "/applications/{id}/stage": {
       post: { summary: "Change application pipeline stage", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application stage updated" }, "409": { description: "Invalid stage transition" } } }
+    },
+    "/interviews": {
+      get: { summary: "List interviews", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview list" } } },
+      post: { summary: "Schedule interview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Interview scheduled" }, "409": { description: "Invalid reference, terminal application, or interviewer overlap" } } }
+    },
+    "/interviews/{id}": {
+      get: { summary: "Get interview with status history and evaluations", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview detail" } } },
+      patch: { summary: "Update scheduled interview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview updated" }, "409": { description: "Interview not scheduled or overlap" } } }
+    },
+    "/interviews/{id}/status": {
+      post: { summary: "Change interview status (COMPLETED/CANCELLED/NO_SHOW)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview status updated" }, "409": { description: "Invalid status transition" } } }
+    },
+    "/interviews/{id}/evaluations": {
+      get: { summary: "List evaluations for an interview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation list" } } },
+      post: { summary: "Submit structured interview evaluation", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Evaluation submitted" }, "409": { description: "Interview not completed, duplicate, or invalid form/scores" } } }
+    },
+    "/evaluation-forms": {
+      get: { summary: "List evaluation forms", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation form list" } } },
+      post: { summary: "Create evaluation form with criteria", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Evaluation form created" } } }
+    },
+    "/evaluation-forms/{id}": {
+      get: { summary: "Get evaluation form with criteria", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation form detail" } } },
+      patch: { summary: "Update or archive evaluation form", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation form updated" }, "409": { description: "Criteria locked after evaluations" } } }
+    },
+    "/evaluations/{id}": {
+      get: { summary: "Get submitted evaluation with scores", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation detail" } } }
     }
   }
 };
@@ -140,5 +172,9 @@ app.use("/api/v1/jobs", jobRoutes);
 app.use("/api/v1/public", publicJobRouter);
 app.use("/api/v1/candidates", candidateRoutes);
 app.use("/api/v1/applications", applicationRoutes);
+app.use("/api/v1/interviews", interviewRoutes);
+app.use("/api/v1/interviews/:interviewId/evaluations", interviewEvaluationRouter);
+app.use("/api/v1/evaluation-forms", evaluationFormRouter);
+app.use("/api/v1/evaluations", evaluationRouter);
 app.use(notFound);
 app.use(errorHandler);

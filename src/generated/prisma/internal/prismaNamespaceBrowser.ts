@@ -66,7 +66,13 @@ export const ModelName = {
   CandidateProfile: 'CandidateProfile',
   Resume: 'Resume',
   Application: 'Application',
-  ApplicationStatusHistory: 'ApplicationStatusHistory'
+  ApplicationStatusHistory: 'ApplicationStatusHistory',
+  Interview: 'Interview',
+  InterviewStatusHistory: 'InterviewStatusHistory',
+  EvaluationForm: 'EvaluationForm',
+  EvaluationCriterion: 'EvaluationCriterion',
+  InterviewEvaluation: 'InterviewEvaluation',
+  EvaluationScore: 'EvaluationScore'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -365,6 +371,101 @@ export const ApplicationStatusHistoryScalarFieldEnum = {
 } as const
 
 export type ApplicationStatusHistoryScalarFieldEnum = (typeof ApplicationStatusHistoryScalarFieldEnum)[keyof typeof ApplicationStatusHistoryScalarFieldEnum]
+
+
+export const InterviewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  applicationId: 'applicationId',
+  interviewerId: 'interviewerId',
+  createdById: 'createdById',
+  title: 'title',
+  mode: 'mode',
+  scheduledAt: 'scheduledAt',
+  durationMinutes: 'durationMinutes',
+  timezone: 'timezone',
+  location: 'location',
+  notes: 'notes',
+  status: 'status',
+  completedAt: 'completedAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewScalarFieldEnum = (typeof InterviewScalarFieldEnum)[keyof typeof InterviewScalarFieldEnum]
+
+
+export const InterviewStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  interviewId: 'interviewId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedById: 'changedById',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type InterviewStatusHistoryScalarFieldEnum = (typeof InterviewStatusHistoryScalarFieldEnum)[keyof typeof InterviewStatusHistoryScalarFieldEnum]
+
+
+export const EvaluationFormScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  jobId: 'jobId',
+  createdById: 'createdById',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvaluationFormScalarFieldEnum = (typeof EvaluationFormScalarFieldEnum)[keyof typeof EvaluationFormScalarFieldEnum]
+
+
+export const EvaluationCriterionScalarFieldEnum = {
+  id: 'id',
+  formId: 'formId',
+  name: 'name',
+  description: 'description',
+  maxScore: 'maxScore',
+  weight: 'weight',
+  sortOrder: 'sortOrder'
+} as const
+
+export type EvaluationCriterionScalarFieldEnum = (typeof EvaluationCriterionScalarFieldEnum)[keyof typeof EvaluationCriterionScalarFieldEnum]
+
+
+export const InterviewEvaluationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  interviewId: 'interviewId',
+  formId: 'formId',
+  evaluatorId: 'evaluatorId',
+  recommendation: 'recommendation',
+  overallRating: 'overallRating',
+  strengths: 'strengths',
+  weaknesses: 'weaknesses',
+  comments: 'comments',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewEvaluationScalarFieldEnum = (typeof InterviewEvaluationScalarFieldEnum)[keyof typeof InterviewEvaluationScalarFieldEnum]
+
+
+export const EvaluationScoreScalarFieldEnum = {
+  id: 'id',
+  evaluationId: 'evaluationId',
+  criterionId: 'criterionId',
+  score: 'score',
+  comment: 'comment'
+} as const
+
+export type EvaluationScoreScalarFieldEnum = (typeof EvaluationScoreScalarFieldEnum)[keyof typeof EvaluationScoreScalarFieldEnum]
 
 
 export const SortOrder = {
