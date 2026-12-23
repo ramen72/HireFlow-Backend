@@ -629,6 +629,35 @@
           }
         }
       ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/dashboard/overview"
+          }
+        },
+        {
+          "name": "Recruitment Funnel",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/dashboard/funnel?jobId={{jobId}}"
+          }
+        },
+        {
+          "name": "Time In Stage",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/dashboard/time-in-stage?jobId={{jobId}}"
+          }
+        }
+      ]
     }
   ]
 }

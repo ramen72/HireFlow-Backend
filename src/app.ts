@@ -20,6 +20,7 @@ import {
   interviewEvaluationRouter,
   evaluationRouter
 } from "./modules/evaluation/evaluation.route.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -158,6 +159,15 @@ const openApi = {
     },
     "/evaluations/{id}": {
       get: { summary: "Get submitted evaluation with scores", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation detail" } } }
+    },
+    "/dashboard/overview": {
+      get: { summary: "Organization recruitment counts overview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Dashboard overview counts" } } }
+    },
+    "/dashboard/funnel": {
+      get: { summary: "Application funnel reached-stage counts and conversion rates (optional jobId filter)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "jobId", in: "query", required: false, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Recruitment funnel" }, "404": { description: "Job not found in organization" } } }
+    },
+    "/dashboard/time-in-stage": {
+      get: { summary: "Average/median completed and current time-in-stage hours (optional jobId filter)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "jobId", in: "query", required: false, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Time-in-stage analytics" }, "404": { description: "Job not found in organization" } } }
     }
   }
 };
@@ -176,5 +186,6 @@ app.use("/api/v1/interviews", interviewRoutes);
 app.use("/api/v1/interviews/:interviewId/evaluations", interviewEvaluationRouter);
 app.use("/api/v1/evaluation-forms", evaluationFormRouter);
 app.use("/api/v1/evaluations", evaluationRouter);
+app.use("/api/v1/dashboard", dashboardRoutes);
 app.use(notFound);
 app.use(errorHandler);
