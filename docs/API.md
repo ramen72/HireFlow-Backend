@@ -249,3 +249,18 @@ Panel evaluation permission: interview panelists (INTERVIEWER role in the interv
 | POST | `/applications/:id/stage` | ORGANIZATION_ADMIN, RECRUITER, HR (any job in org); HIRING_MANAGER (assigned job only); INTERVIEWER/CANDIDATE forbidden | HIRING_MANAGER requests for applications on jobs assigned to another user or with no hiring manager return 403. Foreign-tenant application ids return 404. Stage transitions, append-only history (`changedById` = hiring manager), structured rejection, offer settlement, and candidate notifications are unchanged. |
 
 Hiring managers still cannot create, update (notes/source/cover letter), or delete applications; those remain restricted to ORGANIZATION_ADMIN, RECRUITER, and HR (delete remains ORGANIZATION_ADMIN only). Viewing, screening, and interview/evaluation permissions are unchanged.
+
+## Public Apply by Slug
+
+Anonymous candidates can apply to a published job directly from a shared public job link. No authentication or `x-organization-id` header is required; the organization is resolved from the job slug. The existing public job list/detail endpoints are unchanged.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/public/jobs/:slug/apply` | Public (anonymous; rate-limited 30 requests / 10 minutes per IP) | Body (strict): `fullName` (2-150), `email` (valid email, max 254, stored lowercased), optional `phone` (max 30), `location` (max 150), `headline` (max 200), `coverLetter` (max 5000), `source` (max 100, default `PUBLIC_APPLY`). Returns 201 `{ application }` with `id`, `organizationId`, `jobId`, `candidateId`, `resumeId`, `status` (`APPLIED`), `source`, `coverLetter`, `createdAt`, `updatedAt` (no internal notes or creator id). |
+
+Behavior:
+- Missing/unpublished job, expired `expiresAt` (lazily transitioned to EXPIRED), or job in a non-ACTIVE organization -> 404 `Published job not found`.
+- Published job past `applicationDeadline` (or expiry that has not transitioned yet) -> 409 `Job is not accepting applications`.
+- Finds or creates the org-scoped `CandidateProfile` by case-insensitive email (new profiles are unowned, `userId: null`; ARCHIVED profiles reactivate; DELETED -> 409). Duplicate application for the same job/profile -> 409. If the profile already has a resume in that organization, the latest resume is linked automatically.
+- Creates an `APPLIED` application with `createdById` = job creator, append-only status history (`changedById: null` marking public origin), and an `APPLICATION_SUBMITTED` notification addressed to the applicant email (unowned until claimed).
+- Claim flow: when a user with the same email registers/uses the candidate portal, `claimCandidateProfiles` links the unowned profile; the application and email-addressed notification appear in their portal inbox.

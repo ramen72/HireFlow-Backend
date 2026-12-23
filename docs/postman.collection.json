@@ -2176,6 +2176,28 @@
           }
         }
       ]
+    },
+    {
+      "name": "Public: Apply by Slug",
+      "item": [
+        {
+          "name": "Public Apply to Job by Slug",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/public/jobs/{{jobSlug}}/apply",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"phone\": \"+1-555-0100\",\n  \"location\": \"Remote\",\n  \"headline\": \"Backend Engineer\",\n  \"coverLetter\": \"I would like to apply.\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

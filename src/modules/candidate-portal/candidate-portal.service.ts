@@ -14,6 +14,7 @@ import type {
   createPortalApplicationSchema,
   portalApplicationQuerySchema,
   portalInterviewQuerySchema,
+  publicApplyBySlugSchema,
   respondPortalInterviewSchema,
   updatePortalProfileSchema,
   withdrawPortalApplicationSchema
@@ -21,6 +22,7 @@ import type {
 
 type UpdatePortalProfileInput = z.infer<typeof updatePortalProfileSchema>;
 type CreatePortalApplicationInput = z.infer<typeof createPortalApplicationSchema>;
+type PublicApplyBySlugInput = z.infer<typeof publicApplyBySlugSchema>;
 type PortalApplicationQuery = z.infer<typeof portalApplicationQuerySchema>;
 type PortalInterviewQuery = z.infer<typeof portalInterviewQuerySchema>;
 type RespondPortalInterviewInput = z.infer<typeof respondPortalInterviewSchema>;
@@ -398,6 +400,128 @@ export const candidatePortalService = {
       metadata: { applicationId: application.id, jobId: job.id }
     });
     return getOwnedApplication(userId, application.id);
+  },
+
+  async applyPublicBySlug(slug: string, input: PublicApplyBySlugInput) {
+    await jobService.expireJobs();
+    const job = await prisma.job.findFirst({
+      where: { slug, status: "PUBLISHED" },
+      select: {
+        id: true,
+        organizationId: true,
+        title: true,
+        createdById: true,
+        expiresAt: true,
+        applicationDeadline: true,
+        organization: { select: { status: true } }
+      }
+    });
+    if (!job || job.organization.status !== "ACTIVE") {
+      throw new NotFoundError("Published job not found");
+    }
+    const now = Date.now();
+    const expired =
+      (job.expiresAt != null && job.expiresAt.getTime() <= now) ||
+      (job.applicationDeadline != null && job.applicationDeadline.getTime() <= now);
+    if (expired) throw new ConflictError("Job is not accepting applications");
+
+    const email = input.email.toLowerCase();
+    const existingProfile = await prisma.candidateProfile.findFirst({
+      where: { organizationId: job.organizationId, email: { equals: email, mode: "insensitive" } },
+      select: { id: true, userId: true, status: true }
+    });
+    if (existingProfile?.status === "DELETED") {
+      throw new ConflictError("Candidate profile is no longer active");
+    }
+
+    let profileId: string;
+    let recipientUserId: string | null;
+    if (existingProfile) {
+      profileId = existingProfile.id;
+      recipientUserId = existingProfile.userId;
+      if (existingProfile.status === "ARCHIVED") {
+        await prisma.candidateProfile.update({
+          where: { id: existingProfile.id },
+          data: { status: "ACTIVE" }
+        });
+      }
+    } else {
+      const createdProfile = await prisma.candidateProfile.create({
+        data: {
+          organizationId: job.organizationId,
+          fullName: input.fullName,
+          email,
+          ...(input.phone !== undefined ? { phone: input.phone } : {}),
+          ...(input.location !== undefined ? { location: input.location } : {}),
+          ...(input.headline !== undefined ? { headline: input.headline } : {})
+        },
+        select: { id: true, userId: true }
+      });
+      profileId = createdProfile.id;
+      recipientUserId = createdProfile.userId;
+    }
+
+    const existing = await prisma.application.findFirst({
+      where: { organizationId: job.organizationId, jobId: job.id, candidateId: profileId },
+      select: { id: true }
+    });
+    if (existing) throw new ConflictError("Candidate has already applied to this job");
+
+    const latestResume = await prisma.resume.findFirst({
+      where: { candidateId: profileId, organizationId: job.organizationId, deletedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { id: true }
+    });
+    const source = input.source ?? "PUBLIC_APPLY";
+
+    const application = await prisma.$transaction(async (tx) => {
+      const created = await tx.application.create({
+        data: {
+          organizationId: job.organizationId,
+          jobId: job.id,
+          candidateId: profileId,
+          resumeId: latestResume?.id ?? null,
+          createdById: job.createdById,
+          status: "APPLIED",
+          source,
+          ...(input.coverLetter !== undefined ? { coverLetter: input.coverLetter } : {})
+        }
+      });
+      await tx.applicationStatusHistory.create({
+        data: {
+          organizationId: job.organizationId,
+          applicationId: created.id,
+          fromStatus: null,
+          toStatus: "APPLIED",
+          changedById: null,
+          note: null
+        }
+      });
+      return created;
+    });
+
+    await notificationService.notify({
+      organizationId: job.organizationId,
+      recipientUserId,
+      recipientEmail: email,
+      type: "APPLICATION_SUBMITTED",
+      subject: `Application received: ${job.title}`,
+      body: `Your application for ${job.title} has been received.`,
+      metadata: { applicationId: application.id, jobId: job.id, source }
+    });
+
+    return {
+      id: application.id,
+      organizationId: application.organizationId,
+      jobId: application.jobId,
+      candidateId: application.candidateId,
+      resumeId: application.resumeId,
+      status: application.status,
+      source: application.source,
+      coverLetter: application.coverLetter,
+      createdAt: application.createdAt,
+      updatedAt: application.updatedAt
+    };
   },
 
   async listApplications(userId: string, query: PortalApplicationQuery) {
