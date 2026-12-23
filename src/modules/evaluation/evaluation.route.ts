@@ -76,6 +76,13 @@ interviewEvaluationRouter.get(
   viewers,
   controller.listEvaluations
 );
+interviewEvaluationRouter.get(
+  "/summary",
+  validateParams(interviewEvaluationParamsSchema),
+  resolveOrganizationContext,
+  viewers,
+  controller.getEvaluationSummary
+);
 
 export const evaluationRouter = Router();
 evaluationRouter.use(authenticate);

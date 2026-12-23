@@ -2111,6 +2111,45 @@
           }
         }
       ]
+    },
+    {
+      "name": "Workflow: Feedback Summary",
+      "item": [
+        {
+          "name": "Get Interview Feedback Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/evaluations/summary"
+          }
+        },
+        {
+          "name": "Submit Panelist Evaluation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/evaluations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formId\": \"{{evaluationFormId}}\",\n  \"recommendation\": \"HIRE\",\n  \"overallRating\": 4,\n  \"strengths\": \"Strong communication\",\n  \"weaknesses\": \"Limited distributed systems depth\",\n  \"comments\": \"Recommend advancing\",\n  \"scores\": [\n    { \"criterionId\": \"{{criterionId}}\", \"score\": 8, \"comment\": \"Solid solution\" }\n  ]\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

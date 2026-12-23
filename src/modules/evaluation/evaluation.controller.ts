@@ -76,3 +76,17 @@ export async function getEvaluation(req: Request, res: Response, next: NextFunct
     success(res, "Evaluation retrieved", { evaluation });
   } catch (error) { next(error); }
 }
+
+export async function getEvaluationSummary(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const summary = await evaluationService.getEvaluationSummary(
+      req.organizationContext!.organizationId,
+      req.params.interviewId as string
+    );
+    success(res, "Evaluation summary retrieved", { summary });
+  } catch (error) { next(error); }
+}

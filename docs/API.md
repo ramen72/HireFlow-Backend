@@ -218,3 +218,24 @@ Dispatch rules:
 - Interview reminders: `SCHEDULED` interviews with no `reminderSentAt`, not declined by the candidate, scheduled in the next window (default 24h), on non-deleted applications. Sends candidate `INTERVIEW_REMINDER` with interview/job metadata.
 - Offer reminders: `SENT` offers with no `reminderSentAt`, expiring in the next window (default 48h), on active `OFFER` applications. Sends candidate `OFFER_REMINDER` with offer/job/expiry metadata.
 - New notification types: `INTERVIEW_REMINDER`, `OFFER_REMINDER`. Reminder notifications appear in the recipient's own and organization notification feeds.
+
+## Per-Interview Feedback Summary
+
+Aggregates submitted evaluations for a single interview into a hiring feedback summary.
+
+| Method | Path | Access (organization role) | Description |
+|---|---|---|---|
+| GET | `/interviews/:id/evaluations/summary` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Returns `{ summary }`. Foreign tenant interview ids return 404; CANDIDATE role is forbidden (403). |
+
+Response `summary` includes:
+- `interview`: `id`, `organizationId`, `applicationId`, `title`, `status`, `scheduledAt`, `completedAt`, primary `interviewer`, and `application` (`id`, `status`, `job`, `candidate`).
+- `evaluationCount`: number of submitted evaluations (all evaluators, including managers outside the panel).
+- `averageOverallRating`: mean of `overallRating` rounded to 2 decimals, or `null` when no evaluations exist.
+- `recommendationCounts`: counts for every recommendation value (`STRONG_HIRE`, `HIRE`, `MAYBE`, `NO_HIRE`, `STRONG_NO_HIRE`), zero-filled.
+- `consensusRecommendation`: unique most-common recommendation, or `null` when there are no evaluations or a tie for most common.
+- `criteria`: per-criterion aggregates from submitted scores, ordered by criterion sort order then name: `criterionId`, `criterionName`, `formId`, `formTitle`, `maxScore`, `weight`, `scoreCount`, `averageScore`, `highestScore`, `lowestScore`, `averagePercent` (average score as percentage of maxScore, rounded to 2 decimals).
+- `panel`: `{ total, submitted, pending, members }` where `members` lists interview panel members (primary interviewer + panelists; falls back to the primary interviewer for legacy interviews without panel rows) with `userId`, `user`, `submitted`, `evaluationId`, `submittedAt`, and `recommendation`.
+
+Panel evaluation permission: interview panelists (INTERVIEWER role in the interview's `InterviewPanelist` rows) can now submit evaluations alongside managers and the primary interviewer. Unassigned interviewers still receive 403.
+
+`GET /interviews/:id/evaluations` and the interview detail endpoint are unchanged.

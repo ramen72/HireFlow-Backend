@@ -8,6 +8,7 @@ import type {
   submitEvaluationSchema,
   updateEvaluationFormSchema
 } from "./evaluation.validation.js";
+import { EVALUATION_RECOMMENDATIONS } from "./evaluation.validation.js";
 
 type CreateEvaluationFormInput = z.infer<typeof createEvaluationFormSchema>;
 type UpdateEvaluationFormInput = z.infer<typeof updateEvaluationFormSchema>;
@@ -161,13 +162,22 @@ export const evaluationService = {
   ) {
     const interview = await prisma.interview.findFirst({
       where: { id: interviewId, organizationId },
-      include: { application: { select: { id: true, jobId: true } } }
+      include: {
+        application: { select: { id: true, jobId: true } },
+        panelists: { select: { userId: true } }
+      }
     });
     if (!interview) throw new NotFoundError("Interview not found");
 
     const isManager = (MANAGER_ROLES as readonly string[]).includes(role);
-    if (!isManager && !(role === "INTERVIEWER" && interview.interviewerId === userId)) {
-      throw new ForbiddenError("Only managers or the assigned interviewer can evaluate this interview");
+    const isAssignedInterviewer =
+      role === "INTERVIEWER" &&
+      (interview.interviewerId === userId ||
+        interview.panelists.some((panelist) => panelist.userId === userId));
+    if (!isManager && !isAssignedInterviewer) {
+      throw new ForbiddenError(
+        "Only managers or assigned interviewers/panelists can evaluate this interview"
+      );
     }
     if (interview.status === "CANCELLED") {
       throw new ConflictError("Cannot evaluate a cancelled interview");
@@ -264,5 +274,196 @@ export const evaluationService = {
     });
     if (!evaluation) throw new NotFoundError("Evaluation not found");
     return evaluation;
+  },
+
+  async getEvaluationSummary(organizationId: string, interviewId: string) {
+    const interview = await prisma.interview.findFirst({
+      where: { id: interviewId, organizationId },
+      select: {
+        id: true,
+        organizationId: true,
+        applicationId: true,
+        title: true,
+        status: true,
+        scheduledAt: true,
+        completedAt: true,
+        interviewer: { select: { id: true, name: true, email: true } },
+        application: {
+          select: {
+            id: true,
+            status: true,
+            job: { select: { id: true, title: true } },
+            candidate: { select: { id: true, fullName: true, email: true } }
+          }
+        },
+        panelists: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            userId: true,
+            user: { select: { id: true, name: true, email: true } }
+          }
+        }
+      }
+    });
+    if (!interview) throw new NotFoundError("Interview not found");
+
+    const evaluations = await prisma.interviewEvaluation.findMany({
+      where: { organizationId, interviewId },
+      include: {
+        form: { select: { id: true, title: true } },
+        scores: {
+          include: {
+            criterion: {
+              select: {
+                id: true,
+                name: true,
+                maxScore: true,
+                weight: true,
+                sortOrder: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { submittedAt: "asc" }
+    });
+
+    const recommendationCounts: Record<string, number> = {};
+    for (const recommendation of EVALUATION_RECOMMENDATIONS) {
+      recommendationCounts[recommendation] = 0;
+    }
+    let ratingTotal = 0;
+    for (const evaluation of evaluations) {
+      recommendationCounts[evaluation.recommendation] =
+        (recommendationCounts[evaluation.recommendation] ?? 0) + 1;
+      ratingTotal += evaluation.overallRating;
+    }
+
+    const nonZeroRecommendations = EVALUATION_RECOMMENDATIONS.filter(
+      (recommendation) => (recommendationCounts[recommendation] ?? 0) > 0
+    );
+    let consensusRecommendation: string | null = null;
+    if (nonZeroRecommendations.length > 0) {
+      let highestCount = 0;
+      let highestRecommendations: string[] = [];
+      for (const recommendation of nonZeroRecommendations) {
+        const count = recommendationCounts[recommendation] ?? 0;
+        if (count > highestCount) {
+          highestCount = count;
+          highestRecommendations = [recommendation];
+        } else if (count === highestCount) {
+          highestRecommendations.push(recommendation);
+        }
+      }
+      if (highestRecommendations.length === 1) {
+        consensusRecommendation = highestRecommendations[0] ?? null;
+      }
+    }
+
+    const criteriaMap = new Map<
+      string,
+      {
+        criterionId: string;
+        criterionName: string;
+        formId: string;
+        formTitle: string;
+        maxScore: number;
+        weight: number;
+        sortOrder: number;
+        scoreCount: number;
+        scoreTotal: number;
+        highestScore: number;
+        lowestScore: number;
+      }
+    >();
+    for (const evaluation of evaluations) {
+      for (const score of evaluation.scores) {
+        const criterion = score.criterion;
+        const existing = criteriaMap.get(criterion.id);
+        if (existing) {
+          existing.scoreCount += 1;
+          existing.scoreTotal += score.score;
+          existing.highestScore = Math.max(existing.highestScore, score.score);
+          existing.lowestScore = Math.min(existing.lowestScore, score.score);
+        } else {
+          criteriaMap.set(criterion.id, {
+            criterionId: criterion.id,
+            criterionName: criterion.name,
+            formId: evaluation.form.id,
+            formTitle: evaluation.form.title,
+            maxScore: criterion.maxScore,
+            weight: criterion.weight,
+            sortOrder: criterion.sortOrder,
+            scoreCount: 1,
+            scoreTotal: score.score,
+            highestScore: score.score,
+            lowestScore: score.score
+          });
+        }
+      }
+    }
+
+    const round2 = (value: number) => Math.round(value * 100) / 100;
+    const criteria = Array.from(criteriaMap.values())
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.criterionName.localeCompare(b.criterionName))
+      .map((criterion) => ({
+        criterionId: criterion.criterionId,
+        criterionName: criterion.criterionName,
+        formId: criterion.formId,
+        formTitle: criterion.formTitle,
+        maxScore: criterion.maxScore,
+        weight: criterion.weight,
+        scoreCount: criterion.scoreCount,
+        averageScore: round2(criterion.scoreTotal / criterion.scoreCount),
+        highestScore: criterion.highestScore,
+        lowestScore: criterion.lowestScore,
+        averagePercent: round2((criterion.scoreTotal / (criterion.scoreCount * criterion.maxScore)) * 100)
+      }));
+
+    const evaluationsByEvaluator = new Map(
+      evaluations.map((evaluation) => [evaluation.evaluatorId, evaluation])
+    );
+    const panelSource =
+      interview.panelists.length > 0
+        ? interview.panelists.map((panelist) => panelist.user)
+        : [interview.interviewer];
+    const panelMembers = panelSource.map((member) => {
+      const evaluation = evaluationsByEvaluator.get(member.id);
+      return {
+        userId: member.id,
+        user: { id: member.id, name: member.name, email: member.email },
+        submitted: Boolean(evaluation),
+        evaluationId: evaluation?.id ?? null,
+        submittedAt: evaluation?.submittedAt.toISOString() ?? null,
+        recommendation: evaluation?.recommendation ?? null
+      };
+    });
+    const submittedPanelCount = panelMembers.filter((member) => member.submitted).length;
+
+    return {
+      interview: {
+        id: interview.id,
+        organizationId: interview.organizationId,
+        applicationId: interview.applicationId,
+        title: interview.title,
+        status: interview.status,
+        scheduledAt: interview.scheduledAt.toISOString(),
+        completedAt: interview.completedAt?.toISOString() ?? null,
+        interviewer: interview.interviewer,
+        application: interview.application
+      },
+      evaluationCount: evaluations.length,
+      averageOverallRating:
+        evaluations.length > 0 ? round2(ratingTotal / evaluations.length) : null,
+      recommendationCounts,
+      consensusRecommendation,
+      criteria,
+      panel: {
+        total: panelMembers.length,
+        submitted: submittedPanelCount,
+        pending: panelMembers.length - submittedPanelCount,
+        members: panelMembers
+      }
+    };
   }
 };
