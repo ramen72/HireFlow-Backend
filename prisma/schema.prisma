@@ -53,6 +53,38 @@ enum InvitationStatus {
   EXPIRED
 }
 
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+}
+
+enum WorkplaceType {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum ExperienceLevel {
+  ENTRY
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
+  EXECUTIVE
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  EXPIRED
+  CLOSED
+  ARCHIVED
+}
+
 enum AccountStatus {
   ACTIVE
   BLOCKED
@@ -79,7 +111,8 @@ model User {
   teamMemberships TeamMember[]
   invitationsSent OrganizationInvitation[] @relation("InvitationInviter")
   invitationsAccepted OrganizationInvitation[] @relation("InvitationAcceptedUser")
-  jobsCreated Job[] @relation("JobCreator")
+  jobsCreated Job[] @relation("JobCreatedBy")
+  jobsManaged Job[] @relation("JobHiringManager")
   jobStatusChanges JobStatusHistory[] @relation("JobStatusChangedBy")
   uploadedResumes Resume[] @relation("ResumeUploader")
   applicationsCreated Application[] @relation("ApplicationCreator")
@@ -163,7 +196,6 @@ model Organization {
   teams       Team[]
   invitations OrganizationInvitation[]
   jobs        Job[]
-  jobStatusHistories JobStatusHistory[]
   candidates  CandidateProfile[]
   resumes     Resume[]
   applications Application[]
@@ -232,7 +264,6 @@ model Team {
   teamLead     User?        @relation("TeamLead", fields: [teamLeadId], references: [id], onDelete: SetNull)
   members      TeamMember[]
   invitations  OrganizationInvitation[]
-  jobs         Job[]
 
   @@unique([organizationId, name])
   @@index([organizationId, departmentId])
@@ -281,81 +312,75 @@ model OrganizationInvitation {
   @@index([invitedById])
 }
 
-enum JobStatus {
-  DRAFT
-  PUBLISHED
-  CLOSED
-  EXPIRED
-  DELETED
-}
-
-enum EmploymentType {
-  FULL_TIME
-  PART_TIME
-  CONTRACT
-  INTERN
-  TEMPORARY
-}
-
-enum WorkMode {
-  ONSITE
-  REMOTE
-  HYBRID
-}
-
 model Job {
-  id             String          @id @default(uuid()) @db.Uuid
-  organizationId String          @db.Uuid
-  createdById    String          @db.Uuid
-  departmentId   String?         @db.Uuid
-  teamId         String?         @db.Uuid
-  title          String
-  description    String
-  location       String?
-  employmentType EmploymentType?
-  workMode       WorkMode?
-  salaryMin      Int?
-  salaryMax      Int?
-  currency       String?
-  vacancies      Int             @default(1)
-  status         JobStatus       @default(DRAFT)
-  publishedAt    DateTime?
-  closedAt       DateTime?
-  expiresAt      DateTime?
-  deletedAt      DateTime?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id                  String          @id @default(uuid()) @db.Uuid
+  organizationId      String          @db.Uuid
+  departmentId        String?         @db.Uuid
+  hiringManagerId     String?         @db.Uuid
+  createdById         String          @db.Uuid
+  title               String
+  slug                String
+  jobCode             String          @unique
+  description         String?
+  responsibilities    String?
+  requirements        String?
+  qualifications      String?
+  employmentType      EmploymentType
+  workplaceType       WorkplaceType
+  experienceLevel     ExperienceLevel
+  experienceMin       Int             @default(0)
+  experienceMax       Int?
+  educationLevel      String?
+  vacancies           Int             @default(1)
+  country             String?
+  city                String?
+  address             String?
+  salaryMin           Decimal?        @db.Decimal(12, 2)
+  salaryMax           Decimal?        @db.Decimal(12, 2)
+  salaryCurrency      String          @default("USD")
+  salaryPeriod        String          @default("YEAR")
+  isSalaryDisclosed   Boolean         @default(false)
+  status              JobStatus       @default(DRAFT)
+  applicationDeadline DateTime?
+  publishedAt         DateTime?
+  expiresAt           DateTime?
+  closedAt            DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
-  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdBy     User               @relation("JobCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  department    Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  team          Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department    Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  hiringManager User?        @relation("JobHiringManager", fields: [hiringManagerId], references: [id], onDelete: SetNull)
+  createdBy     User         @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   statusHistory JobStatusHistory[]
   applications  Application[]
 
+  @@unique([organizationId, slug])
   @@index([organizationId, status])
-  @@index([organizationId, createdAt])
-  @@index([organizationId, departmentId])
-  @@index([organizationId, teamId])
-  @@index([createdById])
+  @@index([departmentId])
+  @@index([hiringManagerId])
+  @@index([employmentType])
+  @@index([workplaceType])
+  @@index([experienceLevel])
+  @@index([country, city])
+  @@index([publishedAt])
   @@index([expiresAt])
+  @@index([applicationDeadline])
 }
 
 model JobStatusHistory {
-  id             String     @id @default(uuid()) @db.Uuid
-  organizationId String     @db.Uuid
-  jobId          String     @db.Uuid
-  fromStatus     JobStatus?
-  toStatus       JobStatus
-  changedById    String?    @db.Uuid
-  createdAt      DateTime   @default(now())
+  id        String    @id @default(uuid()) @db.Uuid
+  jobId     String    @db.Uuid
+  previousStatus JobStatus
+  newStatus      JobStatus
+  changedById    String    @db.Uuid
+  reason         String?
+  createdAt      DateTime  @default(now())
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  job          Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  changedBy    User?        @relation("JobStatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+  job       Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  changedBy User @relation("JobStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
 
   @@index([jobId, createdAt])
-  @@index([organizationId, createdAt])
   @@index([changedById])
 }
 

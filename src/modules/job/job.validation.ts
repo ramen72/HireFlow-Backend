@@ -1,55 +1,109 @@
 import { z } from "zod";
 
 const uuid = z.string().uuid();
-const title = z.string().trim().min(2).max(150);
-const description = z.string().trim().min(10).max(10000);
-const salary = z.coerce.number().int().min(0).max(1_000_000_000);
-const vacancies = z.coerce.number().int().min(1).max(1000);
-const currency = z.string().trim().length(3).transform((value) => value.toUpperCase());
-const employmentType = z.enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERN", "TEMPORARY"]);
-const workMode = z.enum(["ONSITE", "REMOTE", "HYBRID"]);
+const nullableUuid = uuid.nullable();
+const employmentType = z.enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERNSHIP", "TEMPORARY"]);
+const workplaceType = z.enum(["ONSITE", "REMOTE", "HYBRID"]);
+const experienceLevel = z.enum(["ENTRY", "JUNIOR", "MID", "SENIOR", "LEAD", "EXECUTIVE"]);
+
+export const createJobSchema = z.object({
+  organizationId: uuid.optional(),
+  departmentId: uuid.optional(),
+  hiringManagerId: uuid.optional(),
+  title: z.string().trim().min(3).max(180),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
+  jobCode: z.string().trim().min(2).max(50).optional(),
+  description: z.string().trim().max(10000).optional(),
+  responsibilities: z.string().trim().max(10000).optional(),
+  requirements: z.string().trim().max(10000).optional(),
+  qualifications: z.string().trim().max(10000).optional(),
+  employmentType,
+  workplaceType,
+  experienceLevel,
+  experienceMin: z.coerce.number().int().min(0).max(100).default(0),
+  experienceMax: z.coerce.number().int().min(0).max(100).optional(),
+  educationLevel: z.string().trim().max(150).optional(),
+  vacancies: z.coerce.number().int().positive().max(10000).default(1),
+  country: z.string().trim().max(100).optional(),
+  city: z.string().trim().max(100).optional(),
+  address: z.string().trim().max(255).optional(),
+  salaryMin: z.coerce.number().positive().optional(),
+  salaryMax: z.coerce.number().positive().optional(),
+  salaryCurrency: z.string().trim().length(3).toUpperCase().default("USD"),
+  salaryPeriod: z.string().trim().min(2).max(20).default("YEAR"),
+  isSalaryDisclosed: z.boolean().default(false),
+  applicationDeadline: z.coerce.date().optional(),
+  expiresAt: z.coerce.date().optional()
+}).refine((value) => value.salaryMin === undefined || value.salaryMax === undefined || value.salaryMin <= value.salaryMax, {
+  message: "salaryMin cannot exceed salaryMax",
+  path: ["salaryMax"]
+}).refine((value) => value.experienceMax === undefined || value.experienceMin <= value.experienceMax, {
+  message: "experienceMin cannot exceed experienceMax",
+  path: ["experienceMax"]
+});
+
+export const updateJobSchema = z.object({
+  departmentId: nullableUuid.optional(),
+  hiringManagerId: nullableUuid.optional(),
+  title: z.string().trim().min(3).max(180).optional(),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
+  description: z.string().trim().max(10000).optional(),
+  responsibilities: z.string().trim().max(10000).optional(),
+  requirements: z.string().trim().max(10000).optional(),
+  qualifications: z.string().trim().max(10000).optional(),
+  employmentType: employmentType.optional(),
+  workplaceType: workplaceType.optional(),
+  experienceLevel: experienceLevel.optional(),
+  experienceMin: z.coerce.number().int().min(0).max(100).optional(),
+  experienceMax: z.coerce.number().int().min(0).max(100).nullable().optional(),
+  educationLevel: z.string().trim().max(150).nullable().optional(),
+  vacancies: z.coerce.number().int().positive().max(10000).optional(),
+  country: z.string().trim().max(100).nullable().optional(),
+  city: z.string().trim().max(100).nullable().optional(),
+  address: z.string().trim().max(255).nullable().optional(),
+  salaryMin: z.coerce.number().positive().nullable().optional(),
+  salaryMax: z.coerce.number().positive().nullable().optional(),
+  salaryCurrency: z.string().trim().length(3).toUpperCase().optional(),
+  salaryPeriod: z.string().trim().min(2).max(20).optional(),
+  isSalaryDisclosed: z.boolean().optional(),
+  applicationDeadline: z.coerce.date().nullable().optional(),
+  expiresAt: z.coerce.date().nullable().optional()
+}).refine((value) => value.salaryMin == null || value.salaryMax == null || value.salaryMin <= value.salaryMax, {
+  message: "salaryMin cannot exceed salaryMax",
+  path: ["salaryMax"]
+}).refine((value) => value.experienceMin == null || value.experienceMax == null || value.experienceMin <= value.experienceMax, {
+  message: "experienceMin cannot exceed experienceMax",
+  path: ["experienceMax"]
+});
+
+export const jobStatusActionSchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+  expiresAt: z.coerce.date().optional()
+}).partial();
 
 export const jobParamsSchema = z.object({ id: uuid });
+export const publicJobSlugSchema = z.object({ slug: z.string().trim().min(1).max(200) });
+export const jobHistoryParamsSchema = z.object({ id: uuid });
 
 export const jobQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().optional(),
-  status: z.enum(["DRAFT", "PUBLISHED", "CLOSED", "EXPIRED"]).optional(),
   departmentId: uuid.optional(),
-  teamId: uuid.optional()
-});
-
-export const createJobSchema = z.object({
-  title,
-  description,
-  departmentId: uuid.optional(),
-  teamId: uuid.optional(),
-  location: z.string().trim().max(255).optional(),
   employmentType: employmentType.optional(),
-  workMode: workMode.optional(),
-  salaryMin: salary.optional(),
-  salaryMax: salary.optional(),
-  currency: currency.optional(),
-  vacancies: vacancies.default(1),
-  expiresAt: z.coerce.date().optional()
+  workplaceType: workplaceType.optional(),
+  experienceLevel: experienceLevel.optional(),
+  country: z.string().trim().optional(),
+  city: z.string().trim().optional(),
+  salaryMin: z.coerce.number().optional(),
+  salaryMax: z.coerce.number().optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "PAUSED", "EXPIRED", "CLOSED", "ARCHIVED"]).optional(),
+  publishedFrom: z.coerce.date().optional(),
+  publishedTo: z.coerce.date().optional(),
+  sortBy: z.enum(["createdAt", "updatedAt", "publishedAt", "title", "salaryMax"]).default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc")
 });
 
-export const updateJobSchema = z.object({
-  title: title.optional(),
-  description: description.optional(),
-  departmentId: uuid.nullable().optional(),
-  teamId: uuid.nullable().optional(),
-  location: z.string().trim().max(255).nullable().optional(),
-  employmentType: employmentType.nullable().optional(),
-  workMode: workMode.nullable().optional(),
-  salaryMin: salary.nullable().optional(),
-  salaryMax: salary.nullable().optional(),
-  currency: currency.nullable().optional(),
-  vacancies: vacancies.optional(),
-  expiresAt: z.coerce.date().nullable().optional()
-});
-
-export const publishJobSchema = z.object({
-  expiresAt: z.coerce.date().optional()
+export const publicJobQuerySchema = jobQuerySchema.omit({ status: true }).extend({
+  search: z.string().trim().optional()
 });

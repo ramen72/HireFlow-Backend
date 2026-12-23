@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { app } from "../src/app.js";
@@ -49,16 +50,32 @@ async function addMember(organizationId: string, userId: string, role: OrgRole) 
 async function seedJob(
   organizationId: string,
   createdById: string,
-  overrides: { status?: "DRAFT" | "PUBLISHED" | "CLOSED" | "EXPIRED" | "DELETED"; title?: string } = {}
+  overrides: {
+    status?: "DRAFT" | "PUBLISHED" | "PAUSED" | "CLOSED" | "EXPIRED" | "ARCHIVED";
+    title?: string;
+    expiresAt?: Date | null;
+    applicationDeadline?: Date | null;
+  } = {}
 ) {
+  const suffix = randomUUID();
+  const status = overrides.status ?? "PUBLISHED";
   return prisma.job.create({
     data: {
       organizationId,
       createdById,
       title: overrides.title ?? "Backend Engineer",
+      slug: `job-${suffix}`,
+      jobCode: `JOB-${suffix}`,
       description: "Build and maintain backend services.",
-      status: overrides.status ?? "PUBLISHED",
-      publishedAt: overrides.status === "DRAFT" ? null : new Date()
+      employmentType: "FULL_TIME",
+      workplaceType: "ONSITE",
+      experienceLevel: "MID",
+      status,
+      publishedAt: status === "DRAFT" ? null : new Date(),
+      ...(overrides.expiresAt !== undefined ? { expiresAt: overrides.expiresAt } : {}),
+      ...(overrides.applicationDeadline !== undefined
+        ? { applicationDeadline: overrides.applicationDeadline }
+        : {})
     }
   });
 }
@@ -193,15 +210,24 @@ describe("application management API", () => {
 
     const published = await seedJob(org.id, user.id, { status: "PUBLISHED" });
     const draft = await seedJob(org.id, user.id, { status: "DRAFT" });
+    const paused = await seedJob(org.id, user.id, { status: "PAUSED" });
     const closed = await seedJob(org.id, user.id, { status: "CLOSED" });
     const expired = await seedJob(org.id, user.id, { status: "EXPIRED" });
-    const deleted = await seedJob(org.id, user.id, { status: "DELETED" });
+    const archived = await seedJob(org.id, user.id, { status: "ARCHIVED" });
+    const missedDeadline = await seedJob(org.id, user.id, {
+      status: "PUBLISHED",
+      applicationDeadline: new Date(Date.now() - 60_000)
+    });
+    const expiredByDate = await seedJob(org.id, user.id, {
+      status: "PUBLISHED",
+      expiresAt: new Date(Date.now() - 60_000)
+    });
     const candidate = await seedCandidate(org.id);
     const deletedCandidate = await seedCandidate(org.id, "deleted@example.com", "DELETED");
     const foreignJob = await seedJob(foreign.org.id, foreign.user.id);
     const foreignCandidate = await seedCandidate(foreign.org.id, "foreign@example.com");
 
-    for (const job of [draft, closed, expired, deleted]) {
+    for (const job of [draft, paused, closed, expired, archived, missedDeadline, expiredByDate]) {
       const res = await request(app)
         .post("/api/v1/applications")
         .set(authed(token, org.id))

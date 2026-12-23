@@ -11,7 +11,7 @@ import organizationRoutes from "./modules/organization/organization.route.js";
 import departmentRoutes from "./modules/department/department.route.js";
 import teamRoutes from "./modules/team/team.route.js";
 import invitationRoutes from "./modules/invitation/invitation.route.js";
-import jobRoutes from "./modules/job/job.route.js";
+import jobRoutes, { publicJobRouter } from "./modules/job/job.route.js";
 import candidateRoutes from "./modules/candidate/candidate.route.js";
 import applicationRoutes from "./modules/application/application.route.js";
 import { errorHandler } from "./middlewares/error.js";
@@ -80,20 +80,23 @@ const openApi = {
     "/invitations/accept": { post: { summary: "Accept invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation accepted" } } } },
     "/invitations/reject": { post: { summary: "Reject invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation rejected" } } } },
     "/jobs": {
-      get: { summary: "List jobs", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job list" } } },
+      get: { summary: "List organization jobs", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job list" } } },
       post: { summary: "Create job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Job created" } } }
     },
     "/jobs/{id}": {
-      get: { summary: "Get job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job detail with status history" } } },
-      patch: { summary: "Update job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job updated" } } },
-      delete: { summary: "Soft delete job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job deleted" } } }
+      get: { summary: "Get organization job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job" } } },
+      patch: { summary: "Update job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job updated" } } },
+      delete: { summary: "Delete job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job deleted" } } }
     },
-    "/jobs/{id}/publish": {
-      post: { summary: "Publish job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job published" } } }
-    },
-    "/jobs/{id}/close": {
-      post: { summary: "Close job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job closed" } } }
-    },
+    "/jobs/{id}/publish": { post: { summary: "Publish job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job published" } } } },
+    "/jobs/{id}/unpublish": { post: { summary: "Unpublish job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job unpublished" } } } },
+    "/jobs/{id}/pause": { post: { summary: "Pause job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job paused" } } } },
+    "/jobs/{id}/close": { post: { summary: "Close job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job closed" } } } },
+    "/jobs/{id}/archive": { post: { summary: "Archive job", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job archived" } } } },
+    "/jobs/{id}/history": { get: { summary: "Get job status history", security: [{ bearerAuth: [] }], responses: { "200": { description: "Status history" } } } },
+    "/jobs/statistics": { get: { summary: "Get organization job statistics", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job statistics" } } } },
+    "/public/jobs": { get: { summary: "List public published jobs", responses: { "200": { description: "Public job list" } } } },
+    "/public/jobs/{slug}": { get: { summary: "Get public job by slug", responses: { "200": { description: "Public job" } } } },
     "/candidates": {
       get: { summary: "List candidates", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate list" } } },
       post: { summary: "Create candidate profile", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Candidate created" } } }
@@ -134,6 +137,7 @@ app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
 app.use("/api/v1/jobs", jobRoutes);
+app.use("/api/v1/public", publicJobRouter);
 app.use("/api/v1/candidates", candidateRoutes);
 app.use("/api/v1/applications", applicationRoutes);
 app.use(notFound);

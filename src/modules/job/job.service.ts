@@ -1,290 +1,326 @@
-import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
-import { ConflictError, NotFoundError, ValidationError } from "../../utils/errors.js";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../../utils/errors.js";
+import { createSecureToken } from "../../utils/crypto.js";
 
-type JobStatus = "DRAFT" | "PUBLISHED" | "CLOSED" | "EXPIRED" | "DELETED";
-type EmploymentType = "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN" | "TEMPORARY";
-type WorkMode = "ONSITE" | "REMOTE" | "HYBRID";
+type JobStatus = "DRAFT" | "PUBLISHED" | "PAUSED" | "EXPIRED" | "CLOSED" | "ARCHIVED";
 
 interface JobInput {
-  title?: string;
-  description?: string;
-  departmentId?: string | null;
-  teamId?: string | null;
-  location?: string | null;
-  employmentType?: EmploymentType | null;
-  workMode?: WorkMode | null;
-  salaryMin?: number | null;
-  salaryMax?: number | null;
-  currency?: string | null;
-  vacancies?: number;
-  expiresAt?: Date | null;
-}
-
-interface CreateJobInput extends JobInput {
+  departmentId?: string;
+  hiringManagerId?: string;
   title: string;
-  description: string;
+  slug?: string;
+  jobCode?: string;
+  description?: string;
+  responsibilities?: string;
+  requirements?: string;
+  qualifications?: string;
+  employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "TEMPORARY";
+  workplaceType: "ONSITE" | "REMOTE" | "HYBRID";
+  experienceLevel: "ENTRY" | "JUNIOR" | "MID" | "SENIOR" | "LEAD" | "EXECUTIVE";
+  experienceMin?: number;
+  experienceMax?: number;
+  educationLevel?: string;
+  vacancies?: number;
+  country?: string;
+  city?: string;
+  address?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  salaryCurrency?: string;
+  salaryPeriod?: string;
+  isSalaryDisclosed?: boolean;
+  applicationDeadline?: Date;
+  expiresAt?: Date;
 }
 
-function historyData(
-  organizationId: string,
-  jobId: string,
-  fromStatus: JobStatus | null,
-  toStatus: JobStatus,
-  changedById: string | null
-) {
-  return { organizationId, jobId, fromStatus, toStatus, changedById };
+function slugify(value: string): string {
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-async function validateJobRelations(
-  organizationId: string,
-  departmentId?: string | null,
-  teamId?: string | null
-) {
+async function validateRelations(organizationId: string, departmentId?: string | null, hiringManagerId?: string | null) {
   if (departmentId) {
     const department = await prisma.department.findFirst({
-      where: { id: departmentId, organizationId, status: { not: "DELETED" } },
-      select: { id: true }
+      where: { id: departmentId, organizationId, status: { not: "DELETED" } }
     });
     if (!department) throw new ConflictError("Department must belong to this organization");
   }
-
-  if (teamId) {
-    const team = await prisma.team.findFirst({
-      where: { id: teamId, organizationId, status: { not: "DELETED" } },
-      select: { id: true, departmentId: true }
+  if (hiringManagerId) {
+    const member = await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId, userId: hiringManagerId } }
     });
-    if (!team) throw new ConflictError("Team must belong to this organization");
-    if (departmentId && team.departmentId !== departmentId) {
-      throw new ConflictError("Team must belong to the selected department");
-    }
+    if (!member) throw new ConflictError("Hiring manager must belong to this organization");
   }
 }
 
-function validateSalaryRange(salaryMin?: number | null, salaryMax?: number | null) {
-  if (salaryMin != null && salaryMax != null && salaryMax < salaryMin) {
-    throw new ValidationError([
-      { field: "salaryMax", message: "salaryMax must be greater than or equal to salaryMin" }
-    ]);
-  }
-}
-
-function validateFutureExpiry(expiresAt?: Date | null) {
-  if (expiresAt && expiresAt.getTime() <= Date.now()) {
-    throw new ValidationError([{ field: "expiresAt", message: "expiresAt must be in the future" }]);
-  }
-}
-
-async function expireDueJobs(organizationId: string) {
-  const due = await prisma.job.findMany({
-    where: {
-      organizationId,
-      status: "PUBLISHED",
-      deletedAt: null,
-      expiresAt: { lte: new Date() }
-    },
-    select: { id: true }
-  });
-  if (due.length === 0) return;
-
-  await prisma.$transaction(async (tx) => {
-    for (const job of due) {
-      const result = await tx.job.updateMany({
-        where: { id: job.id, organizationId, status: "PUBLISHED", deletedAt: null },
-        data: { status: "EXPIRED" }
-      });
-      if (result.count === 0) continue;
-      await tx.jobStatusHistory.create({
-        data: historyData(organizationId, job.id, "PUBLISHED", "EXPIRED", null)
-      });
-    }
-  });
-}
-
-async function findJob(organizationId: string, id: string) {
-  const job = await prisma.job.findFirst({
-    where: { id, organizationId, deletedAt: null, status: { not: "DELETED" } }
-  });
+async function getOrgJob(organizationId: string, id: string) {
+  const job = await prisma.job.findFirst({ where: { id, organizationId } });
   if (!job) throw new NotFoundError("Job not found");
   return job;
 }
 
-export const jobService = {
-  async create(organizationId: string, userId: string, input: CreateJobInput) {
-    await validateJobRelations(organizationId, input.departmentId, input.teamId);
-    validateSalaryRange(input.salaryMin, input.salaryMax);
-    validateFutureExpiry(input.expiresAt);
-
-    return prisma.$transaction(async (tx) => {
-      const job = await tx.job.create({
+async function expireJobs(organizationId?: string) {
+  const now = new Date();
+  const expired = await prisma.job.findMany({
+    where: {
+      status: "PUBLISHED",
+      expiresAt: { lte: now },
+      ...(organizationId ? { organizationId } : {})
+    },
+    select: { id: true, status: true }
+  });
+  for (const job of expired) {
+    await prisma.$transaction(async (tx) => {
+      await tx.job.update({ where: { id: job.id }, data: { status: "EXPIRED" } });
+      await tx.jobStatusHistory.create({
         data: {
-          organizationId,
-          createdById: userId,
-          title: input.title,
-          description: input.description,
-          vacancies: input.vacancies ?? 1,
-          ...(input.departmentId !== undefined ? { departmentId: input.departmentId } : {}),
-          ...(input.teamId !== undefined ? { teamId: input.teamId } : {}),
-          ...(input.location !== undefined ? { location: input.location } : {}),
-          ...(input.employmentType !== undefined ? { employmentType: input.employmentType } : {}),
-          ...(input.workMode !== undefined ? { workMode: input.workMode } : {}),
-          ...(input.salaryMin !== undefined ? { salaryMin: input.salaryMin } : {}),
-          ...(input.salaryMax !== undefined ? { salaryMax: input.salaryMax } : {}),
-          ...(input.currency !== undefined ? { currency: input.currency } : {}),
-          ...(input.expiresAt !== undefined ? { expiresAt: input.expiresAt } : {})
+          jobId: job.id,
+          previousStatus: job.status,
+          newStatus: "EXPIRED",
+          changedById: (await tx.job.findUniqueOrThrow({ where: { id: job.id }, select: { createdById: true } })).createdById,
+          reason: "Automatic expiry"
         }
       });
-      await tx.jobStatusHistory.create({
-        data: historyData(organizationId, job.id, null, "DRAFT", userId)
-      });
-      return job;
+    });
+  }
+  return expired.length;
+}
+
+export const jobService = {
+  async expireJobs(organizationId?: string) {
+    return expireJobs(organizationId);
+  },
+
+  async create(organizationId: string, createdById: string, input: JobInput) {
+    await validateRelations(organizationId, input.departmentId, input.hiringManagerId);
+    const slug = input.slug ?? slugify(input.title);
+    const jobCode = input.jobCode ?? `JOB-${createSecureToken(4).toUpperCase()}`;
+    if (!slug) throw new ValidationError([{ field: "slug", message: "A valid slug is required" }]);
+    const {
+      slug: _slug,
+      jobCode: _jobCode,
+      departmentId: _departmentId,
+      hiringManagerId: _hiringManagerId,
+      title: _title,
+      employmentType: _employmentType,
+      workplaceType: _workplaceType,
+      experienceLevel: _experienceLevel,
+      ...details
+    } = input;
+    return prisma.job.create({
+      data: {
+        organizationId,
+        createdById,
+        title: input.title,
+        slug,
+        jobCode,
+        employmentType: input.employmentType,
+        workplaceType: input.workplaceType,
+        experienceLevel: input.experienceLevel,
+        ...details,
+        departmentId: input.departmentId ?? null,
+        hiringManagerId: input.hiringManagerId ?? null,
+        experienceMin: input.experienceMin ?? 0,
+        vacancies: input.vacancies ?? 1,
+        salaryCurrency: input.salaryCurrency ?? "USD",
+        salaryPeriod: input.salaryPeriod ?? "YEAR",
+        isSalaryDisclosed: input.isSalaryDisclosed ?? false
+      }
     });
   },
 
-  async list(
-    organizationId: string,
-    query: {
-      page: number;
-      limit: number;
-      search?: string;
-      status?: Exclude<JobStatus, "DELETED">;
-      departmentId?: string;
-      teamId?: string;
+  async update(organizationId: string, id: string, changedById: string, input: Partial<JobInput>) {
+    const job = await getOrgJob(organizationId, id);
+    if (job.status === "CLOSED" || job.status === "ARCHIVED") {
+      throw new ConflictError("Closed or archived jobs cannot be edited");
     }
-  ) {
-    await expireDueJobs(organizationId);
-    const where: Prisma.JobWhereInput = {
-      organizationId,
-      deletedAt: null,
-      status: query.status ? query.status : { not: "DELETED" },
-      ...(query.search
-        ? {
-            OR: [
-              { title: { contains: query.search, mode: "insensitive" } },
-              { location: { contains: query.search, mode: "insensitive" } }
-            ]
-          }
-        : {}),
-      ...(query.departmentId ? { departmentId: query.departmentId } : {}),
-      ...(query.teamId ? { teamId: query.teamId } : {})
-    };
-    const [items, total] = await Promise.all([
-      prisma.job.findMany({
-        where,
-        skip: (query.page - 1) * query.limit,
-        take: query.limit,
-        orderBy: { createdAt: "desc" }
-      }),
-      prisma.job.count({ where })
-    ]);
-    return {
-      items,
-      pagination: {
-        page: query.page,
-        limit: query.limit,
-        total,
-        totalPages: Math.ceil(total / query.limit)
-      }
-    };
+    await validateRelations(organizationId, input.departmentId, input.hiringManagerId);
+    const salaryMin = input.salaryMin ?? (job.salaryMin ? Number(job.salaryMin) : undefined);
+    const salaryMax = input.salaryMax ?? (job.salaryMax ? Number(job.salaryMax) : undefined);
+    if (salaryMin !== undefined && salaryMax !== undefined && salaryMin > salaryMax) {
+      throw new ValidationError([{ field: "salaryMax", message: "salaryMin cannot exceed salaryMax" }]);
+    }
+    const experienceMin = input.experienceMin ?? job.experienceMin;
+    const experienceMax = input.experienceMax ?? (job.experienceMax ?? undefined);
+    if (experienceMax !== undefined && experienceMin > experienceMax) {
+      throw new ValidationError([{ field: "experienceMax", message: "experienceMin cannot exceed experienceMax" }]);
+    }
+    return prisma.job.update({ where: { id }, data: input });
   },
 
   async get(organizationId: string, id: string) {
-    await expireDueJobs(organizationId);
-    const job = await prisma.job.findFirst({
-      where: { id, organizationId, deletedAt: null, status: { not: "DELETED" } },
-      include: { statusHistory: { orderBy: { createdAt: "asc" } } }
+    return prisma.job.findFirst({
+      where: { id, organizationId },
+      include: { department: true, hiringManager: { select: { id: true, name: true, email: true } }, createdBy: { select: { id: true, name: true } } }
+    }).then((job) => {
+      if (!job) throw new NotFoundError("Job not found");
+      return job;
     });
-    if (!job) throw new NotFoundError("Job not found");
-    return job;
   },
 
-  async update(organizationId: string, id: string, input: JobInput) {
-    await expireDueJobs(organizationId);
-    const existing = await findJob(organizationId, id);
-    if (existing.status === "CLOSED" || existing.status === "EXPIRED") {
-      throw new ConflictError("Job cannot be edited in its current status");
+  async list(organizationId: string, query: Record<string, unknown>) {
+    await expireJobs(organizationId);
+    const page = query.page as number;
+    const limit = query.limit as number;
+    const salaryMin = query.salaryMin as number | undefined;
+    const salaryMax = query.salaryMax as number | undefined;
+    const where: Record<string, unknown> = { organizationId };
+    if (query.search) where.title = { contains: query.search as string, mode: "insensitive" };
+    for (const field of ["departmentId", "employmentType", "workplaceType", "experienceLevel", "country", "city", "status"] as const) {
+      if (query[field]) where[field] = query[field];
     }
-
-    const departmentId = input.departmentId !== undefined ? input.departmentId : existing.departmentId;
-    const teamId = input.teamId !== undefined ? input.teamId : existing.teamId;
-    await validateJobRelations(organizationId, departmentId, teamId);
-
-    const salaryMin = input.salaryMin !== undefined ? input.salaryMin : existing.salaryMin;
-    const salaryMax = input.salaryMax !== undefined ? input.salaryMax : existing.salaryMax;
-    validateSalaryRange(salaryMin, salaryMax);
-    if (input.expiresAt !== undefined) validateFutureExpiry(input.expiresAt);
-
-    const data: Prisma.JobUncheckedUpdateInput = {};
-    if (input.title !== undefined) data.title = input.title;
-    if (input.description !== undefined) data.description = input.description;
-    if (input.departmentId !== undefined) data.departmentId = input.departmentId;
-    if (input.teamId !== undefined) data.teamId = input.teamId;
-    if (input.location !== undefined) data.location = input.location;
-    if (input.employmentType !== undefined) data.employmentType = input.employmentType;
-    if (input.workMode !== undefined) data.workMode = input.workMode;
-    if (input.salaryMin !== undefined) data.salaryMin = input.salaryMin;
-    if (input.salaryMax !== undefined) data.salaryMax = input.salaryMax;
-    if (input.currency !== undefined) data.currency = input.currency;
-    if (input.vacancies !== undefined) data.vacancies = input.vacancies;
-    if (input.expiresAt !== undefined) data.expiresAt = input.expiresAt;
-
-    return prisma.job.update({ where: { id }, data });
+    if (salaryMin !== undefined || salaryMax !== undefined) {
+      where.AND = [
+        ...(salaryMin !== undefined ? [{ salaryMax: { gte: salaryMin } }] : []),
+        ...(salaryMax !== undefined ? [{ salaryMin: { lte: salaryMax } }] : [])
+      ];
+    }
+    if (query.publishedFrom || query.publishedTo) {
+      where.publishedAt = {
+        ...(query.publishedFrom ? { gte: query.publishedFrom } : {}),
+        ...(query.publishedTo ? { lte: query.publishedTo } : {})
+      };
+    }
+    const orderBy = { [query.sortBy as string]: query.sortOrder as "asc" | "desc" };
+    const [items, total] = await Promise.all([
+      prisma.job.findMany({ where: where as never, skip: (page - 1) * limit, take: limit, orderBy, include: { department: true, hiringManager: { select: { id: true, name: true } } } }),
+      prisma.job.count({ where: where as never })
+    ]);
+    return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   },
 
-  async publish(organizationId: string, userId: string, id: string, input: { expiresAt?: Date }) {
-    await expireDueJobs(organizationId);
-    const existing = await findJob(organizationId, id);
-    if (existing.status !== "DRAFT") throw new ConflictError("Only draft jobs can be published");
+  async remove(organizationId: string, id: string) {
+    await getOrgJob(organizationId, id);
+    return prisma.job.delete({ where: { id } });
+  },
 
-    const expiresAt = input.expiresAt !== undefined ? input.expiresAt : existing.expiresAt;
-    validateFutureExpiry(expiresAt);
+  async changeStatus(organizationId: string, id: string, changedById: string, newStatus: JobStatus, reason?: string, actionExpiresAt?: Date) {
+    const job = await getOrgJob(organizationId, id);
+    const allowed: Record<JobStatus, JobStatus[]> = {
+      DRAFT: ["PUBLISHED", "ARCHIVED"],
+      PUBLISHED: ["DRAFT", "PAUSED", "EXPIRED", "CLOSED", "ARCHIVED"],
+      PAUSED: ["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"],
+      EXPIRED: ["DRAFT", "CLOSED", "ARCHIVED"],
+      CLOSED: ["ARCHIVED"],
+      ARCHIVED: []
+    };
+    if (!allowed[job.status].includes(newStatus)) throw new ConflictError(`Cannot change job status from ${job.status} to ${newStatus}`);
 
+    let publishedAt = job.publishedAt;
+    let expiresAt = job.expiresAt;
+    if (newStatus === "PUBLISHED") {
+      if (!job.title || !job.employmentType || !job.workplaceType || !job.experienceLevel) {
+        throw new ValidationError([{ field: "job", message: "Job is incomplete and cannot be published" }]);
+      }
+      if (job.applicationDeadline && job.applicationDeadline <= new Date()) throw new ConflictError("Application deadline must be in the future");
+      if (expiresAt && expiresAt <= new Date()) throw new ConflictError("Expires at must be in the future");
+      publishedAt = new Date();
+      expiresAt = actionExpiresAt ?? job.applicationDeadline ?? expiresAt ?? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    }
+    if (newStatus === "DRAFT" && job.status === "PUBLISHED") publishedAt = job.publishedAt;
+    if (newStatus === "CLOSED") await expireJobs(organizationId);
     return prisma.$transaction(async (tx) => {
-      const job = await tx.job.update({
+      const updated = await tx.job.update({
         where: { id },
         data: {
-          status: "PUBLISHED",
-          publishedAt: new Date(),
-          ...(expiresAt ? { expiresAt } : {})
+          status: newStatus,
+          ...(newStatus === "PUBLISHED" ? { publishedAt, expiresAt } : {}),
+          ...(newStatus === "CLOSED" ? { closedAt: new Date() } : {})
         }
       });
       await tx.jobStatusHistory.create({
-        data: historyData(organizationId, id, "DRAFT", "PUBLISHED", userId)
+        data: { jobId: id, previousStatus: job.status, newStatus, changedById, reason: reason ?? null }
       });
-      return job;
+      return updated;
     });
   },
 
-  async close(organizationId: string, userId: string, id: string) {
-    await expireDueJobs(organizationId);
-    const existing = await findJob(organizationId, id);
-    if (existing.status !== "PUBLISHED") throw new ConflictError("Only published jobs can be closed");
-
-    return prisma.$transaction(async (tx) => {
-      const job = await tx.job.update({
-        where: { id },
-        data: { status: "CLOSED", closedAt: new Date() }
-      });
-      await tx.jobStatusHistory.create({
-        data: historyData(organizationId, id, "PUBLISHED", "CLOSED", userId)
-      });
-      return job;
-    });
+  async history(organizationId: string, id: string) {
+    await getOrgJob(organizationId, id);
+    return prisma.jobStatusHistory.findMany({ where: { jobId: id }, include: { changedBy: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: "desc" } });
   },
 
-  async remove(organizationId: string, userId: string, id: string) {
-    await expireDueJobs(organizationId);
-    const existing = await findJob(organizationId, id);
+  async stats(organizationId: string) {
+    await expireJobs(organizationId);
+    const [totalJobs, draftJobs, publishedJobs, expiredJobs, closedJobs, activeVacancies] = await Promise.all([
+      prisma.job.count({ where: { organizationId } }),
+      prisma.job.count({ where: { organizationId, status: "DRAFT" } }),
+      prisma.job.count({ where: { organizationId, status: "PUBLISHED" } }),
+      prisma.job.count({ where: { organizationId, status: "EXPIRED" } }),
+      prisma.job.count({ where: { organizationId, status: "CLOSED" } }),
+      prisma.job.aggregate({ where: { organizationId, status: "PUBLISHED" }, _sum: { vacancies: true } })
+    ]);
+    return { totalJobs, draftJobs, publishedJobs, expiredJobs, closedJobs, activeVacancies: activeVacancies._sum.vacancies ?? 0 };
+  },
 
-    return prisma.$transaction(async (tx) => {
-      const job = await tx.job.update({
-        where: { id },
-        data: { status: "DELETED", deletedAt: new Date() }
-      });
-      await tx.jobStatusHistory.create({
-        data: historyData(organizationId, id, existing.status, "DELETED", userId)
-      });
-      return job;
+  async publicList(query: Record<string, unknown>) {
+    await expireJobs();
+    const page = query.page as number;
+    const limit = query.limit as number;
+    const now = new Date();
+    const where: Record<string, unknown> = {
+      status: "PUBLISHED",
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        { OR: [{ applicationDeadline: null }, { applicationDeadline: { gt: now } }] }
+      ]
+    };
+    if (query.search) where.title = { contains: query.search as string, mode: "insensitive" };
+    for (const field of ["departmentId", "employmentType", "workplaceType", "experienceLevel", "country", "city"] as const) {
+      if (query[field]) where[field] = query[field];
+    }
+    const salaryMin = query.salaryMin as number | undefined;
+    const salaryMax = query.salaryMax as number | undefined;
+    if (salaryMin !== undefined || salaryMax !== undefined) {
+      where.AND = [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        { OR: [{ applicationDeadline: null }, { applicationDeadline: { gt: now } }] },
+        ...(salaryMin !== undefined ? [{ salaryMax: { gte: salaryMin } }] : []),
+        ...(salaryMax !== undefined ? [{ salaryMin: { lte: salaryMax } }] : [])
+      ];
+    }
+    const [items, total] = await Promise.all([
+      prisma.job.findMany({
+        where: where as never,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { [query.sortBy as string]: query.sortOrder as "asc" | "desc" },
+        select: {
+          id: true, title: true, slug: true, jobCode: true, description: true, responsibilities: true, requirements: true,
+          qualifications: true, employmentType: true, workplaceType: true, experienceLevel: true, experienceMin: true,
+          experienceMax: true, educationLevel: true, vacancies: true, country: true, city: true, address: true,
+          salaryMin: true, salaryMax: true, salaryCurrency: true, salaryPeriod: true, isSalaryDisclosed: true,
+          publishedAt: true, expiresAt: true, applicationDeadline: true, organization: { select: { id: true, name: true, slug: true, logo: true } },
+          department: { select: { id: true, name: true, code: true } }
+        }
+      }),
+      prisma.job.count({ where: where as never })
+    ]);
+    return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  },
+
+  async publicGetBySlug(slug: string) {
+    await expireJobs();
+    const now = new Date();
+    const job = await prisma.job.findFirst({
+      where: {
+        slug,
+        status: "PUBLISHED",
+        AND: [
+          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+          { OR: [{ applicationDeadline: null }, { applicationDeadline: { gt: now } }] }
+        ]
+      },
+      select: {
+        id: true, title: true, slug: true, jobCode: true, description: true, responsibilities: true, requirements: true,
+        qualifications: true, employmentType: true, workplaceType: true, experienceLevel: true, experienceMin: true,
+        experienceMax: true, educationLevel: true, vacancies: true, country: true, city: true, address: true,
+        salaryMin: true, salaryMax: true, salaryCurrency: true, salaryPeriod: true, isSalaryDisclosed: true,
+        publishedAt: true, expiresAt: true, applicationDeadline: true,
+        organization: { select: { id: true, name: true, slug: true, logo: true, website: true, industry: true } },
+        department: { select: { id: true, name: true, code: true } }
+      }
     });
+    if (!job) throw new NotFoundError("Published job not found");
+    return job;
   }
 };

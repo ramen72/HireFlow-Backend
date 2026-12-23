@@ -30,7 +30,14 @@ export const resolveOrganizationContext: RequestHandler =
       const membership = await prisma.organizationMember.findUnique({
         where: { organizationId_userId: { organizationId, userId: req.auth.sub } }
       });
-      if (!membership) throw new ForbiddenError("You are not a member of this organization");
+      if (!membership) {
+        if (req.auth.role === "SUPER_ADMIN") {
+          req.organizationContext = { organizationId, role: "ORGANIZATION_ADMIN" };
+          next();
+          return;
+        }
+        throw new ForbiddenError("You are not a member of this organization");
+      }
 
       req.organizationContext = { organizationId, role: membership.role };
       next();

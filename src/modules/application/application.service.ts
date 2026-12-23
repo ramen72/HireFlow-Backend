@@ -51,11 +51,14 @@ async function findApplication(organizationId: string, id: string) {
 
 async function validateApplicationReferences(organizationId: string, jobId: string, candidateId: string) {
   const job = await prisma.job.findFirst({
-    where: { id: jobId, organizationId, deletedAt: null, status: { not: "DELETED" } },
-    select: { id: true, status: true, expiresAt: true }
+    where: { id: jobId, organizationId },
+    select: { id: true, status: true, expiresAt: true, applicationDeadline: true }
   });
   if (!job) throw new ConflictError("Job must belong to this organization and not be deleted");
-  const isExpired = job.expiresAt != null && job.expiresAt.getTime() <= Date.now();
+  const now = Date.now();
+  const isExpired =
+    (job.expiresAt != null && job.expiresAt.getTime() <= now) ||
+    (job.applicationDeadline != null && job.applicationDeadline.getTime() <= now);
   if (job.status !== "PUBLISHED" || isExpired) {
     throw new ConflictError("Only published jobs accept applications");
   }
@@ -135,7 +138,7 @@ export const applicationService = {
 
   async pipeline(organizationId: string, jobId: string) {
     const job = await prisma.job.findFirst({
-      where: { id: jobId, organizationId, deletedAt: null, status: { not: "DELETED" } },
+      where: { id: jobId, organizationId },
       select: { id: true }
     });
     if (!job) throw new NotFoundError("Job not found");

@@ -1,24 +1,31 @@
 # HireFlow Backend API
 
-Base path: `/api/v1`. Authenticated routes accept `Authorization: Bearer <accessToken>` (or the auth cookie). Organization-scoped routes read `x-organization-id` and require `OrganizationMember` membership. Success envelope: `{ "success": true, "message": "...", "data": ... }`; error envelope: `{ "success": false, "message": "...", "errors": [...] }`.
+Base path: `/api/v1`. Authenticated routes accept `Authorization: Bearer <accessToken>` (or the auth cookie). Organization-scoped routes read `x-organization-id` and require `OrganizationMember` membership (with canonical middleware fallback: platform `SUPER_ADMIN` without a membership row resolves as `ORGANIZATION_ADMIN`). Success envelope: `{ "success": true, "message": "...", "data": ... }`; error envelope: `{ "success": false, "message": "...", "errors": [...] }`.
 
 ## Job Management
 
-All job endpoints require authentication and an organization context (`x-organization-id` header). Cross-tenant job ids resolve as 404.
+Canonical job module from `origin/development-branch` (adopted during integration). All organization job endpoints require authentication and `x-organization-id`; cross-tenant job ids resolve as 404 and a mismatched organization context header returns 403. `SUPER_ADMIN` without membership may resolve an organization context as `ORGANIZATION_ADMIN`.
 
 | Method | Path | Access (organization role) | Description |
 |---|---|---|---|
-| POST | `/jobs` | ORGANIZATION_ADMIN, RECRUITER, HR | Create a DRAFT job; records initial status history. Body: `title`, `description`, optional `departmentId`, `teamId`, `location`, `employmentType` (FULL_TIME/PART_TIME/CONTRACT/INTERN/TEMPORARY), `workMode` (ONSITE/REMOTE/HYBRID), `salaryMin`, `salaryMax`, `currency`, `vacancies` (default 1), `expiresAt` (ISO date, future). |
-| GET | `/jobs` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | List non-deleted jobs. Query: `page` (default 1), `limit` (1-100, default 20), `search` (title/location), `status` (DRAFT/PUBLISHED/CLOSED/EXPIRED), `departmentId`, `teamId`. Lazily marks due PUBLISHED jobs EXPIRED with history. |
-| GET | `/jobs/:id` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Get job detail including append-only `statusHistory` ordered oldest-to-newest. |
-| PATCH | `/jobs/:id` | ORGANIZATION_ADMIN, RECRUITER, HR | Edit DRAFT or PUBLISHED job; nullable fields accept `null` to clear. CLOSED/EXPIRED jobs return 409. |
-| POST | `/jobs/:id/publish` | ORGANIZATION_ADMIN, RECRUITER, HR | Publish a DRAFT job; optional body `expiresAt` (future). Records DRAFT -> PUBLISHED history. Non-draft returns 409. |
-| POST | `/jobs/:id/close` | ORGANIZATION_ADMIN, RECRUITER, HR | Close a PUBLISHED job; records PUBLISHED -> CLOSED history. Non-published returns 409. |
-| DELETE | `/jobs/:id` | ORGANIZATION_ADMIN | Soft delete (status DELETED + deletedAt); records status -> DELETED history. Hidden from list/get. |
+| POST | `/jobs` | ORGANIZATION_ADMIN, RECRUITER, HR | Create a DRAFT job. Required: `title` (3-180), `employmentType` (FULL_TIME/PART_TIME/CONTRACT/INTERNSHIP/TEMPORARY), `workplaceType` (ONSITE/REMOTE/HYBRID), `experienceLevel` (ENTRY/JUNIOR/MID/SENIOR/LEAD/EXECUTIVE). Optional: `departmentId`, `hiringManagerId`, `slug` (auto from title), `jobCode` (auto `JOB-xxxx`), `description`, `responsibilities`, `requirements`, `qualifications`, `experienceMin`/`experienceMax` (min <= max), `educationLevel`, `vacancies`, `country`, `city`, `address`, `salaryMin`/`salaryMax` (min <= max), `salaryCurrency` (default USD), `salaryPeriod` (default YEAR), `isSalaryDisclosed`, `applicationDeadline`, `expiresAt`. |
+| GET | `/jobs` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | List organization jobs. Query: `page`, `limit`, `search` (title), `departmentId`, `employmentType`, `workplaceType`, `experienceLevel`, `country`, `city`, `salaryMin`, `salaryMax`, `status` (DRAFT/PUBLISHED/PAUSED/EXPIRED/CLOSED/ARCHIVED), `publishedFrom`, `publishedTo`, `sortBy` (createdAt/updatedAt/publishedAt/title/salaryMax), `sortOrder` (asc/desc). Lazily expires due PUBLISHED jobs. |
+| GET | `/jobs/:id` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Get job with department, hiringManager, createdBy. |
+| PATCH | `/jobs/:id` | ORGANIZATION_ADMIN, RECRUITER, HR | Update non-closed/non-archived job fields; validates relations and salary/experience ranges (400/409). |
+| DELETE | `/jobs/:id` | ORGANIZATION_ADMIN | Delete job (hard delete with cascade history). |
+| POST | `/jobs/:id/publish` | ORGANIZATION_ADMIN, RECRUITER, HR | Change status to PUBLISHED from allowed state; sets publishedAt/expiresAt (default +30 days, or body `expiresAt`/deadline), appends history. Body: `reason?`, `expiresAt?`. |
+| POST | `/jobs/:id/unpublish` | ORGANIZATION_ADMIN, RECRUITER, HR | PUBLISHED/PAUSED -> DRAFT (body `reason?`). |
+| POST | `/jobs/:id/pause` | ORGANIZATION_ADMIN, RECRUITER, HR | PUBLISHED -> PAUSED (body `reason?`). |
+| POST | `/jobs/:id/close` | ORGANIZATION_ADMIN | Allowed status -> CLOSED; sets closedAt; body `reason?`. |
+| POST | `/jobs/:id/archive` | ORGANIZATION_ADMIN | Allowed status -> ARCHIVED; body `reason?`. |
+| GET | `/jobs/:id/history` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Append-only status history ordered newest first (`previousStatus`, `newStatus`, `changedById`, `reason`). |
+| GET | `/jobs/statistics` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Counts: `totalJobs`, `draftJobs`, `publishedJobs`, `expiredJobs`, `closedJobs`, `activeVacancies` (lazy expiry applied). |
+| GET | `/public/jobs` | Public | List PUBLISHED jobs only (not expired/deadline passed); query `page`, `limit`, `search`, `departmentId`, `employmentType`, `workplaceType`, `experienceLevel`, `country`, `city`, `salaryMin`, `salaryMax`, `sortBy`, `sortOrder`. |
+| GET | `/public/jobs/:slug` | Public | Get one PUBLISHED job by slug; hidden if paused/closed/archived/expired (404). |
 
-Status lifecycle: `DRAFT -> PUBLISHED -> CLOSED`, `PUBLISHED -> EXPIRED` (automatic when `expiresAt` passes), any non-deleted status -> `DELETED` (soft delete). Status history rows are append-only; automatic expiry stores `changedById: null`.
+Job status lifecycle: `DRAFT`, `PUBLISHED`, `PAUSED`, `EXPIRED`, `CLOSED`, `ARCHIVED`. The expiry scheduler (`src/modules/job/job.scheduler.ts`, started in `src/server.ts`) and lazy expiry checks on list/stats/public reads move due PUBLISHED jobs to EXPIRED and append a history row (`reason: "Automatic expiry"`). History rows are append-only (`JobStatusHistory` stores `previousStatus`, `newStatus`, `reason`, `changedById`; no organizationId column in the canonical dev schema).
 
-Job responses: create/update/publish/close return `{ job }`; list returns `{ items, pagination: { page, limit, total, totalPages } }`; get returns `{ job }` with `statusHistory`.
+Job responses: create/get/update/publish/unpublish/pause/close/archive return `{ job }`; list returns `{ items, pagination: { page, limit, total, totalPages } }`; history returns `{ history }`; statistics returns counts directly in `data`; delete returns `{}`.
 
 ## Candidate Management & Resumes
 
@@ -42,7 +49,7 @@ All application endpoints require authentication and an organization context (`x
 
 | Method | Path | Access (organization role) | Description |
 |---|---|---|---|
-| POST | `/applications` | ORGANIZATION_ADMIN, RECRUITER, HR | Create an application for a PUBLISHED (non-expired, non-deleted) job and non-deleted candidate in the same organization; starts in `APPLIED` and records initial status history. Duplicate candidate+job (including soft-deleted) returns 409; invalid/foreign job or candidate returns 409. |
+| POST | `/applications` | ORGANIZATION_ADMIN, RECRUITER, HR | Create an application for a PUBLISHED job (canonical Job model; rejected if status is not PUBLISHED or `expiresAt`/`applicationDeadline` has passed) and non-deleted candidate in the same organization; starts in `APPLIED` and records initial status history. Duplicate candidate+job (including soft-deleted) returns 409; invalid/foreign job or candidate returns 409. |
 | GET | `/applications` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | List non-deleted applications. Query: `page` (default 1), `limit` (1-100, default 20), `status` (any stage except DELETED), `jobId`, `candidateId`. |
 | GET | `/applications/pipeline` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Kanban view for a job (`jobId` query required, job must belong to org or 404). Returns `{ stages: [{ status, count, applications }] }` in order APPLIED, SCREENING, SHORTLISTED, INTERVIEW, OFFER, HIRED, REJECTED, WITHDRAWN (empty columns included, deleted excluded). |
 | GET | `/applications/:id` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Get application with append-only `statusHistory` ordered oldest-to-newest. |

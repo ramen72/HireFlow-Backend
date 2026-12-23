@@ -1813,23 +1813,36 @@ export type OrganizationInvitationScalarFieldEnum = (typeof OrganizationInvitati
 export const JobScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
-  createdById: 'createdById',
   departmentId: 'departmentId',
-  teamId: 'teamId',
+  hiringManagerId: 'hiringManagerId',
+  createdById: 'createdById',
   title: 'title',
+  slug: 'slug',
+  jobCode: 'jobCode',
   description: 'description',
-  location: 'location',
+  responsibilities: 'responsibilities',
+  requirements: 'requirements',
+  qualifications: 'qualifications',
   employmentType: 'employmentType',
-  workMode: 'workMode',
+  workplaceType: 'workplaceType',
+  experienceLevel: 'experienceLevel',
+  experienceMin: 'experienceMin',
+  experienceMax: 'experienceMax',
+  educationLevel: 'educationLevel',
+  vacancies: 'vacancies',
+  country: 'country',
+  city: 'city',
+  address: 'address',
   salaryMin: 'salaryMin',
   salaryMax: 'salaryMax',
-  currency: 'currency',
-  vacancies: 'vacancies',
+  salaryCurrency: 'salaryCurrency',
+  salaryPeriod: 'salaryPeriod',
+  isSalaryDisclosed: 'isSalaryDisclosed',
   status: 'status',
+  applicationDeadline: 'applicationDeadline',
   publishedAt: 'publishedAt',
-  closedAt: 'closedAt',
   expiresAt: 'expiresAt',
-  deletedAt: 'deletedAt',
+  closedAt: 'closedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1839,11 +1852,11 @@ export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobSca
 
 export const JobStatusHistoryScalarFieldEnum = {
   id: 'id',
-  organizationId: 'organizationId',
   jobId: 'jobId',
-  fromStatus: 'fromStatus',
-  toStatus: 'toStatus',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
   changedById: 'changedById',
+  reason: 'reason',
   createdAt: 'createdAt'
 } as const
 
@@ -2095,16 +2108,30 @@ export type ListEnumEmploymentTypeFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
- * Reference to a field of type 'WorkMode'
+ * Reference to a field of type 'WorkplaceType'
  */
-export type EnumWorkModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkMode'>
+export type EnumWorkplaceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkplaceType'>
     
 
 
 /**
- * Reference to a field of type 'WorkMode[]'
+ * Reference to a field of type 'WorkplaceType[]'
  */
-export type ListEnumWorkModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkMode[]'>
+export type ListEnumWorkplaceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkplaceType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ExperienceLevel'
+ */
+export type EnumExperienceLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExperienceLevel'>
+    
+
+
+/**
+ * Reference to a field of type 'ExperienceLevel[]'
+ */
+export type ListEnumExperienceLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExperienceLevel[]'>
     
 
 
@@ -2119,6 +2146,27 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal[]'
+ */
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
