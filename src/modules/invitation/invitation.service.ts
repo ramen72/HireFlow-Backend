@@ -146,7 +146,7 @@ export const invitationService = {
     if (!user) throw new UnauthorizedError("User not found");
     if (user.email.toLowerCase() !== invitation.email.toLowerCase()) throw new ForbiddenError("Invitation email does not match authenticated user");
     const organization = await prisma.organization.findFirst({
-      where: { id: invitation.organizationId, status: { not: "DELETED" } },
+      where: { id: invitation.organizationId, status: "ACTIVE" },
       select: { id: true }
     });
     if (!organization) throw new ConflictError("Organization is no longer active");

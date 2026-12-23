@@ -418,7 +418,9 @@ export const ModelName = {
   EvaluationForm: 'EvaluationForm',
   EvaluationCriterion: 'EvaluationCriterion',
   InterviewEvaluation: 'InterviewEvaluation',
-  EvaluationScore: 'EvaluationScore'
+  EvaluationScore: 'EvaluationScore',
+  Offer: 'Offer',
+  OfferEvent: 'OfferEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "refreshToken" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMember" | "department" | "team" | "teamMember" | "organizationInvitation" | "job" | "jobStatusHistory" | "candidateProfile" | "resume" | "application" | "applicationStatusHistory" | "interview" | "interviewStatusHistory" | "evaluationForm" | "evaluationCriterion" | "interviewEvaluation" | "evaluationScore"
+    modelProps: "user" | "refreshToken" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMember" | "department" | "team" | "teamMember" | "organizationInvitation" | "job" | "jobStatusHistory" | "candidateProfile" | "resume" | "application" | "applicationStatusHistory" | "interview" | "interviewStatusHistory" | "evaluationForm" | "evaluationCriterion" | "interviewEvaluation" | "evaluationScore" | "offer" | "offerEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2066,6 +2068,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Offer: {
+      payload: Prisma.$OfferPayload<ExtArgs>
+      fields: Prisma.OfferFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OfferFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OfferFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>
+        }
+        findFirst: {
+          args: Prisma.OfferFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OfferFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>
+        }
+        findMany: {
+          args: Prisma.OfferFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>[]
+        }
+        create: {
+          args: Prisma.OfferCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>
+        }
+        createMany: {
+          args: Prisma.OfferCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OfferCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>[]
+        }
+        delete: {
+          args: Prisma.OfferDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>
+        }
+        update: {
+          args: Prisma.OfferUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>
+        }
+        deleteMany: {
+          args: Prisma.OfferDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OfferUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OfferUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>[]
+        }
+        upsert: {
+          args: Prisma.OfferUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferPayload>
+        }
+        aggregate: {
+          args: Prisma.OfferAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOffer>
+        }
+        groupBy: {
+          args: Prisma.OfferGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OfferGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OfferCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OfferCountAggregateOutputType> | number
+        }
+      }
+    }
+    OfferEvent: {
+      payload: Prisma.$OfferEventPayload<ExtArgs>
+      fields: Prisma.OfferEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OfferEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OfferEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>
+        }
+        findFirst: {
+          args: Prisma.OfferEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OfferEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>
+        }
+        findMany: {
+          args: Prisma.OfferEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>[]
+        }
+        create: {
+          args: Prisma.OfferEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>
+        }
+        createMany: {
+          args: Prisma.OfferEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OfferEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>[]
+        }
+        delete: {
+          args: Prisma.OfferEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>
+        }
+        update: {
+          args: Prisma.OfferEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.OfferEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OfferEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OfferEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.OfferEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfferEventPayload>
+        }
+        aggregate: {
+          args: Prisma.OfferEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOfferEvent>
+        }
+        groupBy: {
+          args: Prisma.OfferEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OfferEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OfferEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OfferEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2316,6 +2466,7 @@ export type JobStatusHistoryScalarFieldEnum = (typeof JobStatusHistoryScalarFiel
 export const CandidateProfileScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  userId: 'userId',
   fullName: 'fullName',
   email: 'email',
   phone: 'phone',
@@ -2357,6 +2508,7 @@ export const ApplicationScalarFieldEnum = {
   organizationId: 'organizationId',
   jobId: 'jobId',
   candidateId: 'candidateId',
+  resumeId: 'resumeId',
   createdById: 'createdById',
   status: 'status',
   source: 'source',
@@ -2401,6 +2553,9 @@ export const InterviewScalarFieldEnum = {
   location: 'location',
   notes: 'notes',
   status: 'status',
+  candidateResponse: 'candidateResponse',
+  candidateRespondedAt: 'candidateRespondedAt',
+  candidateResponseNote: 'candidateResponseNote',
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   createdAt: 'createdAt',
@@ -2480,6 +2635,51 @@ export const EvaluationScoreScalarFieldEnum = {
 } as const
 
 export type EvaluationScoreScalarFieldEnum = (typeof EvaluationScoreScalarFieldEnum)[keyof typeof EvaluationScoreScalarFieldEnum]
+
+
+export const OfferScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  applicationId: 'applicationId',
+  candidateId: 'candidateId',
+  jobId: 'jobId',
+  createdById: 'createdById',
+  title: 'title',
+  employmentType: 'employmentType',
+  salary: 'salary',
+  currency: 'currency',
+  salaryPeriod: 'salaryPeriod',
+  startDate: 'startDate',
+  expiresAt: 'expiresAt',
+  benefits: 'benefits',
+  terms: 'terms',
+  status: 'status',
+  sentAt: 'sentAt',
+  respondedAt: 'respondedAt',
+  acceptedAt: 'acceptedAt',
+  declinedAt: 'declinedAt',
+  withdrawnAt: 'withdrawnAt',
+  expiredAt: 'expiredAt',
+  declineReason: 'declineReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OfferScalarFieldEnum = (typeof OfferScalarFieldEnum)[keyof typeof OfferScalarFieldEnum]
+
+
+export const OfferEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  offerId: 'offerId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  actorId: 'actorId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type OfferEventScalarFieldEnum = (typeof OfferEventScalarFieldEnum)[keyof typeof OfferEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2786,6 +2986,20 @@ export type ListEnumInterviewStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
+ * Reference to a field of type 'InterviewCandidateResponse'
+ */
+export type EnumInterviewCandidateResponseFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewCandidateResponse'>
+    
+
+
+/**
+ * Reference to a field of type 'InterviewCandidateResponse[]'
+ */
+export type ListEnumInterviewCandidateResponseFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewCandidateResponse[]'>
+    
+
+
+/**
  * Reference to a field of type 'EvaluationFormStatus'
  */
 export type EnumEvaluationFormStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationFormStatus'>
@@ -2810,6 +3024,20 @@ export type EnumEvaluationRecommendationFieldRefInput<$PrismaModel> = FieldRefIn
  * Reference to a field of type 'EvaluationRecommendation[]'
  */
 export type ListEnumEvaluationRecommendationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationRecommendation[]'>
+    
+
+
+/**
+ * Reference to a field of type 'OfferStatus'
+ */
+export type EnumOfferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'OfferStatus[]'
+ */
+export type ListEnumOfferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferStatus[]'>
     
 
 
@@ -2999,6 +3227,8 @@ export type GlobalOmitConfig = {
   evaluationCriterion?: Prisma.EvaluationCriterionOmit
   interviewEvaluation?: Prisma.InterviewEvaluationOmit
   evaluationScore?: Prisma.EvaluationScoreOmit
+  offer?: Prisma.OfferOmit
+  offerEvent?: Prisma.OfferEventOmit
 }
 
 /* Types for Logging */

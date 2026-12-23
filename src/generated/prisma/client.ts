@@ -151,3 +151,13 @@ export type InterviewEvaluation = Prisma.InterviewEvaluationModel
  * 
  */
 export type EvaluationScore = Prisma.EvaluationScoreModel
+/**
+ * Model Offer
+ * 
+ */
+export type Offer = Prisma.OfferModel
+/**
+ * Model OfferEvent
+ * 
+ */
+export type OfferEvent = Prisma.OfferEventModel

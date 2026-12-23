@@ -105,13 +105,51 @@ Cross-cutting authorization hardening (no endpoint shape changes):
 - Invitations: accepting or rejecting an invitation requires the authenticated user's email to match the invited email (case-insensitive; 403 otherwise); unknown/invalid tokens return 401; accepting for a `DELETED` organization returns 409 `Organization is no longer active`.
 - Tenant isolation suite (`tests/rbac-tenancy.test.ts`): route access matrix across ORGANIZATION_ADMIN/RECRUITER/HR/HIRING_MANAGER/INTERVIEWER/CANDIDATE, organization path-mismatch exploit checks, last-admin protection, SUPER_ADMIN fallback edge cases, cross-tenant resource access (404) and cross-tenant reference rejection (409) across departments, teams, invitations, jobs, candidates/resumes, applications, interviews, evaluation forms, evaluations, and dashboard filters, plus list isolation and invitation token/email binding.
 
-## RBAC & Tenant Isolation
+## Organization Lifecycle Status
 
-Cross-cutting authorization hardening (no endpoint shape changes):
+Platform administrators can manage organization availability without editing organization profile fields.
 
-- `authenticate` authorizes against the persisted `User.role` and `User.status` from the database, so a stale access-token role claim cannot retain revoked platform privileges.
-- Organization context (`x-organization-id`): missing or malformed UUID resolves as 403 `Invalid organization context` / `Organization context is required`. A member of a `DELETED` organization resolves as 404 `Organization not found`. `SUPER_ADMIN` without a membership row resolves as `ORGANIZATION_ADMIN` only when the organization exists and is not `DELETED` (otherwise 404); non-members resolve as 403. Organization-scoped queries and references are filtered by the resolved `organizationId`.
-- Organization path binding: all `/organizations/:id*` routes require the path `:id` to equal the resolved `x-organization-id` organization context, otherwise 403 `Organization context does not match requested organization`. Affected routes: `GET/PATCH/DELETE /organizations/:id`, `GET /organizations/:id/members`, `GET /organizations/:id/stats`, `PATCH/DELETE /organizations/:id/members/:memberId`.
-- Last-administrator protection: demoting or removing the only `ORGANIZATION_ADMIN` member returns 409 `Organization must retain at least one administrator`.
-- Invitations: accepting or rejecting an invitation requires the authenticated user's email to match the invited email (case-insensitive; 403 otherwise); unknown/invalid tokens return 401; accepting for a `DELETED` organization returns 409 `Organization is no longer active`.
-- Tenant isolation suite (`tests/rbac-tenancy.test.ts`): route access matrix across ORGANIZATION_ADMIN/RECRUITER/HR/HIRING_MANAGER/INTERVIEWER/CANDIDATE, organization path-mismatch exploit checks, last-admin protection, SUPER_ADMIN fallback edge cases, cross-tenant resource access (404) and cross-tenant reference rejection (409) across departments, teams, invitations, jobs, candidates/resumes, applications, interviews, evaluation forms, evaluations, and dashboard filters, plus list isolation and invitation token/email binding.
+| Method | Path | Access | Description |
+|---|---|---|---|
+| PATCH | `/organizations/:id/status` | SUPER_ADMIN | Set status to `ACTIVE`, `INACTIVE`, or `SUSPENDED`. `DELETED` is not accepted here (use DELETE); deleted organizations return 404. Non-super-admins receive 403. Non-active organizations are blocked from organization-scoped routes with 403. |
+
+Responses return `{ organization }`.
+
+## Offers
+
+Organization-scoped offer lifecycle for applications in `SHORTLISTED`, `INTERVIEW`, or `OFFER` stage. All routes require authentication and `x-organization-id`; foreign offer ids return 404, mismatched context returns 403, and foreign application references return 409.
+
+| Method | Path | Access (organization role) | Description |
+|---|---|---|---|
+| POST | `/offers` | ORGANIZATION_ADMIN, RECRUITER, HR | Create a DRAFT offer for a non-deleted same-org application in SHORTLISTED/INTERVIEW/OFFER. Body: `applicationId`, optional `title`, `salary`, optional `currency` (3-letter, defaults from job), optional `salaryPeriod`, `startDate`, optional `expiresAt` (future, default +7 days), optional `benefits`, `terms`. Rejects terminal/applied applications 409, duplicate active (DRAFT/SENT) offer 409. Appends initial `null -> DRAFT` event. |
+| GET | `/offers` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER | List org offers; lazily expires due SENT offers first. Query: `page`, `limit`, `status`, `applicationId`, `jobId`, `candidateId`. |
+| GET | `/offers/:id` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER | Get offer with candidate/job/application summaries, creator, and append-only `events` oldest-to-newest. |
+| PATCH | `/offers/:id` | ORGANIZATION_ADMIN, RECRUITER, HR | Update DRAFT offer fields (`title`, `salary`, `currency`, `salaryPeriod`, `startDate`, `expiresAt`, nullable `benefits`/`terms`). Non-draft returns 409; strict schema rejects status changes. |
+| POST | `/offers/:id/send` | ORGANIZATION_ADMIN, RECRUITER, HR | Send DRAFT offer (must not be expired; application must still be SHORTLISTED/INTERVIEW/OFFER). Sets SENT + sentAt, appends event, and moves the application to OFFER with an append-only status history row if not already OFFER. |
+| POST | `/offers/:id/withdraw` | ORGANIZATION_ADMIN, RECRUITER, HR | Withdraw DRAFT or SENT offer (sets WITHDRAWN + withdrawnAt, appends event). Settled offers return 409. |
+
+Offer statuses: `DRAFT`, `SENT`, `ACCEPTED`, `DECLINED`, `WITHDRAWN`, `EXPIRED`. SENT offers past `expiresAt` lazily transition to EXPIRED with an event (actor null). Moving an application to HIRED/REJECTED/WITHDRAWN, or a candidate withdrawing it, settles active DRAFT/SENT offers as WITHDRAWN. Responses: create/update/send/withdraw/get return `{ offer }`; list returns `{ items, pagination }`. Offer events are append-only.
+
+## Candidate Portal
+
+Self-service routes for authenticated candidate accounts (typically `CANDIDATE` platform role). Candidate profile rows are claimed automatically when their email matches the authenticated account (case-insensitive) or when created during an application. All queries are scoped to the authenticated user's own profiles; other candidates' resources resolve as 404.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/candidate/profiles` | List profiles owned by the authenticated candidate across organizations (includes active resumes metadata). Query: `page`, `limit`. |
+| GET | `/candidate/profiles/:id` | Get own profile with organization summary and active resumes metadata. |
+| PATCH | `/candidate/profiles/:id` | Update own profile (`fullName`, nullable `phone`, `location`, `headline`, `summary`, `skills`, `experienceYears`, `linkedinUrl`, `portfolioUrl`). Strict schema rejects email/status changes. |
+| POST | `/candidate/profiles/:id/resumes` | Upload own resume (multipart field `resume`; magic-byte PDF/DOC/DOCX; 5MB max). |
+| GET | `/candidate/profiles/:id/resumes/:resumeId/download` | Authenticated stream of own resume. |
+| POST | `/candidate/applications` | Apply to a PUBLISHED, non-expired, non-deadline-passed job in an ACTIVE organization. Body: `jobId`, optional `coverLetter`, optional `source` (default `CANDIDATE_PORTAL`), optional `resumeId` (must belong to own profile; defaults to latest active resume). Reuses/creates org-scoped profile linked to the user, records initial `APPLIED` history. Duplicate or closed/expired job 409. |
+| GET | `/candidate/applications` | List own non-deleted applications with job summary, resume metadata, and status. Query: `page`, `limit`, `status`. |
+| GET | `/candidate/applications/:id` | Get own application with job detail, resume metadata, append-only status history, interviews (including `candidateResponse`), and non-draft offers. Internal notes/createdBy are omitted. |
+| POST | `/candidate/applications/:id/withdraw` | Withdraw own non-terminal application (moves to WITHDRAWN + withdrawnAt, appends history, withdraws active offers). Optional `note` (max 1000). Terminal status 409. |
+| GET | `/candidate/interviews` | List own interviews with application/job/organization summary. Query: `page`, `limit`, `status`. |
+| POST | `/candidate/interviews/:id/respond` | Confirm or decline own SCHEDULED interview: `response` (`CONFIRMED`/`DECLINED`), optional `note`. Records `candidateResponse`, `candidateRespondedAt`, `candidateResponseNote`. Non-scheduled 409, foreign 404. |
+| GET | `/candidate/offers` | List own non-draft offers (DRAFT hidden), with job/organization summary and public offer events. Query: `page`, `limit`, `status` (SENT/ACCEPTED/DECLINED/WITHDRAWN/EXPIRED). |
+| GET | `/candidate/offers/:id` | Get own non-draft offer (DRAFT/foreign 404). |
+| POST | `/candidate/offers/:id/accept` | Accept own SENT non-expired offer while application is OFFER: sets ACCEPTED + acceptedAt/respondedAt, appends event, moves application OFFER -> HIRED with history. Settled/expired 409. |
+| POST | `/candidate/offers/:id/decline` | Decline own SENT non-expired offer (optional `reason`): sets DECLINED + declineReason/respondedAt, appends event, moves application OFFER -> REJECTED with history. Settled/expired 409. |
+
+Candidate portal responses follow existing shapes: profile get/update return `{ profile }`, profile list `{ items, pagination }`, resume upload `{ resume }`, application create/get/withdraw `{ application }`, application list `{ items, pagination }`, interview respond `{ interview }`, interviews list `{ items, pagination }`, offer get/accept/decline `{ offer }`, offers list `{ items, pagination }`. Interviews now also expose `candidateResponse`, `candidateRespondedAt`, and `candidateResponseNote`; organization application detail exposes linked resume metadata and `candidateResponse` on interviews.

@@ -1,6 +1,7 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
 import { ConflictError, NotFoundError } from "../../utils/errors.js";
+import { offerService } from "../offer/offer.service.js";
 import { APPLICATION_PIPELINE_ORDER } from "./application.validation.js";
 
 type PipelineStatus = (typeof APPLICATION_PIPELINE_ORDER)[number];
@@ -15,9 +16,80 @@ interface ApplicationInput {
 interface CreateApplicationInput {
   jobId: string;
   candidateId: string;
+  resumeId?: string;
   source?: string;
   coverLetter?: string;
 }
+
+const resumeSummarySelect = {
+  id: true,
+  originalName: true,
+  mimeType: true,
+  sizeBytes: true,
+  checksumSha256: true,
+  createdAt: true
+} as const;
+
+const applicationListInclude = {
+  job: { select: { id: true, title: true, slug: true, jobCode: true, status: true } },
+  candidate: {
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      headline: true,
+      skills: true,
+      experienceYears: true,
+      status: true
+    }
+  },
+  resume: { select: resumeSummarySelect }
+} satisfies Prisma.ApplicationInclude;
+
+const applicationDetailInclude = {
+  job: {
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      jobCode: true,
+      status: true,
+      department: { select: { id: true, name: true, code: true } }
+    }
+  },
+  candidate: {
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      location: true,
+      headline: true,
+      summary: true,
+      skills: true,
+      experienceYears: true,
+      linkedinUrl: true,
+      portfolioUrl: true,
+      status: true
+    }
+  },
+  resume: { select: resumeSummarySelect },
+  statusHistory: { orderBy: { createdAt: "asc" as const } },
+  interviews: {
+    orderBy: { scheduledAt: "asc" as const },
+    select: {
+      id: true,
+      title: true,
+      mode: true,
+      scheduledAt: true,
+      durationMinutes: true,
+      status: true,
+      interviewerId: true,
+      candidateResponse: true
+    }
+  }
+} satisfies Prisma.ApplicationInclude;
 
 const nextStages: Record<PipelineStatus, readonly PipelineStatus[]> = {
   APPLIED: ["SCREENING", "SHORTLISTED", "REJECTED", "WITHDRAWN"],
@@ -49,7 +121,12 @@ async function findApplication(organizationId: string, id: string) {
   return application;
 }
 
-async function validateApplicationReferences(organizationId: string, jobId: string, candidateId: string) {
+async function validateApplicationReferences(
+  organizationId: string,
+  jobId: string,
+  candidateId: string,
+  resumeId?: string
+) {
   const job = await prisma.job.findFirst({
     where: { id: jobId, organizationId },
     select: { id: true, status: true, expiresAt: true, applicationDeadline: true }
@@ -68,11 +145,24 @@ async function validateApplicationReferences(organizationId: string, jobId: stri
     select: { id: true }
   });
   if (!candidate) throw new ConflictError("Candidate must belong to this organization and not be deleted");
+
+  if (resumeId) {
+    const resume = await prisma.resume.findFirst({
+      where: { id: resumeId, candidateId, organizationId, deletedAt: null },
+      select: { id: true }
+    });
+    if (!resume) throw new ConflictError("Resume must belong to this candidate");
+  }
 }
 
 export const applicationService = {
   async create(organizationId: string, userId: string, input: CreateApplicationInput) {
-    await validateApplicationReferences(organizationId, input.jobId, input.candidateId);
+    await validateApplicationReferences(
+      organizationId,
+      input.jobId,
+      input.candidateId,
+      input.resumeId
+    );
 
     const existing = await prisma.application.findFirst({
       where: { organizationId, jobId: input.jobId, candidateId: input.candidateId },
@@ -86,6 +176,7 @@ export const applicationService = {
           organizationId,
           jobId: input.jobId,
           candidateId: input.candidateId,
+          resumeId: input.resumeId ?? null,
           createdById: userId,
           status: "APPLIED",
           ...(input.source !== undefined ? { source: input.source } : {}),
@@ -121,7 +212,8 @@ export const applicationService = {
         where,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
-        orderBy: { createdAt: "desc" }
+        orderBy: { createdAt: "desc" },
+        include: applicationListInclude
       }),
       prisma.application.count({ where })
     ]);
@@ -145,7 +237,8 @@ export const applicationService = {
 
     const applications = await prisma.application.findMany({
       where: { organizationId, jobId, deletedAt: null, status: { not: "DELETED" } },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      include: applicationListInclude
     });
     const grouped = new Map<PipelineStatus, typeof applications>();
     for (const status of APPLICATION_PIPELINE_ORDER) grouped.set(status, []);
@@ -164,7 +257,7 @@ export const applicationService = {
   async get(organizationId: string, id: string) {
     const application = await prisma.application.findFirst({
       where: { id, organizationId, deletedAt: null, status: { not: "DELETED" } },
-      include: { statusHistory: { orderBy: { createdAt: "asc" } } }
+      include: applicationDetailInclude
     });
     if (!application) throw new NotFoundError("Application not found");
     return application;
@@ -214,6 +307,18 @@ export const applicationService = {
           input.note !== undefined ? input.note : null
         )
       });
+      if (
+        existing.status === "OFFER" ||
+        ["HIRED", "REJECTED", "WITHDRAWN"].includes(input.status)
+      ) {
+        await offerService.settleActiveOffersForApplication(
+          tx,
+          organizationId,
+          id,
+          userId,
+          `Application moved to ${input.status}`
+        );
+      }
       return tx.application.findUniqueOrThrow({ where: { id } });
     });
   },

@@ -31,6 +31,7 @@ export const pipelineQuerySchema = z.object({ jobId: uuid });
 export const createApplicationSchema = z.object({
   jobId: uuid,
   candidateId: uuid,
+  resumeId: uuid.optional(),
   source: optionalText(100).optional(),
   coverLetter: optionalText(5000).optional()
 });

@@ -72,7 +72,9 @@ export const ModelName = {
   EvaluationForm: 'EvaluationForm',
   EvaluationCriterion: 'EvaluationCriterion',
   InterviewEvaluation: 'InterviewEvaluation',
-  EvaluationScore: 'EvaluationScore'
+  EvaluationScore: 'EvaluationScore',
+  Offer: 'Offer',
+  OfferEvent: 'OfferEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -302,6 +304,7 @@ export type JobStatusHistoryScalarFieldEnum = (typeof JobStatusHistoryScalarFiel
 export const CandidateProfileScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  userId: 'userId',
   fullName: 'fullName',
   email: 'email',
   phone: 'phone',
@@ -343,6 +346,7 @@ export const ApplicationScalarFieldEnum = {
   organizationId: 'organizationId',
   jobId: 'jobId',
   candidateId: 'candidateId',
+  resumeId: 'resumeId',
   createdById: 'createdById',
   status: 'status',
   source: 'source',
@@ -387,6 +391,9 @@ export const InterviewScalarFieldEnum = {
   location: 'location',
   notes: 'notes',
   status: 'status',
+  candidateResponse: 'candidateResponse',
+  candidateRespondedAt: 'candidateRespondedAt',
+  candidateResponseNote: 'candidateResponseNote',
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   createdAt: 'createdAt',
@@ -466,6 +473,51 @@ export const EvaluationScoreScalarFieldEnum = {
 } as const
 
 export type EvaluationScoreScalarFieldEnum = (typeof EvaluationScoreScalarFieldEnum)[keyof typeof EvaluationScoreScalarFieldEnum]
+
+
+export const OfferScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  applicationId: 'applicationId',
+  candidateId: 'candidateId',
+  jobId: 'jobId',
+  createdById: 'createdById',
+  title: 'title',
+  employmentType: 'employmentType',
+  salary: 'salary',
+  currency: 'currency',
+  salaryPeriod: 'salaryPeriod',
+  startDate: 'startDate',
+  expiresAt: 'expiresAt',
+  benefits: 'benefits',
+  terms: 'terms',
+  status: 'status',
+  sentAt: 'sentAt',
+  respondedAt: 'respondedAt',
+  acceptedAt: 'acceptedAt',
+  declinedAt: 'declinedAt',
+  withdrawnAt: 'withdrawnAt',
+  expiredAt: 'expiredAt',
+  declineReason: 'declineReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OfferScalarFieldEnum = (typeof OfferScalarFieldEnum)[keyof typeof OfferScalarFieldEnum]
+
+
+export const OfferEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  offerId: 'offerId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  actorId: 'actorId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type OfferEventScalarFieldEnum = (typeof OfferEventScalarFieldEnum)[keyof typeof OfferEventScalarFieldEnum]
 
 
 export const SortOrder = {

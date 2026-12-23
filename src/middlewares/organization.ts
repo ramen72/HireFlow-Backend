@@ -38,11 +38,16 @@ export const resolveOrganizationContext: RequestHandler =
       });
       if (!membership) {
         if (req.auth.role === "SUPER_ADMIN") {
-          const organization = await prisma.organization.findFirst({
-            where: { id: organizationId, status: { not: "DELETED" } },
-            select: { id: true }
+          const organization = await prisma.organization.findUnique({
+            where: { id: organizationId },
+            select: { status: true }
           });
-          if (!organization) throw new NotFoundError("Organization not found");
+          if (!organization || organization.status === "DELETED") {
+            throw new NotFoundError("Organization not found");
+          }
+          if (organization.status !== "ACTIVE") {
+            throw new ForbiddenError("Organization is not active");
+          }
           req.organizationContext = { organizationId, role: "ORGANIZATION_ADMIN" };
           next();
           return;
@@ -51,6 +56,9 @@ export const resolveOrganizationContext: RequestHandler =
       }
       if (membership.organization.status === "DELETED") {
         throw new NotFoundError("Organization not found");
+      }
+      if (membership.organization.status !== "ACTIVE") {
+        throw new ForbiddenError("Organization is not active");
       }
 
       req.organizationContext = { organizationId, role: membership.role };

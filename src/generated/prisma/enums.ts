@@ -186,3 +186,24 @@ export const EvaluationRecommendation = {
 } as const
 
 export type EvaluationRecommendation = (typeof EvaluationRecommendation)[keyof typeof EvaluationRecommendation]
+
+
+export const InterviewCandidateResponse = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  DECLINED: 'DECLINED'
+} as const
+
+export type InterviewCandidateResponse = (typeof InterviewCandidateResponse)[keyof typeof InterviewCandidateResponse]
+
+
+export const OfferStatus = {
+  DRAFT: 'DRAFT',
+  SENT: 'SENT',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  WITHDRAWN: 'WITHDRAWN',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type OfferStatus = (typeof OfferStatus)[keyof typeof OfferStatus]

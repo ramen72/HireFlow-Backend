@@ -18,6 +18,9 @@ export const createOrganizationSchema = z.object({
 });
 
 export const updateOrganizationSchema = createOrganizationSchema.partial();
+export const updateOrganizationStatusSchema = z.object({
+  status: z.enum(["ACTIVE", "INACTIVE", "SUSPENDED"])
+}).strict();
 export const organizationParamsSchema = z.object({ id: uuid });
 export const memberParamsSchema = z.object({ id: uuid, memberId: uuid });
 export const organizationQuerySchema = z.object({

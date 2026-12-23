@@ -70,6 +70,12 @@ export const organizationService = {
     });
   },
 
+  async updateStatus(id: string, status: "ACTIVE" | "INACTIVE" | "SUSPENDED") {
+    const organization = await prisma.organization.findUnique({ where: { id } });
+    if (!organization || organization.status === "DELETED") throw new NotFoundError("Organization not found");
+    return prisma.organization.update({ where: { id }, data: { status } });
+  },
+
   async members(id: string) {
     return prisma.organizationMember.findMany({
       where: { organizationId: id },

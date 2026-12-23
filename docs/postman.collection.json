@@ -4,25 +4,90 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
-    { "key": "accessToken", "value": "" },
-    { "key": "organizationId", "value": "" },
-    { "key": "departmentId", "value": "" },
-    { "key": "teamId", "value": "" },
-    { "key": "memberId", "value": "" },
-    { "key": "invitationId", "value": "" },
-    { "key": "invitationToken", "value": "" },
-    { "key": "jobId", "value": "" },
-    { "key": "jobSlug", "value": "senior-backend-engineer" },
-    { "key": "candidateId", "value": "" },
-    { "key": "resumeId", "value": "" },
-    { "key": "applicationId", "value": "" },
-    { "key": "interviewId", "value": "" },
-    { "key": "interviewerId", "value": "" },
-    { "key": "evaluationFormId", "value": "" },
-    { "key": "evaluationId", "value": "" },
-    { "key": "criterionId", "value": "" },
-    { "key": "criterionId2", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "organizationId",
+      "value": ""
+    },
+    {
+      "key": "departmentId",
+      "value": ""
+    },
+    {
+      "key": "teamId",
+      "value": ""
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    },
+    {
+      "key": "invitationId",
+      "value": ""
+    },
+    {
+      "key": "invitationToken",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    },
+    {
+      "key": "jobSlug",
+      "value": "senior-backend-engineer"
+    },
+    {
+      "key": "candidateId",
+      "value": ""
+    },
+    {
+      "key": "resumeId",
+      "value": ""
+    },
+    {
+      "key": "applicationId",
+      "value": ""
+    },
+    {
+      "key": "interviewId",
+      "value": ""
+    },
+    {
+      "key": "interviewerId",
+      "value": ""
+    },
+    {
+      "key": "evaluationFormId",
+      "value": ""
+    },
+    {
+      "key": "evaluationId",
+      "value": ""
+    },
+    {
+      "key": "criterionId",
+      "value": ""
+    },
+    {
+      "key": "criterionId2",
+      "value": ""
+    },
+    {
+      "key": "offerId",
+      "value": ""
+    },
+    {
+      "key": "candidateProfileId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -32,25 +97,46 @@
           "name": "Register",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/auth/register",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Candidate User\",\n  \"email\": \"candidate@example.com\",\n  \"password\": \"StrongPass123!\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Candidate User\",\n  \"email\": \"candidate@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+            }
           }
         },
         {
           "name": "Login",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/auth/login",
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"password\": \"StrongPass123!\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+            }
           }
         },
         {
           "name": "Current User",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/auth/me"
           }
         }
@@ -63,16 +149,33 @@
           "name": "Create Organization",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/organizations",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"HireFlow Labs\",\n  \"slug\": \"hireflow-labs\",\n  \"industry\": \"Software\",\n  \"companySize\": \"11-50\",\n  \"website\": \"https://example.com\",\n  \"email\": \"hello@hireflow.com\",\n  \"country\": \"Bangladesh\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"HireFlow Labs\",\n  \"slug\": \"hireflow-labs\",\n  \"industry\": \"Software\",\n  \"companySize\": \"11-50\",\n  \"website\": \"https://example.com\",\n  \"email\": \"hello@hireflow.com\",\n  \"country\": \"Bangladesh\"\n}"
+            }
           }
         },
         {
           "name": "List Organizations",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/organizations?page=1&limit=20&search="
           }
         },
@@ -80,7 +183,16 @@
           "name": "Get Organization",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}"
           }
         },
@@ -88,16 +200,41 @@
           "name": "Update Organization",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"industry\": \"Technology\",\n  \"companySize\": \"51-200\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"industry\": \"Technology\",\n  \"companySize\": \"51-200\"\n}"
+            }
           }
         },
         {
           "name": "Delete Organization",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}"
           }
         },
@@ -105,7 +242,16 @@
           "name": "Organization Members",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}/members"
           }
         },
@@ -113,16 +259,41 @@
           "name": "Update Organization Member",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}/members/{{memberId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"role\": \"RECRUITER\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"RECRUITER\"\n}"
+            }
           }
         },
         {
           "name": "Remove Organization Member",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}/members/{{memberId}}"
           }
         },
@@ -130,7 +301,16 @@
           "name": "Organization Statistics",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/organizations/{{organizationId}}/stats"
           }
         }
@@ -143,16 +323,41 @@
           "name": "Create Department",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/departments",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Engineering\",\n  \"code\": \"ENG\",\n  \"description\": \"Engineering department\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Engineering\",\n  \"code\": \"ENG\",\n  \"description\": \"Engineering department\"\n}"
+            }
           }
         },
         {
           "name": "List Departments",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/departments?page=1&limit=20&search="
           }
         },
@@ -160,7 +365,16 @@
           "name": "Get Department",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/departments/{{departmentId}}"
           }
         },
@@ -168,16 +382,41 @@
           "name": "Update Department",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/departments/{{departmentId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated engineering department\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated engineering department\"\n}"
+            }
           }
         },
         {
           "name": "Delete Department",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/departments/{{departmentId}}"
           }
         },
@@ -185,7 +424,16 @@
           "name": "Department Members",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/departments/{{departmentId}}/members"
           }
         }
@@ -198,16 +446,41 @@
           "name": "Create Team",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/teams",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Backend\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"description\": \"Backend engineering team\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"description\": \"Backend engineering team\"\n}"
+            }
           }
         },
         {
           "name": "List Teams",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/teams?page=1&limit=20&departmentId={{departmentId}}"
           }
         },
@@ -215,7 +488,16 @@
           "name": "Get Team",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/teams/{{teamId}}"
           }
         },
@@ -223,16 +505,41 @@
           "name": "Update Team",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/teams/{{teamId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated backend team\",\n  \"departmentId\": \"{{departmentId}}\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated backend team\",\n  \"departmentId\": \"{{departmentId}}\"\n}"
+            }
           }
         },
         {
           "name": "Delete Team",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/teams/{{teamId}}"
           }
         },
@@ -240,16 +547,41 @@
           "name": "Add Team Member",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/teams/{{teamId}}/members",
-            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{memberId}}\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{memberId}}\"\n}"
+            }
           }
         },
         {
           "name": "Remove Team Member",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/teams/{{teamId}}/members/{{memberId}}"
           }
         }
@@ -262,25 +594,66 @@
           "name": "Send Invitation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/invitations",
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"recruiter@example.com\",\n  \"role\": \"RECRUITER\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"teamId\": \"{{teamId}}\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recruiter@example.com\",\n  \"role\": \"RECRUITER\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"teamId\": \"{{teamId}}\"\n}"
+            }
           }
         },
         {
           "name": "Bulk Invitations",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/invitations/bulk",
-            "body": { "mode": "raw", "raw": "{\n  \"invitations\": [\n    { \"email\": \"recruiter@example.com\", \"role\": \"RECRUITER\" },\n    { \"email\": \"manager@example.com\", \"role\": \"HIRING_MANAGER\" }\n  ]\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invitations\": [\n    { \"email\": \"recruiter@example.com\", \"role\": \"RECRUITER\" },\n    { \"email\": \"manager@example.com\", \"role\": \"HIRING_MANAGER\" }\n  ]\n}"
+            }
           }
         },
         {
           "name": "List Invitations",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/invitations?page=1&limit=20"
           }
         },
@@ -288,7 +661,16 @@
           "name": "Get Invitation",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/invitations/{{invitationId}}"
           }
         },
@@ -296,7 +678,16 @@
           "name": "Resend Invitation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/invitations/{{invitationId}}/resend"
           }
         },
@@ -304,7 +695,16 @@
           "name": "Cancel Invitation",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/invitations/{{invitationId}}/cancel"
           }
         },
@@ -312,18 +712,42 @@
           "name": "Accept Invitation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/invitations/accept",
-            "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{invitationToken}}\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{invitationToken}}\"\n}"
+            }
           }
         },
         {
           "name": "Reject Invitation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/invitations/reject",
-            "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{invitationToken}}\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{invitationToken}}\"\n}"
+            }
           }
         }
       ]
@@ -335,58 +759,234 @@
           "name": "Create Job",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/jobs",
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Senior Backend Engineer\",\n  \"jobCode\": \"ENG-2026-001\",\n  \"description\": \"Build recruitment platform services\",\n  \"employmentType\": \"FULL_TIME\",\n  \"workplaceType\": \"REMOTE\",\n  \"experienceLevel\": \"SENIOR\",\n  \"experienceMin\": 3,\n  \"experienceMax\": 7,\n  \"vacancies\": 2,\n  \"departmentId\": \"{{departmentId}}\",\n  \"hiringManagerId\": \"{{memberId}}\",\n  \"salaryMin\": 50000,\n  \"salaryMax\": 80000,\n  \"salaryCurrency\": \"USD\",\n  \"salaryPeriod\": \"YEAR\",\n  \"isSalaryDisclosed\": true\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Senior Backend Engineer\",\n  \"jobCode\": \"ENG-2026-001\",\n  \"description\": \"Build recruitment platform services\",\n  \"employmentType\": \"FULL_TIME\",\n  \"workplaceType\": \"REMOTE\",\n  \"experienceLevel\": \"SENIOR\",\n  \"experienceMin\": 3,\n  \"experienceMax\": 7,\n  \"vacancies\": 2,\n  \"departmentId\": \"{{departmentId}}\",\n  \"hiringManagerId\": \"{{memberId}}\",\n  \"salaryMin\": 50000,\n  \"salaryMax\": 80000,\n  \"salaryCurrency\": \"USD\",\n  \"salaryPeriod\": \"YEAR\",\n  \"isSalaryDisclosed\": true\n}"
+            }
           }
         },
         {
           "name": "List Jobs",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs?page=1&limit=20&status=PUBLISHED" }
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs?page=1&limit=20&status=PUBLISHED"
+          }
         },
         {
           "name": "Get Job",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}" }
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}"
+          }
         },
         {
           "name": "Update Job",
-          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}", "body": { "mode": "raw", "raw": "{\n  \"vacancies\": 3,\n  \"salaryMax\": 90000\n}" } }
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vacancies\": 3,\n  \"salaryMax\": 90000\n}"
+            }
+          }
         },
         {
           "name": "Publish Job",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}/publish", "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Ready for applications\"\n}" } }
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Ready for applications\"\n}"
+            }
+          }
         },
         {
           "name": "Unpublish Job",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}/unpublish", "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Revising requirements\"\n}" } }
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/unpublish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Revising requirements\"\n}"
+            }
+          }
         },
         {
           "name": "Pause Job",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/pause" }
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/pause"
+          }
         },
         {
           "name": "Close Job",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/close" }
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/close"
+          }
         },
         {
           "name": "Archive Job",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/archive" }
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/archive"
+          }
         },
         {
           "name": "Job History",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/{{jobId}}/history" }
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/history"
+          }
         },
         {
           "name": "Job Statistics",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }], "url": "{{baseUrl}}/jobs/statistics" }
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs/statistics"
+          }
         },
         {
           "name": "Public Job List",
-          "request": { "method": "GET", "url": "{{baseUrl}}/public/jobs?page=1&limit=20&workplaceType=REMOTE" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/jobs?page=1&limit=20&workplaceType=REMOTE"
+          }
         },
         {
           "name": "Public Job Details",
-          "request": { "method": "GET", "url": "{{baseUrl}}/public/jobs/{{jobSlug}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/jobs/{{jobSlug}}"
+          }
         }
       ]
     },
@@ -397,16 +997,41 @@
           "name": "Create Candidate",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/candidates",
-            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"phone\": \"+8801700000000\",\n  \"location\": \"Dhaka\",\n  \"headline\": \"Backend Engineer\",\n  \"summary\": \"Builds reliable APIs.\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\"],\n  \"experienceYears\": 5\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"phone\": \"+8801700000000\",\n  \"location\": \"Dhaka\",\n  \"headline\": \"Backend Engineer\",\n  \"summary\": \"Builds reliable APIs.\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\"],\n  \"experienceYears\": 5\n}"
+            }
           }
         },
         {
           "name": "List Candidates",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/candidates?page=1&limit=20&search=&skill=TypeScript&status=ACTIVE"
           }
         },
@@ -414,7 +1039,16 @@
           "name": "Get Candidate",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/candidates/{{candidateId}}"
           }
         },
@@ -422,16 +1056,41 @@
           "name": "Update Candidate",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/candidates/{{candidateId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"headline\": \"Senior Backend Engineer\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\", \"Node.js\"]\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"headline\": \"Senior Backend Engineer\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\", \"Node.js\"]\n}"
+            }
           }
         },
         {
           "name": "Delete Candidate",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/candidates/{{candidateId}}"
           }
         },
@@ -439,16 +1098,43 @@
           "name": "Upload Resume",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/candidates/{{candidateId}}/resumes",
-            "body": { "mode": "formdata", "formdata": [{ "key": "resume", "type": "file", "src": "" }] }
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
           }
         },
         {
           "name": "Download Resume",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/candidates/{{candidateId}}/resumes/{{resumeId}}/download"
           }
         }
@@ -461,16 +1147,41 @@
           "name": "Create Application",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/applications",
-            "body": { "mode": "raw", "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"candidateId\": \"{{candidateId}}\",\n  \"source\": \"Careers Page\",\n  \"coverLetter\": \"Excited to apply.\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"candidateId\": \"{{candidateId}}\",\n  \"source\": \"Careers Page\",\n  \"coverLetter\": \"Excited to apply.\"\n}"
+            }
           }
         },
         {
           "name": "List Applications",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/applications?page=1&limit=20&jobId={{jobId}}&candidateId={{candidateId}}&status=APPLIED"
           }
         },
@@ -478,7 +1189,16 @@
           "name": "Get Job Pipeline",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/applications/pipeline?jobId={{jobId}}"
           }
         },
@@ -486,7 +1206,16 @@
           "name": "Get Application",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/applications/{{applicationId}}"
           }
         },
@@ -494,25 +1223,66 @@
           "name": "Update Application",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/applications/{{applicationId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Follow up next week\",\n  \"source\": \"Referral\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Follow up next week\",\n  \"source\": \"Referral\"\n}"
+            }
           }
         },
         {
           "name": "Change Application Stage",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/applications/{{applicationId}}/stage",
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"note\": \"Strong backend profile\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"note\": \"Strong backend profile\"\n}"
+            }
           }
         },
         {
           "name": "Delete Application",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/applications/{{applicationId}}"
           }
         }
@@ -525,16 +1295,41 @@
           "name": "Create Interview",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/interviews",
-            "body": { "mode": "raw", "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"interviewerId\": \"{{interviewerId}}\",\n  \"title\": \"Technical Interview\",\n  \"mode\": \"VIDEO\",\n  \"scheduledAt\": \"2026-12-25T10:00:00.000Z\",\n  \"durationMinutes\": 60,\n  \"timezone\": \"Asia/Dhaka\",\n  \"location\": \"https://meet.example.com/interview\",\n  \"notes\": \"Focus on system design\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"interviewerId\": \"{{interviewerId}}\",\n  \"title\": \"Technical Interview\",\n  \"mode\": \"VIDEO\",\n  \"scheduledAt\": \"2026-12-25T10:00:00.000Z\",\n  \"durationMinutes\": 60,\n  \"timezone\": \"Asia/Dhaka\",\n  \"location\": \"https://meet.example.com/interview\",\n  \"notes\": \"Focus on system design\"\n}"
+            }
           }
         },
         {
           "name": "List Interviews",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/interviews?page=1&limit=20&status=SCHEDULED&interviewerId={{interviewerId}}"
           }
         },
@@ -542,7 +1337,16 @@
           "name": "Get Interview",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/interviews/{{interviewId}}"
           }
         },
@@ -550,34 +1354,91 @@
           "name": "Update Interview",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/interviews/{{interviewId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Technical Interview\",\n  \"mode\": \"ONSITE\",\n  \"location\": \"Room 4A\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Technical Interview\",\n  \"mode\": \"ONSITE\",\n  \"location\": \"Room 4A\"\n}"
+            }
           }
         },
         {
           "name": "Change Interview Status",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/interviews/{{interviewId}}/status",
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"COMPLETED\",\n  \"note\": \"Strong technical signal\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\",\n  \"note\": \"Strong technical signal\"\n}"
+            }
           }
         },
         {
           "name": "Submit Interview Evaluation",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/interviews/{{interviewId}}/evaluations",
-            "body": { "mode": "raw", "raw": "{\n  \"formId\": \"{{evaluationFormId}}\",\n  \"recommendation\": \"STRONG_HIRE\",\n  \"overallRating\": 5,\n  \"strengths\": \"Excellent system design\",\n  \"weaknesses\": \"Could go deeper on indexing\",\n  \"comments\": \"Recommend advancing to offer\",\n  \"scores\": [\n    { \"criterionId\": \"{{criterionId}}\", \"score\": 9, \"comment\": \"Clean solution\" },\n    { \"criterionId\": \"{{criterionId2}}\", \"score\": 4 }\n  ]\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formId\": \"{{evaluationFormId}}\",\n  \"recommendation\": \"STRONG_HIRE\",\n  \"overallRating\": 5,\n  \"strengths\": \"Excellent system design\",\n  \"weaknesses\": \"Could go deeper on indexing\",\n  \"comments\": \"Recommend advancing to offer\",\n  \"scores\": [\n    { \"criterionId\": \"{{criterionId}}\", \"score\": 9, \"comment\": \"Clean solution\" },\n    { \"criterionId\": \"{{criterionId2}}\", \"score\": 4 }\n  ]\n}"
+            }
           }
         },
         {
           "name": "List Interview Evaluations",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/interviews/{{interviewId}}/evaluations"
           }
         },
@@ -585,7 +1446,16 @@
           "name": "Get Evaluation",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/evaluations/{{evaluationId}}"
           }
         }
@@ -598,16 +1468,41 @@
           "name": "Create Evaluation Form",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/evaluation-forms",
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Technical Evaluation\",\n  \"description\": \"Structured interview scorecard\",\n  \"jobId\": \"{{jobId}}\",\n  \"criteria\": [\n    { \"name\": \"Coding\", \"description\": \"Problem solving and code quality\", \"maxScore\": 10, \"weight\": 3, \"sortOrder\": 1 },\n    { \"name\": \"Communication\", \"description\": \"Clarity of explanation\", \"maxScore\": 5, \"weight\": 2, \"sortOrder\": 2 }\n  ]\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Technical Evaluation\",\n  \"description\": \"Structured interview scorecard\",\n  \"jobId\": \"{{jobId}}\",\n  \"criteria\": [\n    { \"name\": \"Coding\", \"description\": \"Problem solving and code quality\", \"maxScore\": 10, \"weight\": 3, \"sortOrder\": 1 },\n    { \"name\": \"Communication\", \"description\": \"Clarity of explanation\", \"maxScore\": 5, \"weight\": 2, \"sortOrder\": 2 }\n  ]\n}"
+            }
           }
         },
         {
           "name": "List Evaluation Forms",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/evaluation-forms?page=1&limit=20&status=ACTIVE&jobId={{jobId}}"
           }
         },
@@ -615,7 +1510,16 @@
           "name": "Get Evaluation Form",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/evaluation-forms/{{evaluationFormId}}"
           }
         },
@@ -623,9 +1527,25 @@
           "name": "Update Evaluation Form",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/evaluation-forms/{{evaluationFormId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ARCHIVED\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ARCHIVED\"\n}"
+            }
           }
         }
       ]
@@ -637,7 +1557,16 @@
           "name": "Dashboard Overview",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/dashboard/overview"
           }
         },
@@ -645,7 +1574,16 @@
           "name": "Recruitment Funnel",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/dashboard/funnel?jobId={{jobId}}"
           }
         },
@@ -653,8 +1591,284 @@
           "name": "Time In Stage",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
             "url": "{{baseUrl}}/dashboard/time-in-stage?jobId={{jobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workflow: Offers, Candidate Portal & Org Status",
+      "item": [
+        {
+          "name": "Update Organization Status (SUPER_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/organizations/{{organizationId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SUSPENDED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Offer Draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/offers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"salary\": 120000,\n  \"currency\": \"USD\",\n  \"salaryPeriod\": \"YEAR\",\n  \"startDate\": \"2027-01-15T00:00:00.000Z\",\n  \"expiresAt\": \"2027-01-01T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/offers"
+          }
+        },
+        {
+          "name": "Get Offer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/offers/{{offerId}}"
+          }
+        },
+        {
+          "name": "Update Offer Draft",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/offers/{{offerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salary\": 130000\n}"
+            }
+          }
+        },
+        {
+          "name": "Send Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/offers/{{offerId}}/send"
+          }
+        },
+        {
+          "name": "Withdraw Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/offers/{{offerId}}/withdraw"
+          }
+        },
+        {
+          "name": "Candidate: List Own Profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/profiles"
+          }
+        },
+        {
+          "name": "Candidate: Update Own Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"headline\": \"Backend Engineer\",\n  \"skills\": [\"TypeScript\", \"PostgreSQL\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Upload Own Resume",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/resumes",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Candidate: Apply to Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"coverLetter\": \"Interested in this role\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: List Own Applications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/applications"
+          }
+        },
+        {
+          "name": "Candidate: Get Own Application",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/applications/{{applicationId}}"
+          }
+        },
+        {
+          "name": "Candidate: Withdraw Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/applications/{{applicationId}}/withdraw",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Accepted another role\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: List Own Interviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/interviews"
+          }
+        },
+        {
+          "name": "Candidate: Respond to Interview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/interviews/{{interviewId}}/respond",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"CONFIRMED\",\n  \"note\": \"See you then\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: List Own Offers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/offers"
+          }
+        },
+        {
+          "name": "Candidate: Get Own Offer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/candidate/offers/{{offerId}}"
+          }
+        },
+        {
+          "name": "Candidate: Accept Offer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/candidate/offers/{{offerId}}/accept"
+          }
+        },
+        {
+          "name": "Candidate: Decline Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/offers/{{offerId}}/decline",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Accepted another position\"\n}"
+            }
           }
         }
       ]

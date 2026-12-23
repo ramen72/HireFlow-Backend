@@ -21,6 +21,8 @@ import {
   evaluationRouter
 } from "./modules/evaluation/evaluation.route.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
+import offerRoutes from "./modules/offer/offer.route.js";
+import candidatePortalRoutes from "./modules/candidate-portal/candidate-portal.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -160,6 +162,38 @@ const openApi = {
     "/evaluations/{id}": {
       get: { summary: "Get submitted evaluation with scores", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation detail" } } }
     },
+    "/organizations/{id}/status": {
+      patch: { summary: "Activate, deactivate or suspend organization (SUPER_ADMIN)", security: [{ bearerAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Organization status updated" }, "403": { description: "Super admin required" } } }
+    },
+    "/offers": {
+      get: { summary: "List organization offers", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Offer list" } } },
+      post: { summary: "Create offer draft for shortlisted/interview/offer application", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Offer draft created" }, "409": { description: "Invalid application or active offer exists" } } }
+    },
+    "/offers/{id}": {
+      get: { summary: "Get offer with append-only events", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Offer detail" }, "404": { description: "Offer not found" } } },
+      patch: { summary: "Update draft offer", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Offer updated" }, "409": { description: "Only draft offers can be updated" } } }
+    },
+    "/offers/{id}/send": { post: { summary: "Send offer and move application to OFFER", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Offer sent" }, "409": { description: "Offer not draft/expired or application terminal" } } } },
+    "/offers/{id}/withdraw": { post: { summary: "Withdraw draft or sent offer", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Offer withdrawn" }, "409": { description: "Offer already settled" } } } },
+    "/candidate/profiles": { get: { summary: "List candidate's own profiles across organizations", security: [{ bearerAuth: [] }], responses: { "200": { description: "Owned candidate profiles" } } } },
+    "/candidate/profiles/{id}": {
+      get: { summary: "Get own candidate profile", security: [{ bearerAuth: [] }], responses: { "200": { description: "Candidate profile" }, "404": { description: "Profile not owned or not found" } } },
+      patch: { summary: "Update own candidate profile", security: [{ bearerAuth: [] }], responses: { "200": { description: "Candidate profile updated" } } }
+    },
+    "/candidate/profiles/{id}/resumes": { post: { summary: "Upload own resume (multipart field 'resume'; PDF/DOC/DOCX; 5MB max)", security: [{ bearerAuth: [] }], responses: { "201": { description: "Resume uploaded" }, "400": { description: "Invalid file" }, "413": { description: "File too large" } } } },
+    "/candidate/profiles/{id}/resumes/{resumeId}/download": { get: { summary: "Download own resume via authenticated stream", security: [{ bearerAuth: [] }], responses: { "200": { description: "Resume file stream" } } } },
+    "/candidate/applications": {
+      get: { summary: "List own applications", security: [{ bearerAuth: [] }], responses: { "200": { description: "Own applications" } } },
+      post: { summary: "Apply to a published job", security: [{ bearerAuth: [] }], responses: { "201": { description: "Application submitted" }, "409": { description: "Job not accepting applications or duplicate" } } }
+    },
+    "/candidate/applications/{id}": { get: { summary: "Get own application with history, interviews and offers", security: [{ bearerAuth: [] }], responses: { "200": { description: "Application detail" }, "404": { description: "Application not found" } } } },
+    "/candidate/applications/{id}/withdraw": { post: { summary: "Withdraw own application", security: [{ bearerAuth: [] }], responses: { "200": { description: "Application withdrawn" }, "409": { description: "Application terminal" } } } },
+    "/candidate/interviews": { get: { summary: "List own interviews", security: [{ bearerAuth: [] }], responses: { "200": { description: "Own interviews" } } } },
+    "/candidate/interviews/{id}/respond": { post: { summary: "Confirm or decline own scheduled interview", security: [{ bearerAuth: [] }], responses: { "200": { description: "Interview response recorded" }, "409": { description: "Interview not scheduled" } } } },
+    "/candidate/offers": { get: { summary: "List own non-draft offers", security: [{ bearerAuth: [] }], responses: { "200": { description: "Own offers" } } } },
+    "/candidate/offers/{id}": { get: { summary: "Get own non-draft offer", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer detail" }, "404": { description: "Offer not found" } } } },
+    "/candidate/offers/{id}/accept": { post: { summary: "Accept sent offer (moves application to HIRED)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer accepted" }, "409": { description: "Offer expired or settled" } } } },
+    "/candidate/offers/{id}/decline": { post: { summary: "Decline sent offer (moves application to REJECTED)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer declined" }, "409": { description: "Offer expired or settled" } } } },
     "/dashboard/overview": {
       get: { summary: "Organization recruitment counts overview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Dashboard overview counts" } } }
     },
@@ -187,5 +221,7 @@ app.use("/api/v1/interviews/:interviewId/evaluations", interviewEvaluationRouter
 app.use("/api/v1/evaluation-forms", evaluationFormRouter);
 app.use("/api/v1/evaluations", evaluationRouter);
 app.use("/api/v1/dashboard", dashboardRoutes);
+app.use("/api/v1/offers", offerRoutes);
+app.use("/api/v1/candidate", candidatePortalRoutes);
 app.use(notFound);
 app.use(errorHandler);

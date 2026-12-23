@@ -37,6 +37,13 @@ export async function remove(req: Request, res: Response, next: NextFunction): P
   } catch (error) { next(error); }
 }
 
+export async function updateStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const organization = await organizationService.updateStatus(req.params.id as string, req.body.status);
+    success(res, "Organization status updated", { organization });
+  } catch (error) { next(error); }
+}
+
 export async function members(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const data = await organizationService.members(req.params.id as string);
