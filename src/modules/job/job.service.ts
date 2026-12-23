@@ -259,6 +259,7 @@ export const jobService = {
     const now = new Date();
     const where: Record<string, unknown> = {
       status: "PUBLISHED",
+      organization: { status: "ACTIVE" },
       AND: [
         { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
         { OR: [{ applicationDeadline: null }, { applicationDeadline: { gt: now } }] }
@@ -305,6 +306,7 @@ export const jobService = {
       where: {
         slug,
         status: "PUBLISHED",
+        organization: { status: "ACTIVE" },
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
           { OR: [{ applicationDeadline: null }, { applicationDeadline: { gt: now } }] }

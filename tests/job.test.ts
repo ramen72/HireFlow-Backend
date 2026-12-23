@@ -380,6 +380,30 @@ describe("job management API", () => {
     expect(hidden.status).toBe(404);
   });
 
+  it("hides public jobs when their organization is not ACTIVE", async () => {
+    const { user, org } = await setupOrg("job-public-org-status");
+    const published = await seedJob(org.id, user.id, {
+      title: "Hidden Org Status Role",
+      slug: "hidden-org-status-role",
+      status: "PUBLISHED"
+    });
+
+    for (const status of ["SUSPENDED", "INACTIVE", "DELETED"] as const) {
+      await prisma.organization.update({ where: { id: org.id }, data: { status } });
+      const list = await request(app).get("/api/v1/public/jobs?search=Hidden%20Org%20Status");
+      expect(list.status).toBe(200);
+      expect(list.body.data.items).toHaveLength(0);
+
+      const detail = await request(app).get("/api/v1/public/jobs/hidden-org-status-role");
+      expect(detail.status).toBe(404);
+    }
+
+    await prisma.organization.update({ where: { id: org.id }, data: { status: "ACTIVE" } });
+    const visible = await request(app).get("/api/v1/public/jobs/hidden-org-status-role");
+    expect(visible.status).toBe(200);
+    expect(visible.body.data.job.id).toBe(published.id);
+  });
+
   it("deletes jobs for organization admins only", async () => {
     const { user, token, org } = await setupOrg("job-delete");
     const recruiter = await createUser("job-delete-recruiter", "RECRUITER");

@@ -12,7 +12,7 @@ const router = Router();
 const organizationManagers = requireOrganizationRoles("ORGANIZATION_ADMIN");
 const organizationAccess = requireOrganizationRoles("ORGANIZATION_ADMIN", "RECRUITER", "HR", "HIRING_MANAGER", "INTERVIEWER");
 
-router.post("/", authenticate, authorizeRoles("SUPER_ADMIN", "ORGANIZATION_ADMIN", "RECRUITER", "HR", "HIRING_MANAGER", "INTERVIEWER", "CANDIDATE"), validateBody(createOrganizationSchema), controller.create);
+router.post("/", authenticate, authorizeRoles("SUPER_ADMIN", "ORGANIZATION_ADMIN", "RECRUITER", "HR", "HIRING_MANAGER", "INTERVIEWER"), validateBody(createOrganizationSchema), controller.create);
 router.get("/", authenticate, validateQuery(organizationQuerySchema), controller.list);
 router.get("/:id", authenticate, validateParams(organizationParamsSchema), resolveOrganizationContext, requireOrganizationParamMatch(), organizationAccess, controller.get);
 router.patch("/:id", authenticate, validateParams(organizationParamsSchema), resolveOrganizationContext, requireOrganizationParamMatch(), organizationManagers, validateBody(updateOrganizationSchema), controller.update);

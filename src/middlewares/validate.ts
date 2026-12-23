@@ -22,7 +22,11 @@ export function validateParams(schema: ZodSchema): RequestHandler {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req.params);
     if (!result.success) {
-      next(new ValidationError(result.error.issues));
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join(".") || "params",
+        message: issue.message
+      }));
+      next(new ValidationError(errors));
       return;
     }
     req.params = result.data as Request["params"];

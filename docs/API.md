@@ -249,3 +249,12 @@ Panel evaluation permission: interview panelists (INTERVIEWER role in the interv
 | POST | `/applications/:id/stage` | ORGANIZATION_ADMIN, RECRUITER, HR (any job in org); HIRING_MANAGER (assigned job only); INTERVIEWER/CANDIDATE forbidden | HIRING_MANAGER requests for applications on jobs assigned to another user or with no hiring manager return 403. Foreign-tenant application ids return 404. Stage transitions, append-only history (`changedById` = hiring manager), structured rejection, offer settlement, and candidate notifications are unchanged. |
 
 Hiring managers still cannot create, update (notes/source/cover letter), or delete applications; those remain restricted to ORGANIZATION_ADMIN, RECRUITER, and HR (delete remains ORGANIZATION_ADMIN only). Viewing, screening, and interview/evaluation permissions are unchanged.
+
+## Maintenance Hardening (Quick Fixes)
+
+Cross-cutting fixes; existing endpoint shapes are unchanged:
+
+- `POST /organizations`: `CANDIDATE` accounts now receive `403`; allowed organization roles remain `SUPER_ADMIN`, `ORGANIZATION_ADMIN`, `RECRUITER`, `HR`, `HIRING_MANAGER`, and `INTERVIEWER`.
+- `GET /public/jobs` and `GET /public/jobs/:slug`: only jobs from organizations with `status = ACTIVE` are returned. Jobs belonging to `INACTIVE`, `SUSPENDED`, or `DELETED` organizations are hidden (list omits them; slug detail returns `404`) even when the job itself is `PUBLISHED` and unexpired.
+- Validation errors: `validateParams` now maps Zod issues to `{ field, message }` (field falls back to `"params"`), matching body/query validation; `400` responses have a consistent `errors` array shape.
+- Build/start: `package.json` `start` now runs `node dist/src/server.js`, matching the `tsconfig.json` `rootDir: "."` emit path from `npm run build`.

@@ -587,6 +587,30 @@ describe("RBAC route matrix", () => {
     }
   });
 
+  it("rejects organization creation by CANDIDATE users", async () => {
+    const candidate = await createUser("org-create-candidate", "CANDIDATE");
+    const rejected = await request(app)
+      .post("/api/v1/organizations")
+      .set(authHeaders(candidate.token))
+      .send({ name: "Candidate Owned Org" });
+    expect(rejected.status).toBe(403);
+    expect(
+      await prisma.organization.count({ where: { createdById: candidate.user.id } })
+    ).toBe(0);
+
+    const superAdmin = await createUser("org-create-super", "SUPER_ADMIN");
+    const created = await request(app)
+      .post("/api/v1/organizations")
+      .set(authHeaders(superAdmin.token))
+      .send({ name: "Super Admin Created Org" });
+    expect(created.status).toBe(201);
+    expect(created.body.data.organization).toMatchObject({
+      name: "Super Admin Created Org",
+      createdById: superAdmin.user.id,
+      status: "ACTIVE"
+    });
+  });
+
   it("restricts organization, department, team, and invitation writes to ORGANIZATION_ADMIN", async () => {
     const { org, roles, tokens, members } = await setupRoleTenant("orgwrites");
     const admin = members.get("ORGANIZATION_ADMIN")!;

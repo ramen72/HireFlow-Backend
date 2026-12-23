@@ -61,7 +61,12 @@ describe("validation middleware", () => {
     const badParams = await request(app).get("/params/not-a-uuid");
     expect(badParams.status).toBe(400);
     expect(badParams.body.success).toBe(false);
-    expect(badParams.body.errors.length).toBeGreaterThan(0);
+    expect(badParams.body.errors).toEqual([
+      {
+        field: "id",
+        message: expect.any(String)
+      }
+    ]);
 
     const badBody = await request(app).post("/body").send({ name: "x" });
     expect(badBody.status).toBe(400);

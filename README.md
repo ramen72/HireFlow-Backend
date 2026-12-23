@@ -25,7 +25,7 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - Platform and organization roles: `SUPER_ADMIN`, `ORGANIZATION_ADMIN`, `RECRUITER`, `HR`, `HIRING_MANAGER`, `INTERVIEWER`, `CANDIDATE`.
 
 ### Organizations, departments, teams, and invitations
-- Create/read/update/delete organizations, manage members and roles, organization stats, and platform-admin organization lifecycle status (`ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`).
+- Create/read/update/delete organizations, manage members and roles, organization stats, and platform-admin organization lifecycle status (`ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`). Organization creation requires an authenticated non-`CANDIDATE` account (`SUPER_ADMIN` or another authorized platform role).
 - Last-administrator protection prevents removing/demoting the only organization admin.
 - CRUD for departments and teams, team membership management, and department members listing.
 - Invitations: create, bulk invite, list, get, resend, cancel, accept, reject. Invitations are bound to the invited email and expire automatically; accepting for a deleted organization is rejected.
@@ -36,7 +36,7 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - Full job status lifecycle: `DRAFT`, `PUBLISHED`, `PAUSED`, `EXPIRED`, `CLOSED`, `ARCHIVED`, with publish/unpublish/pause/close/archive actions and append-only status history.
 - Automatic and lazy expiry of published jobs based on `expiresAt`.
 - Job list with pagination, search, filters, and sorting; job statistics; append-only status history endpoint.
-- Public job browsing: `GET /api/v1/public/jobs` and `GET /api/v1/public/jobs/:slug` expose published, non-expired jobs only.
+- Public job browsing: `GET /api/v1/public/jobs` and `GET /api/v1/public/jobs/:slug` expose published, non-expired jobs belonging to `ACTIVE` organizations only.
 
 ### Candidate profiles and resumes
 - Organization-scoped candidate profiles with search, skill filter, pagination, and soft delete.
@@ -76,7 +76,8 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - Time-in-stage average/median/oldest-current metrics, computed live from append-only status history.
 
 ### Engineering and quality
-- Standard success/error response envelopes, typed `AppError` subclasses, Prisma error mapping, request logging (`pino`), `helmet`, CORS, and rate limiting on sensitive routes.
+- Standard success/error response envelopes, typed `AppError` subclasses, Prisma error mapping, request logging (`pino`), `helmet`, CORS, and rate limiting on sensitive routes. Validation errors for body, params, and query all use the `{ field, message }` shape.
+- `npm run build` emits `dist/src/server.js` and `npm start` runs `node dist/src/server.js`.
 - Real PostgreSQL integration tests with Supertest, schema validation unit tests, tenant RBAC/isolation matrix, and per-feature test suites.
 - Test config fails fast unless `DATABASE_URL` contains `_test`; tables are truncated between tests.
 
@@ -104,11 +105,8 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - Notifications are event-driven; there are no user-configurable notification preferences or digest emails.
 
 ### Access and lifecycle gaps
-- `CANDIDATE` users can currently create an organization via `POST /api/v1/organizations`; whether to restrict this is a pending product decision.
-- Public job list/detail endpoints do not filter out jobs belonging to non-`ACTIVE` organizations (candidate portal apply does require an active organization).
 - Canonical job `DELETE` is a hard delete with cascade history, and `JobStatusHistory` lacks `organizationId` (known tech debt).
-- `validateParams` errors return raw Zod issue objects rather than the `{ field, message }` shape used by body/query validation.
-- Build/start caveat: `tsconfig` emits to `dist/src/server.js`, while `npm start` points at `dist/server.js` (known tech debt).
+- `CANDIDATE` accounts are rejected from organization creation (`POST /api/v1/organizations`); invitation-based organization onboarding is not a separate flow.
 
 ## Getting started
 
