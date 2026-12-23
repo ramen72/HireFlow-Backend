@@ -58,3 +58,27 @@ export async function changeStatus(req: Request, res: Response, next: NextFuncti
     success(res, "Interview status updated", { interview });
   } catch (error) { next(error); }
 }
+
+export async function listRescheduleRequests(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const items = await interviewService.listRescheduleRequests(
+      req.organizationContext!.organizationId,
+      req.params.id as string
+    );
+    success(res, "Reschedule requests retrieved", { items });
+  } catch (error) { next(error); }
+}
+
+export async function respondRescheduleRequest(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const rescheduleRequest = await interviewService.respondRescheduleRequest(
+      req.organizationContext!.organizationId,
+      req.auth!.sub,
+      req.organizationContext!.role,
+      req.params.id as string,
+      req.params.requestId as string,
+      req.body
+    );
+    success(res, "Reschedule request updated", { rescheduleRequest });
+  } catch (error) { next(error); }
+}

@@ -207,3 +207,51 @@ export const OfferStatus = {
 } as const
 
 export type OfferStatus = (typeof OfferStatus)[keyof typeof OfferStatus]
+
+
+export const ScreeningVerdict = {
+  ADVANCE: 'ADVANCE',
+  HOLD: 'HOLD',
+  REJECT: 'REJECT'
+} as const
+
+export type ScreeningVerdict = (typeof ScreeningVerdict)[keyof typeof ScreeningVerdict]
+
+
+export const RejectionReason = {
+  NOT_QUALIFIED: 'NOT_QUALIFIED',
+  SKILL_MISMATCH: 'SKILL_MISMATCH',
+  EXPERIENCE_MISMATCH: 'EXPERIENCE_MISMATCH',
+  SALARY_MISMATCH: 'SALARY_MISMATCH',
+  LOCATION_MISMATCH: 'LOCATION_MISMATCH',
+  POSITION_FILLED: 'POSITION_FILLED',
+  OTHER: 'OTHER'
+} as const
+
+export type RejectionReason = (typeof RejectionReason)[keyof typeof RejectionReason]
+
+
+export const NotificationType = {
+  APPLICATION_SUBMITTED: 'APPLICATION_SUBMITTED',
+  APPLICATION_STAGE_CHANGED: 'APPLICATION_STAGE_CHANGED',
+  OFFER_SENT: 'OFFER_SENT',
+  OFFER_ACCEPTED: 'OFFER_ACCEPTED',
+  OFFER_DECLINED: 'OFFER_DECLINED',
+  OFFER_WITHDRAWN: 'OFFER_WITHDRAWN',
+  INTERVIEW_SCHEDULED: 'INTERVIEW_SCHEDULED',
+  INTERVIEW_RESPONDED: 'INTERVIEW_RESPONDED',
+  INTERVIEW_RESCHEDULE_REQUESTED: 'INTERVIEW_RESCHEDULE_REQUESTED',
+  INTERVIEW_RESCHEDULED: 'INTERVIEW_RESCHEDULED',
+  INTERVIEW_RESCHEDULE_REJECTED: 'INTERVIEW_RESCHEDULE_REJECTED'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
+
+
+export const RescheduleRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type RescheduleRequestStatus = (typeof RescheduleRequestStatus)[keyof typeof RescheduleRequestStatus]

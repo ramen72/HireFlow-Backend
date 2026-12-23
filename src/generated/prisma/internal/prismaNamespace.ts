@@ -420,7 +420,11 @@ export const ModelName = {
   InterviewEvaluation: 'InterviewEvaluation',
   EvaluationScore: 'EvaluationScore',
   Offer: 'Offer',
-  OfferEvent: 'OfferEvent'
+  OfferEvent: 'OfferEvent',
+  ScreeningReview: 'ScreeningReview',
+  Notification: 'Notification',
+  InterviewPanelist: 'InterviewPanelist',
+  InterviewRescheduleRequest: 'InterviewRescheduleRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -436,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "refreshToken" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMember" | "department" | "team" | "teamMember" | "organizationInvitation" | "job" | "jobStatusHistory" | "candidateProfile" | "resume" | "application" | "applicationStatusHistory" | "interview" | "interviewStatusHistory" | "evaluationForm" | "evaluationCriterion" | "interviewEvaluation" | "evaluationScore" | "offer" | "offerEvent"
+    modelProps: "user" | "refreshToken" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMember" | "department" | "team" | "teamMember" | "organizationInvitation" | "job" | "jobStatusHistory" | "candidateProfile" | "resume" | "application" | "applicationStatusHistory" | "interview" | "interviewStatusHistory" | "evaluationForm" | "evaluationCriterion" | "interviewEvaluation" | "evaluationScore" | "offer" | "offerEvent" | "screeningReview" | "notification" | "interviewPanelist" | "interviewRescheduleRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2216,6 +2220,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ScreeningReview: {
+      payload: Prisma.$ScreeningReviewPayload<ExtArgs>
+      fields: Prisma.ScreeningReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScreeningReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScreeningReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.ScreeningReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScreeningReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>
+        }
+        findMany: {
+          args: Prisma.ScreeningReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>[]
+        }
+        create: {
+          args: Prisma.ScreeningReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>
+        }
+        createMany: {
+          args: Prisma.ScreeningReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScreeningReviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>[]
+        }
+        delete: {
+          args: Prisma.ScreeningReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>
+        }
+        update: {
+          args: Prisma.ScreeningReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScreeningReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScreeningReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScreeningReviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScreeningReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreeningReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.ScreeningReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScreeningReview>
+        }
+        groupBy: {
+          args: Prisma.ScreeningReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScreeningReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScreeningReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScreeningReviewCountAggregateOutputType> | number
+        }
+      }
+    }
+    Notification: {
+      payload: Prisma.$NotificationPayload<ExtArgs>
+      fields: Prisma.NotificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        update: {
+          args: Prisma.NotificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotification>
+        }
+        groupBy: {
+          args: Prisma.NotificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationCountAggregateOutputType> | number
+        }
+      }
+    }
+    InterviewPanelist: {
+      payload: Prisma.$InterviewPanelistPayload<ExtArgs>
+      fields: Prisma.InterviewPanelistFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterviewPanelistFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterviewPanelistFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>
+        }
+        findFirst: {
+          args: Prisma.InterviewPanelistFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterviewPanelistFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>
+        }
+        findMany: {
+          args: Prisma.InterviewPanelistFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>[]
+        }
+        create: {
+          args: Prisma.InterviewPanelistCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>
+        }
+        createMany: {
+          args: Prisma.InterviewPanelistCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterviewPanelistCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>[]
+        }
+        delete: {
+          args: Prisma.InterviewPanelistDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>
+        }
+        update: {
+          args: Prisma.InterviewPanelistUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterviewPanelistDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterviewPanelistUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterviewPanelistUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterviewPanelistUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewPanelistPayload>
+        }
+        aggregate: {
+          args: Prisma.InterviewPanelistAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterviewPanelist>
+        }
+        groupBy: {
+          args: Prisma.InterviewPanelistGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewPanelistGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterviewPanelistCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewPanelistCountAggregateOutputType> | number
+        }
+      }
+    }
+    InterviewRescheduleRequest: {
+      payload: Prisma.$InterviewRescheduleRequestPayload<ExtArgs>
+      fields: Prisma.InterviewRescheduleRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterviewRescheduleRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterviewRescheduleRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.InterviewRescheduleRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterviewRescheduleRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>
+        }
+        findMany: {
+          args: Prisma.InterviewRescheduleRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>[]
+        }
+        create: {
+          args: Prisma.InterviewRescheduleRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>
+        }
+        createMany: {
+          args: Prisma.InterviewRescheduleRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterviewRescheduleRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.InterviewRescheduleRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>
+        }
+        update: {
+          args: Prisma.InterviewRescheduleRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterviewRescheduleRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterviewRescheduleRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterviewRescheduleRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterviewRescheduleRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewRescheduleRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.InterviewRescheduleRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterviewRescheduleRequest>
+        }
+        groupBy: {
+          args: Prisma.InterviewRescheduleRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewRescheduleRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterviewRescheduleRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewRescheduleRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2514,6 +2814,11 @@ export const ApplicationScalarFieldEnum = {
   source: 'source',
   coverLetter: 'coverLetter',
   notes: 'notes',
+  tags: 'tags',
+  screeningVerdict: 'screeningVerdict',
+  screeningRating: 'screeningRating',
+  rejectionReason: 'rejectionReason',
+  rejectionNote: 'rejectionNote',
   hiredAt: 'hiredAt',
   rejectedAt: 'rejectedAt',
   withdrawnAt: 'withdrawnAt',
@@ -2682,12 +2987,81 @@ export const OfferEventScalarFieldEnum = {
 export type OfferEventScalarFieldEnum = (typeof OfferEventScalarFieldEnum)[keyof typeof OfferEventScalarFieldEnum]
 
 
+export const ScreeningReviewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  applicationId: 'applicationId',
+  reviewerId: 'reviewerId',
+  verdict: 'verdict',
+  rating: 'rating',
+  notes: 'notes',
+  tags: 'tags',
+  createdAt: 'createdAt'
+} as const
+
+export type ScreeningReviewScalarFieldEnum = (typeof ScreeningReviewScalarFieldEnum)[keyof typeof ScreeningReviewScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recipientUserId: 'recipientUserId',
+  recipientEmail: 'recipientEmail',
+  type: 'type',
+  subject: 'subject',
+  body: 'body',
+  metadata: 'metadata',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const InterviewPanelistScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  interviewId: 'interviewId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type InterviewPanelistScalarFieldEnum = (typeof InterviewPanelistScalarFieldEnum)[keyof typeof InterviewPanelistScalarFieldEnum]
+
+
+export const InterviewRescheduleRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  interviewId: 'interviewId',
+  requestedById: 'requestedById',
+  proposedAt: 'proposedAt',
+  durationMinutes: 'durationMinutes',
+  reason: 'reason',
+  status: 'status',
+  respondedById: 'respondedById',
+  respondedAt: 'respondedAt',
+  responseNote: 'responseNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewRescheduleRequestScalarFieldEnum = (typeof InterviewRescheduleRequestScalarFieldEnum)[keyof typeof InterviewRescheduleRequestScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2704,6 +3078,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -2958,6 +3341,34 @@ export type ListEnumApplicationStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'ScreeningVerdict'
+ */
+export type EnumScreeningVerdictFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScreeningVerdict'>
+    
+
+
+/**
+ * Reference to a field of type 'ScreeningVerdict[]'
+ */
+export type ListEnumScreeningVerdictFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScreeningVerdict[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RejectionReason'
+ */
+export type EnumRejectionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RejectionReason'>
+    
+
+
+/**
+ * Reference to a field of type 'RejectionReason[]'
+ */
+export type ListEnumRejectionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RejectionReason[]'>
+    
+
+
+/**
  * Reference to a field of type 'InterviewMode'
  */
 export type EnumInterviewModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterviewMode'>
@@ -3038,6 +3449,48 @@ export type EnumOfferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'OfferStatus[]'
  */
 export type ListEnumOfferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationType'
+ */
+export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationType[]'
+ */
+export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'RescheduleRequestStatus'
+ */
+export type EnumRescheduleRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RescheduleRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RescheduleRequestStatus[]'
+ */
+export type ListEnumRescheduleRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RescheduleRequestStatus[]'>
     
 
 
@@ -3229,6 +3682,10 @@ export type GlobalOmitConfig = {
   evaluationScore?: Prisma.EvaluationScoreOmit
   offer?: Prisma.OfferOmit
   offerEvent?: Prisma.OfferEventOmit
+  screeningReview?: Prisma.ScreeningReviewOmit
+  notification?: Prisma.NotificationOmit
+  interviewPanelist?: Prisma.InterviewPanelistOmit
+  interviewRescheduleRequest?: Prisma.InterviewRescheduleRequestOmit
 }
 
 /* Types for Logging */

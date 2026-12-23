@@ -153,3 +153,54 @@ Self-service routes for authenticated candidate accounts (typically `CANDIDATE` 
 | POST | `/candidate/offers/:id/decline` | Decline own SENT non-expired offer (optional `reason`): sets DECLINED + declineReason/respondedAt, appends event, moves application OFFER -> REJECTED with history. Settled/expired 409. |
 
 Candidate portal responses follow existing shapes: profile get/update return `{ profile }`, profile list `{ items, pagination }`, resume upload `{ resume }`, application create/get/withdraw `{ application }`, application list `{ items, pagination }`, interview respond `{ interview }`, interviews list `{ items, pagination }`, offer get/accept/decline `{ offer }`, offers list `{ items, pagination }`. Interviews now also expose `candidateResponse`, `candidateRespondedAt`, and `candidateResponseNote`; organization application detail exposes linked resume metadata and `candidateResponse` on interviews.
+
+## Screening, Tags & Structured Rejection
+
+Organization-scoped screening review routes require authentication and `x-organization-id`. Reviews are append-only rows; the application stores the latest screening summary fields and normalized tag list.
+
+| Method | Path | Access (organization role) | Description |
+|---|---|---|---|
+| POST | `/applications/:id/screening-reviews` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Append a screening review: `verdict` (`ADVANCE`/`HOLD`/`REJECT`), optional `rating` (1-5), optional `notes` (max 2000), optional `tags` (max 20, each 1-40 chars, case-insensitive dedupe preserving first casing). Updates application `screeningVerdict`, `screeningRating`, and `tags`. Terminal applications return 409. Response returns `{ application, review }`. |
+| GET | `/applications/:id/screening` | same viewers | Return `{ screening }` with latest summary fields, structured rejection fields, and append-only `screeningReviews` (newest first) with reviewer summary. |
+| GET | `/applications?tag=...` | same viewers | Optional exact tag filter (40 chars max) on application list; combined with existing status/jobId/candidateId filters. |
+
+`POST /applications/:id/stage` now accepts optional `rejectionReason` (`NOT_QUALIFIED`, `SKILL_MISMATCH`, `EXPERIENCE_MISMATCH`, `SALARY_MISMATCH`, `LOCATION_MISMATCH`, `POSITION_FILLED`, `OTHER`) and `rejectionNote` (max 1000) only when `status` is `REJECTED`; supplying either for another status returns 400. Rejection fields are stored on the application and included in application responses. Application detail now also includes `screeningReviews` and richer interview data (`panelists`, `rescheduleRequests`).
+
+## Notifications
+
+Notifications are persisted rows created by workflow events and dispatched through the `NotificationProvider` adapter (default adapter delegates to the existing SMTP email helper; failures are logged without failing the business transaction). Recipient matching supports explicit user id or case-insensitive email fallback.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/notifications` | Authenticated user | List own notifications across organizations. Query: `page`, `limit`, `unreadOnly` (`true`/`false`). Returns `{ items, pagination }`. |
+| POST | `/notifications/:id/read` | Authenticated user | Mark own notification read (idempotent). Foreign ids return 404. Returns `{ notification }`. |
+| GET | `/notifications/organization` | Authenticated org member (viewer roles incl. CANDIDATE) | List notifications for the current `x-organization-id` addressed to the authenticated user. Same query options. Returns `{ items, pagination }`. |
+| POST | `/notifications/organization/:id/read` | same | Mark an organization-scoped notification for the authenticated user read. Foreign org/user ids return 404. Returns `{ notification }`. |
+
+Notification types: `APPLICATION_SUBMITTED`, `APPLICATION_STAGE_CHANGED`, `OFFER_SENT`, `OFFER_ACCEPTED`, `OFFER_DECLINED`, `OFFER_WITHDRAWN`, `INTERVIEW_SCHEDULED`, `INTERVIEW_RESPONDED`, `INTERVIEW_RESCHEDULE_REQUESTED`, `INTERVIEW_RESCHEDULED`, `INTERVIEW_RESCHEDULE_REJECTED`. Notification records include `subject`, `body`, optional `metadata`, and `readAt`.
+
+Workflow triggers:
+- Application created (recruiter or candidate portal) -> candidate `APPLICATION_SUBMITTED`.
+- Application stage changed -> candidate `APPLICATION_STAGE_CHANGED` (body includes rejection reason/note when present).
+- Candidate withdraws -> application creator `APPLICATION_STAGE_CHANGED`.
+- Offer sent / withdrawn / expired -> candidate `OFFER_SENT` / `OFFER_WITHDRAWN`.
+- Candidate accepts / declines offer -> offer creator `OFFER_ACCEPTED` / `OFFER_DECLINED`.
+- Interview scheduled -> candidate `INTERVIEW_SCHEDULED`.
+- Candidate confirms/declines interview -> assigned interviewer, creator, and panelists `INTERVIEW_RESPONDED`.
+- Candidate requests reschedule -> interviewer, creator, panelists `INTERVIEW_RESCHEDULE_REQUESTED`.
+- Reschedule approved/rejected -> candidate `INTERVIEW_RESCHEDULED` / `INTERVIEW_RESCHEDULE_REJECTED`.
+
+## Interview Panels & Reschedule Requests
+
+Interviews support multiple panelists in addition to the primary interviewer. `POST /interviews` and `PATCH /interviews/:id` accept optional `panelistIds` (1-20 UUIDs); the primary `interviewerId` is always included in the panel. Every panelist must be an organization member with an interviewer-capable role and must have no overlapping SCHEDULED interview; overlap checks cover both primary interviewers and panelists. Panelists may update or change status of their assigned interview. Scheduling an interview auto-moves the application to `INTERVIEW` (with append-only status history) when it is in `APPLIED`, `SCREENING`, or `SHORTLISTED`.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/interviews` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER | Schedule an interview with optional `panelistIds`; validates panel eligibility/overlap and auto-syncs application to INTERVIEW. Response `{ interview }` includes `panelists`. |
+| PATCH | `/interviews/:id` | managers or assigned interviewer/panelist | Update scheduled interview fields including optional `panelistIds` replacement. Response includes `panelists`. |
+| GET | `/interviews?interviewerId=...` | viewers | Matches interviews where the user is primary interviewer or a panelist. |
+| GET | `/interviews/:id/reschedule-requests` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | List candidate reschedule requests (newest first) with requester/responder summaries. Returns `{ items }`. Foreign interview ids 404. |
+| POST | `/interviews/:id/reschedule-requests/:requestId/respond` | managers or assigned interviewer/panelist | Body: `status` (`APPROVED`/`REJECTED`), optional `responseNote` (max 1000). Approval validates the proposed time is future and panel conflict-free, updates interview `scheduledAt`/`durationMinutes`, and appends a SCHEDULED -> SCHEDULED history row noting the new time. Resolved requests 409; foreign ids 404. Returns `{ rescheduleRequest }`. |
+| POST | `/candidate/interviews/:id/reschedule-requests` | Authenticated candidate (own interview) | Body: `proposedAt` (future), optional `durationMinutes` (15-480), optional `reason` (max 1000). Only SCHEDULED interviews; one PENDING request per interview (409 duplicate). Foreign interviews 404. Returns `{ rescheduleRequest }` (201). |
+
+Interview detail responses include `panelists` and `rescheduleRequests` with requester/responder summaries; candidate interview responses include `panelists` and `rescheduleRequests` summaries.

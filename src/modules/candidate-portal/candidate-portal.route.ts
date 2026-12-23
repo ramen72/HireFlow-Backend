@@ -18,6 +18,7 @@ import {
   respondPortalInterviewSchema
 } from "./candidate-portal.validation.js";
 import { candidateOfferQuerySchema, declineOfferSchema } from "../offer/offer.validation.js";
+import { createRescheduleRequestSchema } from "../interview/interview.validation.js";
 
 const router = Router();
 router.use(authenticate);
@@ -74,6 +75,12 @@ router.post(
   validateParams(portalInterviewParamsSchema),
   validateBody(respondPortalInterviewSchema),
   controller.respondInterview
+);
+router.post(
+  "/interviews/:id/reschedule-requests",
+  validateParams(portalInterviewParamsSchema),
+  validateBody(createRescheduleRequestSchema),
+  controller.requestInterviewReschedule
 );
 
 router.get("/offers", validateQuery(candidateOfferQuerySchema), controller.listOffers);

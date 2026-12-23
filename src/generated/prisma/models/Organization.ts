@@ -302,6 +302,10 @@ export type OrganizationWhereInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationListRelationFilter
   offers?: Prisma.OfferListRelationFilter
   offerEvents?: Prisma.OfferEventListRelationFilter
+  screeningReviews?: Prisma.ScreeningReviewListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  interviewPanelists?: Prisma.InterviewPanelistListRelationFilter
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -339,6 +343,10 @@ export type OrganizationOrderByWithRelationInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationOrderByRelationAggregateInput
   offers?: Prisma.OfferOrderByRelationAggregateInput
   offerEvents?: Prisma.OfferEventOrderByRelationAggregateInput
+  screeningReviews?: Prisma.ScreeningReviewOrderByRelationAggregateInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  interviewPanelists?: Prisma.InterviewPanelistOrderByRelationAggregateInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -379,6 +387,10 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   interviewEvaluations?: Prisma.InterviewEvaluationListRelationFilter
   offers?: Prisma.OfferListRelationFilter
   offerEvents?: Prisma.OfferEventListRelationFilter
+  screeningReviews?: Prisma.ScreeningReviewListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  interviewPanelists?: Prisma.InterviewPanelistListRelationFilter
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -463,6 +475,10 @@ export type OrganizationCreateInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -499,6 +515,10 @@ export type OrganizationUncheckedCreateInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -535,6 +555,10 @@ export type OrganizationUpdateInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -571,6 +595,10 @@ export type OrganizationUncheckedUpdateInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -969,6 +997,62 @@ export type OrganizationUpdateOneRequiredWithoutOfferEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutOfferEventsInput, Prisma.OrganizationUpdateWithoutOfferEventsInput>, Prisma.OrganizationUncheckedUpdateWithoutOfferEventsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutScreeningReviewsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutScreeningReviewsInput, Prisma.OrganizationUncheckedCreateWithoutScreeningReviewsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutScreeningReviewsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutScreeningReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutScreeningReviewsInput, Prisma.OrganizationUncheckedCreateWithoutScreeningReviewsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutScreeningReviewsInput
+  upsert?: Prisma.OrganizationUpsertWithoutScreeningReviewsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutScreeningReviewsInput, Prisma.OrganizationUpdateWithoutScreeningReviewsInput>, Prisma.OrganizationUncheckedUpdateWithoutScreeningReviewsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutNotificationsInput, Prisma.OrganizationUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutNotificationsInput, Prisma.OrganizationUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutNotificationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutNotificationsInput, Prisma.OrganizationUpdateWithoutNotificationsInput>, Prisma.OrganizationUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutInterviewPanelistsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewPanelistsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewPanelistsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInterviewPanelistsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutInterviewPanelistsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewPanelistsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewPanelistsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInterviewPanelistsInput
+  upsert?: Prisma.OrganizationUpsertWithoutInterviewPanelistsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutInterviewPanelistsInput, Prisma.OrganizationUpdateWithoutInterviewPanelistsInput>, Prisma.OrganizationUncheckedUpdateWithoutInterviewPanelistsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutInterviewRescheduleRequestsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewRescheduleRequestsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInterviewRescheduleRequestsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutInterviewRescheduleRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewRescheduleRequestsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInterviewRescheduleRequestsInput
+  upsert?: Prisma.OrganizationUpsertWithoutInterviewRescheduleRequestsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUpdateWithoutInterviewRescheduleRequestsInput>, Prisma.OrganizationUncheckedUpdateWithoutInterviewRescheduleRequestsInput>
+}
+
 export type OrganizationCreateWithoutCreatedByInput = {
   id?: string
   name: string
@@ -1002,6 +1086,10 @@ export type OrganizationCreateWithoutCreatedByInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCreatedByInput = {
@@ -1037,6 +1125,10 @@ export type OrganizationUncheckedCreateWithoutCreatedByInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCreatedByInput = {
@@ -1122,6 +1214,10 @@ export type OrganizationCreateWithoutMembersInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembersInput = {
@@ -1157,6 +1253,10 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembersInput = {
@@ -1208,6 +1308,10 @@ export type OrganizationUpdateWithoutMembersInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembersInput = {
@@ -1243,6 +1347,10 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDepartmentsInput = {
@@ -1278,6 +1386,10 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
@@ -1313,6 +1425,10 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDepartmentsInput = {
@@ -1364,6 +1480,10 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
@@ -1399,6 +1519,10 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTeamsInput = {
@@ -1434,6 +1558,10 @@ export type OrganizationCreateWithoutTeamsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTeamsInput = {
@@ -1469,6 +1597,10 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTeamsInput = {
@@ -1520,6 +1652,10 @@ export type OrganizationUpdateWithoutTeamsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTeamsInput = {
@@ -1555,6 +1691,10 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -1590,6 +1730,10 @@ export type OrganizationCreateWithoutInvitationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -1625,6 +1769,10 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -1676,6 +1824,10 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -1711,6 +1863,10 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutJobsInput = {
@@ -1746,6 +1902,10 @@ export type OrganizationCreateWithoutJobsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutJobsInput = {
@@ -1781,6 +1941,10 @@ export type OrganizationUncheckedCreateWithoutJobsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutJobsInput = {
@@ -1832,6 +1996,10 @@ export type OrganizationUpdateWithoutJobsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutJobsInput = {
@@ -1867,6 +2035,10 @@ export type OrganizationUncheckedUpdateWithoutJobsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCandidatesInput = {
@@ -1902,6 +2074,10 @@ export type OrganizationCreateWithoutCandidatesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCandidatesInput = {
@@ -1937,6 +2113,10 @@ export type OrganizationUncheckedCreateWithoutCandidatesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCandidatesInput = {
@@ -1988,6 +2168,10 @@ export type OrganizationUpdateWithoutCandidatesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCandidatesInput = {
@@ -2023,6 +2207,10 @@ export type OrganizationUncheckedUpdateWithoutCandidatesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutResumesInput = {
@@ -2058,6 +2246,10 @@ export type OrganizationCreateWithoutResumesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutResumesInput = {
@@ -2093,6 +2285,10 @@ export type OrganizationUncheckedCreateWithoutResumesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutResumesInput = {
@@ -2144,6 +2340,10 @@ export type OrganizationUpdateWithoutResumesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutResumesInput = {
@@ -2179,6 +2379,10 @@ export type OrganizationUncheckedUpdateWithoutResumesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutApplicationsInput = {
@@ -2214,6 +2418,10 @@ export type OrganizationCreateWithoutApplicationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutApplicationsInput = {
@@ -2249,6 +2457,10 @@ export type OrganizationUncheckedCreateWithoutApplicationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutApplicationsInput = {
@@ -2300,6 +2512,10 @@ export type OrganizationUpdateWithoutApplicationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutApplicationsInput = {
@@ -2335,6 +2551,10 @@ export type OrganizationUncheckedUpdateWithoutApplicationsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutApplicationStatusHistoriesInput = {
@@ -2370,6 +2590,10 @@ export type OrganizationCreateWithoutApplicationStatusHistoriesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput = {
@@ -2405,6 +2629,10 @@ export type OrganizationUncheckedCreateWithoutApplicationStatusHistoriesInput = 
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutApplicationStatusHistoriesInput = {
@@ -2456,6 +2684,10 @@ export type OrganizationUpdateWithoutApplicationStatusHistoriesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput = {
@@ -2491,6 +2723,10 @@ export type OrganizationUncheckedUpdateWithoutApplicationStatusHistoriesInput = 
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInterviewsInput = {
@@ -2526,6 +2762,10 @@ export type OrganizationCreateWithoutInterviewsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInterviewsInput = {
@@ -2561,6 +2801,10 @@ export type OrganizationUncheckedCreateWithoutInterviewsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInterviewsInput = {
@@ -2612,6 +2856,10 @@ export type OrganizationUpdateWithoutInterviewsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInterviewsInput = {
@@ -2647,6 +2895,10 @@ export type OrganizationUncheckedUpdateWithoutInterviewsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInterviewStatusHistoriesInput = {
@@ -2682,6 +2934,10 @@ export type OrganizationCreateWithoutInterviewStatusHistoriesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInterviewStatusHistoriesInput = {
@@ -2717,6 +2973,10 @@ export type OrganizationUncheckedCreateWithoutInterviewStatusHistoriesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInterviewStatusHistoriesInput = {
@@ -2768,6 +3028,10 @@ export type OrganizationUpdateWithoutInterviewStatusHistoriesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInterviewStatusHistoriesInput = {
@@ -2803,6 +3067,10 @@ export type OrganizationUncheckedUpdateWithoutInterviewStatusHistoriesInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEvaluationFormsInput = {
@@ -2838,6 +3106,10 @@ export type OrganizationCreateWithoutEvaluationFormsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEvaluationFormsInput = {
@@ -2873,6 +3145,10 @@ export type OrganizationUncheckedCreateWithoutEvaluationFormsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEvaluationFormsInput = {
@@ -2924,6 +3200,10 @@ export type OrganizationUpdateWithoutEvaluationFormsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEvaluationFormsInput = {
@@ -2959,6 +3239,10 @@ export type OrganizationUncheckedUpdateWithoutEvaluationFormsInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInterviewEvaluationsInput = {
@@ -2994,6 +3278,10 @@ export type OrganizationCreateWithoutInterviewEvaluationsInput = {
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInterviewEvaluationsInput = {
@@ -3029,6 +3317,10 @@ export type OrganizationUncheckedCreateWithoutInterviewEvaluationsInput = {
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInterviewEvaluationsInput = {
@@ -3080,6 +3372,10 @@ export type OrganizationUpdateWithoutInterviewEvaluationsInput = {
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInterviewEvaluationsInput = {
@@ -3115,6 +3411,10 @@ export type OrganizationUncheckedUpdateWithoutInterviewEvaluationsInput = {
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOffersInput = {
@@ -3150,6 +3450,10 @@ export type OrganizationCreateWithoutOffersInput = {
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOffersInput = {
@@ -3185,6 +3489,10 @@ export type OrganizationUncheckedCreateWithoutOffersInput = {
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOffersInput = {
@@ -3236,6 +3544,10 @@ export type OrganizationUpdateWithoutOffersInput = {
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOffersInput = {
@@ -3271,6 +3583,10 @@ export type OrganizationUncheckedUpdateWithoutOffersInput = {
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOfferEventsInput = {
@@ -3306,6 +3622,10 @@ export type OrganizationCreateWithoutOfferEventsInput = {
   evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOfferEventsInput = {
@@ -3341,6 +3661,10 @@ export type OrganizationUncheckedCreateWithoutOfferEventsInput = {
   evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOfferEventsInput = {
@@ -3392,6 +3716,10 @@ export type OrganizationUpdateWithoutOfferEventsInput = {
   evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOfferEventsInput = {
@@ -3427,6 +3755,698 @@ export type OrganizationUncheckedUpdateWithoutOfferEventsInput = {
   evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutScreeningReviewsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutScreeningReviewsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutScreeningReviewsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutScreeningReviewsInput, Prisma.OrganizationUncheckedCreateWithoutScreeningReviewsInput>
+}
+
+export type OrganizationUpsertWithoutScreeningReviewsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutScreeningReviewsInput, Prisma.OrganizationUncheckedUpdateWithoutScreeningReviewsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutScreeningReviewsInput, Prisma.OrganizationUncheckedCreateWithoutScreeningReviewsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutScreeningReviewsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutScreeningReviewsInput, Prisma.OrganizationUncheckedUpdateWithoutScreeningReviewsInput>
+}
+
+export type OrganizationUpdateWithoutScreeningReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutScreeningReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutNotificationsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutNotificationsInput, Prisma.OrganizationUncheckedCreateWithoutNotificationsInput>
+}
+
+export type OrganizationUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutNotificationsInput, Prisma.OrganizationUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutNotificationsInput, Prisma.OrganizationUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutNotificationsInput, Prisma.OrganizationUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type OrganizationUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutInterviewPanelistsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutInterviewPanelistsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutInterviewPanelistsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewPanelistsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewPanelistsInput>
+}
+
+export type OrganizationUpsertWithoutInterviewPanelistsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutInterviewPanelistsInput, Prisma.OrganizationUncheckedUpdateWithoutInterviewPanelistsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewPanelistsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewPanelistsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutInterviewPanelistsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutInterviewPanelistsInput, Prisma.OrganizationUncheckedUpdateWithoutInterviewPanelistsInput>
+}
+
+export type OrganizationUpdateWithoutInterviewPanelistsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutInterviewPanelistsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutInterviewRescheduleRequestsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  createdBy: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutInterviewRescheduleRequestsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  website?: string | null
+  industry?: string | null
+  companySize?: string | null
+  description?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  status?: $Enums.OrganizationStatus
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutOrganizationInput
+  candidates?: Prisma.CandidateProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutOrganizationInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedCreateNestedManyWithoutOrganizationInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutOrganizationInput
+  offerEvents?: Prisma.OfferEventUncheckedCreateNestedManyWithoutOrganizationInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutInterviewRescheduleRequestsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewRescheduleRequestsInput>
+}
+
+export type OrganizationUpsertWithoutInterviewRescheduleRequestsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUncheckedUpdateWithoutInterviewRescheduleRequestsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUncheckedCreateWithoutInterviewRescheduleRequestsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutInterviewRescheduleRequestsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutInterviewRescheduleRequestsInput, Prisma.OrganizationUncheckedUpdateWithoutInterviewRescheduleRequestsInput>
+}
+
+export type OrganizationUpdateWithoutInterviewRescheduleRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutInterviewRescheduleRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companySize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutOrganizationNestedInput
+  candidates?: Prisma.CandidateProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  applicationStatusHistories?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewStatusHistories?: Prisma.InterviewStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  evaluationForms?: Prisma.EvaluationFormUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyCreatedByInput = {
@@ -3482,6 +4502,10 @@ export type OrganizationUpdateWithoutCreatedByInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCreatedByInput = {
@@ -3517,6 +4541,10 @@ export type OrganizationUncheckedUpdateWithoutCreatedByInput = {
   interviewEvaluations?: Prisma.InterviewEvaluationUncheckedUpdateManyWithoutOrganizationNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   offerEvents?: Prisma.OfferEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  screeningReviews?: Prisma.ScreeningReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewPanelists?: Prisma.InterviewPanelistUncheckedUpdateManyWithoutOrganizationNestedInput
+  interviewRescheduleRequests?: Prisma.InterviewRescheduleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateManyWithoutCreatedByInput = {
@@ -3560,6 +4588,10 @@ export type OrganizationCountOutputType = {
   interviewEvaluations: number
   offers: number
   offerEvents: number
+  screeningReviews: number
+  notifications: number
+  interviewPanelists: number
+  interviewRescheduleRequests: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3578,6 +4610,10 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   interviewEvaluations?: boolean | OrganizationCountOutputTypeCountInterviewEvaluationsArgs
   offers?: boolean | OrganizationCountOutputTypeCountOffersArgs
   offerEvents?: boolean | OrganizationCountOutputTypeCountOfferEventsArgs
+  screeningReviews?: boolean | OrganizationCountOutputTypeCountScreeningReviewsArgs
+  notifications?: boolean | OrganizationCountOutputTypeCountNotificationsArgs
+  interviewPanelists?: boolean | OrganizationCountOutputTypeCountInterviewPanelistsArgs
+  interviewRescheduleRequests?: boolean | OrganizationCountOutputTypeCountInterviewRescheduleRequestsArgs
 }
 
 /**
@@ -3695,6 +4731,34 @@ export type OrganizationCountOutputTypeCountOfferEventsArgs<ExtArgs extends runt
   where?: Prisma.OfferEventWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountScreeningReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScreeningReviewWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountInterviewPanelistsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InterviewPanelistWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountInterviewRescheduleRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InterviewRescheduleRequestWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3731,6 +4795,10 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   interviewEvaluations?: boolean | Prisma.Organization$interviewEvaluationsArgs<ExtArgs>
   offers?: boolean | Prisma.Organization$offersArgs<ExtArgs>
   offerEvents?: boolean | Prisma.Organization$offerEventsArgs<ExtArgs>
+  screeningReviews?: boolean | Prisma.Organization$screeningReviewsArgs<ExtArgs>
+  notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
+  interviewPanelists?: boolean | Prisma.Organization$interviewPanelistsArgs<ExtArgs>
+  interviewRescheduleRequests?: boolean | Prisma.Organization$interviewRescheduleRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -3817,6 +4885,10 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   interviewEvaluations?: boolean | Prisma.Organization$interviewEvaluationsArgs<ExtArgs>
   offers?: boolean | Prisma.Organization$offersArgs<ExtArgs>
   offerEvents?: boolean | Prisma.Organization$offerEventsArgs<ExtArgs>
+  screeningReviews?: boolean | Prisma.Organization$screeningReviewsArgs<ExtArgs>
+  notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
+  interviewPanelists?: boolean | Prisma.Organization$interviewPanelistsArgs<ExtArgs>
+  interviewRescheduleRequests?: boolean | Prisma.Organization$interviewRescheduleRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3845,6 +4917,10 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     interviewEvaluations: Prisma.$InterviewEvaluationPayload<ExtArgs>[]
     offers: Prisma.$OfferPayload<ExtArgs>[]
     offerEvents: Prisma.$OfferEventPayload<ExtArgs>[]
+    screeningReviews: Prisma.$ScreeningReviewPayload<ExtArgs>[]
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    interviewPanelists: Prisma.$InterviewPanelistPayload<ExtArgs>[]
+    interviewRescheduleRequests: Prisma.$InterviewRescheduleRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4275,6 +5351,10 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   interviewEvaluations<T extends Prisma.Organization$interviewEvaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$interviewEvaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewEvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   offers<T extends Prisma.Organization$offersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$offersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   offerEvents<T extends Prisma.Organization$offerEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$offerEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  screeningReviews<T extends Prisma.Organization$screeningReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$screeningReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScreeningReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.Organization$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  interviewPanelists<T extends Prisma.Organization$interviewPanelistsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$interviewPanelistsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewPanelistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  interviewRescheduleRequests<T extends Prisma.Organization$interviewRescheduleRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$interviewRescheduleRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewRescheduleRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5080,6 +6160,102 @@ export type Organization$offerEventsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.OfferEventScalarFieldEnum | Prisma.OfferEventScalarFieldEnum[]
+}
+
+/**
+ * Organization.screeningReviews
+ */
+export type Organization$screeningReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScreeningReview
+   */
+  select?: Prisma.ScreeningReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScreeningReview
+   */
+  omit?: Prisma.ScreeningReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScreeningReviewInclude<ExtArgs> | null
+  where?: Prisma.ScreeningReviewWhereInput
+  orderBy?: Prisma.ScreeningReviewOrderByWithRelationInput | Prisma.ScreeningReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ScreeningReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScreeningReviewScalarFieldEnum | Prisma.ScreeningReviewScalarFieldEnum[]
+}
+
+/**
+ * Organization.notifications
+ */
+export type Organization$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * Organization.interviewPanelists
+ */
+export type Organization$interviewPanelistsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InterviewPanelist
+   */
+  select?: Prisma.InterviewPanelistSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InterviewPanelist
+   */
+  omit?: Prisma.InterviewPanelistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InterviewPanelistInclude<ExtArgs> | null
+  where?: Prisma.InterviewPanelistWhereInput
+  orderBy?: Prisma.InterviewPanelistOrderByWithRelationInput | Prisma.InterviewPanelistOrderByWithRelationInput[]
+  cursor?: Prisma.InterviewPanelistWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InterviewPanelistScalarFieldEnum | Prisma.InterviewPanelistScalarFieldEnum[]
+}
+
+/**
+ * Organization.interviewRescheduleRequests
+ */
+export type Organization$interviewRescheduleRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InterviewRescheduleRequest
+   */
+  select?: Prisma.InterviewRescheduleRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InterviewRescheduleRequest
+   */
+  omit?: Prisma.InterviewRescheduleRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InterviewRescheduleRequestInclude<ExtArgs> | null
+  where?: Prisma.InterviewRescheduleRequestWhereInput
+  orderBy?: Prisma.InterviewRescheduleRequestOrderByWithRelationInput | Prisma.InterviewRescheduleRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InterviewRescheduleRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InterviewRescheduleRequestScalarFieldEnum | Prisma.InterviewRescheduleRequestScalarFieldEnum[]
 }
 
 /**

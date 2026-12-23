@@ -23,6 +23,7 @@ import {
 import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
 import offerRoutes from "./modules/offer/offer.route.js";
 import candidatePortalRoutes from "./modules/candidate-portal/candidate-portal.route.js";
+import notificationRoutes, { ownNotificationRouter } from "./modules/notification/notification.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -134,7 +135,13 @@ const openApi = {
       delete: { summary: "Soft delete application", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application deleted" } } }
     },
     "/applications/{id}/stage": {
-      post: { summary: "Change application pipeline stage", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application stage updated" }, "409": { description: "Invalid stage transition" } } }
+      post: { summary: "Change application pipeline stage (optional structured rejection reason)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Application stage updated" }, "409": { description: "Invalid stage transition" } } }
+    },
+    "/applications/{id}/screening": {
+      get: { summary: "Get screening summary, tags, rejection reason, and append-only screening reviews", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Screening summary" } } }
+    },
+    "/applications/{id}/screening-reviews": {
+      post: { summary: "Append a screening review (verdict, optional rating/notes/tags)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Screening review recorded" }, "409": { description: "Application terminal" } } }
     },
     "/interviews": {
       get: { summary: "List interviews", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview list" } } },
@@ -146,6 +153,12 @@ const openApi = {
     },
     "/interviews/{id}/status": {
       post: { summary: "Change interview status (COMPLETED/CANCELLED/NO_SHOW)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview status updated" }, "409": { description: "Invalid status transition" } } }
+    },
+    "/interviews/{id}/reschedule-requests": {
+      get: { summary: "List candidate reschedule requests for an interview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Reschedule requests" } } }
+    },
+    "/interviews/{id}/reschedule-requests/{requestId}/respond": {
+      post: { summary: "Approve or reject a reschedule request (approval updates schedule)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }, { name: "requestId", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Reschedule request updated" }, "409": { description: "Already resolved, interview not scheduled, or conflict" } } }
     },
     "/interviews/{id}/evaluations": {
       get: { summary: "List evaluations for an interview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Evaluation list" } } },
@@ -190,6 +203,11 @@ const openApi = {
     "/candidate/applications/{id}/withdraw": { post: { summary: "Withdraw own application", security: [{ bearerAuth: [] }], responses: { "200": { description: "Application withdrawn" }, "409": { description: "Application terminal" } } } },
     "/candidate/interviews": { get: { summary: "List own interviews", security: [{ bearerAuth: [] }], responses: { "200": { description: "Own interviews" } } } },
     "/candidate/interviews/{id}/respond": { post: { summary: "Confirm or decline own scheduled interview", security: [{ bearerAuth: [] }], responses: { "200": { description: "Interview response recorded" }, "409": { description: "Interview not scheduled" } } } },
+    "/candidate/interviews/{id}/reschedule-requests": { post: { summary: "Request a new interview time", security: [{ bearerAuth: [] }], responses: { "201": { description: "Reschedule request submitted" }, "409": { description: "Interview not scheduled or request already pending" } } } },
+    "/notifications": { get: { summary: "List own notifications across organizations (optional unreadOnly)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Notification list" } } } },
+    "/notifications/{id}/read": { post: { summary: "Mark own notification as read", security: [{ bearerAuth: [] }], responses: { "200": { description: "Notification marked as read" } } } },
+    "/notifications/organization": { get: { summary: "List notifications for the current organization and authenticated user", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Organization notification list" } } } },
+    "/notifications/organization/{id}/read": { post: { summary: "Mark organization notification as read", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Notification marked as read" } } } },
     "/candidate/offers": { get: { summary: "List own non-draft offers", security: [{ bearerAuth: [] }], responses: { "200": { description: "Own offers" } } } },
     "/candidate/offers/{id}": { get: { summary: "Get own non-draft offer", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer detail" }, "404": { description: "Offer not found" } } } },
     "/candidate/offers/{id}/accept": { post: { summary: "Accept sent offer (moves application to HIRED)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Offer accepted" }, "409": { description: "Offer expired or settled" } } } },
@@ -223,5 +241,7 @@ app.use("/api/v1/evaluations", evaluationRouter);
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/offers", offerRoutes);
 app.use("/api/v1/candidate", candidatePortalRoutes);
+app.use("/api/v1/notifications/organization", notificationRoutes);
+app.use("/api/v1/notifications", ownNotificationRouter);
 app.use(notFound);
 app.use(errorHandler);

@@ -13,10 +13,12 @@ const futureDate = z.coerce.date().refine((value) => value.getTime() > Date.now(
 });
 
 export const interviewParamsSchema = z.object({ id: uuid });
+export const rescheduleRequestParamsSchema = z.object({ id: uuid, requestId: uuid });
 
 export const createInterviewSchema = z.object({
   applicationId: uuid,
   interviewerId: uuid,
+  panelistIds: z.array(uuid).min(1).max(20).optional(),
   title: z.string().trim().min(2).max(160),
   mode: interviewMode.default("VIDEO"),
   scheduledAt: futureDate,
@@ -28,6 +30,7 @@ export const createInterviewSchema = z.object({
 
 export const updateInterviewSchema = z.object({
   interviewerId: uuid.optional(),
+  panelistIds: z.array(uuid).min(1).max(20).optional(),
   title: z.string().trim().min(2).max(160).optional(),
   mode: interviewMode.optional(),
   scheduledAt: futureDate.optional(),
@@ -35,6 +38,17 @@ export const updateInterviewSchema = z.object({
   timezone: z.string().trim().min(1).max(64).optional(),
   location: optionalText(500).nullable().optional(),
   notes: optionalText(2000).nullable().optional()
+}).strict();
+
+export const createRescheduleRequestSchema = z.object({
+  proposedAt: futureDate,
+  durationMinutes: z.number().int().min(15).max(480).optional(),
+  reason: optionalText(1000).optional()
+}).strict();
+
+export const respondRescheduleRequestSchema = z.object({
+  status: z.enum(["APPROVED", "REJECTED"]),
+  responseNote: optionalText(1000).optional()
 }).strict();
 
 export const changeInterviewStatusSchema = z.object({

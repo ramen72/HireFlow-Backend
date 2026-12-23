@@ -63,6 +63,28 @@ export async function changeStage(req: Request, res: Response, next: NextFunctio
   } catch (error) { next(error); }
 }
 
+export async function addScreeningReview(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = await applicationService.addScreeningReview(
+      req.organizationContext!.organizationId,
+      req.auth!.sub,
+      req.params.id as string,
+      req.body
+    );
+    success(res, "Screening review recorded", data, 201);
+  } catch (error) { next(error); }
+}
+
+export async function getScreening(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = await applicationService.getScreening(
+      req.organizationContext!.organizationId,
+      req.params.id as string
+    );
+    success(res, "Screening summary retrieved", { screening: data });
+  } catch (error) { next(error); }
+}
+
 export async function remove(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     await applicationService.remove(

@@ -7,7 +7,9 @@ import {
   createInterviewSchema,
   updateInterviewSchema,
   changeInterviewStatusSchema,
+  respondRescheduleRequestSchema,
   interviewParamsSchema,
+  rescheduleRequestParamsSchema,
   interviewQuerySchema
 } from "./interview.validation.js";
 
@@ -45,6 +47,21 @@ router.post(
   viewers,
   validateBody(changeInterviewStatusSchema),
   controller.changeStatus
+);
+router.get(
+  "/:id/reschedule-requests",
+  validateParams(interviewParamsSchema),
+  resolveOrganizationContext,
+  viewers,
+  controller.listRescheduleRequests
+);
+router.post(
+  "/:id/reschedule-requests/:requestId/respond",
+  validateParams(rescheduleRequestParamsSchema),
+  resolveOrganizationContext,
+  viewers,
+  validateBody(respondRescheduleRequestSchema),
+  controller.respondRescheduleRequest
 );
 
 export default router;

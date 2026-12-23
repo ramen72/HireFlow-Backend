@@ -111,6 +111,17 @@ export async function respondInterview(req: Request, res: Response, next: NextFu
   } catch (error) { next(error); }
 }
 
+export async function requestInterviewReschedule(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const rescheduleRequest = await candidatePortalService.requestInterviewReschedule(
+      req.auth!.sub,
+      req.params.id as string,
+      req.body
+    );
+    success(res, "Reschedule request submitted", { rescheduleRequest }, 201);
+  } catch (error) { next(error); }
+}
+
 export async function listOffers(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const data = await candidatePortalService.listOffers(req.auth!.sub, req.query as never);

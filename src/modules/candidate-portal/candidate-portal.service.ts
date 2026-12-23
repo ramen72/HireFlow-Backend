@@ -6,6 +6,9 @@ import { claimCandidateProfiles } from "../../services/candidate-identity.servic
 import { candidateService } from "../candidate/candidate.service.js";
 import { jobService } from "../job/job.service.js";
 import { offerService } from "../offer/offer.service.js";
+import { interviewService } from "../interview/interview.service.js";
+import { notificationService } from "../notification/notification.service.js";
+import type { createRescheduleRequestSchema } from "../interview/interview.validation.js";
 import type { candidateOfferQuerySchema } from "../offer/offer.validation.js";
 import type {
   createPortalApplicationSchema,
@@ -22,6 +25,7 @@ type PortalApplicationQuery = z.infer<typeof portalApplicationQuerySchema>;
 type PortalInterviewQuery = z.infer<typeof portalInterviewQuerySchema>;
 type RespondPortalInterviewInput = z.infer<typeof respondPortalInterviewSchema>;
 type WithdrawPortalApplicationInput = z.infer<typeof withdrawPortalApplicationSchema>;
+type CreateRescheduleRequestInput = z.infer<typeof createRescheduleRequestSchema>;
 
 const TERMINAL_APPLICATION_STATUSES = ["HIRED", "REJECTED", "WITHDRAWN", "DELETED"] as const;
 
@@ -62,7 +66,24 @@ const candidateInterviewSelect = {
   cancelledAt: true,
   createdAt: true,
   updatedAt: true,
-  interviewer: { select: { id: true, name: true } }
+  interviewer: { select: { id: true, name: true } },
+  panelists: {
+    select: { userId: true, user: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "asc" as const }
+  },
+  rescheduleRequests: {
+    orderBy: { createdAt: "desc" as const },
+    select: {
+      id: true,
+      proposedAt: true,
+      durationMinutes: true,
+      reason: true,
+      status: true,
+      responseNote: true,
+      createdAt: true,
+      respondedAt: true
+    }
+  }
 } satisfies Prisma.InterviewSelect;
 
 const candidateApplicationListSelect = {
@@ -367,6 +388,15 @@ export const candidatePortalService = {
       });
       return created;
     });
+    await notificationService.notify({
+      organizationId: job.organizationId,
+      recipientUserId: userId,
+      recipientEmail: user.email,
+      type: "APPLICATION_SUBMITTED",
+      subject: `Application received: ${job.title}`,
+      body: `Your application for ${job.title} has been received.`,
+      metadata: { applicationId: application.id, jobId: job.id }
+    });
     return getOwnedApplication(userId, application.id);
   },
 
@@ -415,7 +445,13 @@ export const candidatePortalService = {
         status: { not: "DELETED" },
         candidate: { userId }
       },
-      select: { id: true, organizationId: true, status: true }
+      select: {
+        id: true,
+        organizationId: true,
+        status: true,
+        createdById: true,
+        job: { select: { title: true } }
+      }
     });
     if (!existing) throw new NotFoundError("Application not found");
     if ((TERMINAL_APPLICATION_STATUSES as readonly string[]).includes(existing.status)) {
@@ -452,6 +488,23 @@ export const candidatePortalService = {
         "Application withdrawn by candidate"
       );
     });
+    if (existing.createdById && existing.createdById !== userId) {
+      const creator = await prisma.user.findUnique({
+        where: { id: existing.createdById },
+        select: { id: true, email: true }
+      });
+      if (creator) {
+        await notificationService.notify({
+          organizationId: existing.organizationId,
+          recipientUserId: creator.id,
+          recipientEmail: creator.email,
+          type: "APPLICATION_STAGE_CHANGED",
+          subject: `Application withdrawn: ${existing.job.title}`,
+          body: `A candidate withdrew their application for ${existing.job.title}.`,
+          metadata: { applicationId: id, fromStatus: existing.status, toStatus: "WITHDRAWN" }
+        });
+      }
+    }
     return getOwnedApplication(userId, id);
   },
 
@@ -500,7 +553,17 @@ export const candidatePortalService = {
           status: { not: "DELETED" }
         }
       },
-      select: { id: true, status: true, applicationId: true, application: { select: { status: true } } }
+      select: {
+        id: true,
+        organizationId: true,
+        status: true,
+        title: true,
+        interviewerId: true,
+        createdById: true,
+        applicationId: true,
+        panelists: { select: { userId: true } },
+        application: { select: { status: true } }
+      }
     });
     if (!interview) throw new NotFoundError("Interview not found");
     if (interview.status !== "SCHEDULED") {
@@ -509,7 +572,7 @@ export const candidatePortalService = {
     if ((TERMINAL_APPLICATION_STATUSES as readonly string[]).includes(interview.application.status)) {
       throw new ConflictError(`Cannot respond for an application in ${interview.application.status} status`);
     }
-    return prisma.interview.update({
+    const updated = await prisma.interview.update({
       where: { id },
       data: {
         candidateResponse: input.response,
@@ -518,6 +581,44 @@ export const candidatePortalService = {
       },
       select: candidateInterviewSelect
     });
+    const orgUserIds = [
+      ...new Set([
+        interview.interviewerId,
+        interview.createdById,
+        ...interview.panelists.map((panelist) => panelist.userId)
+      ])
+    ].filter((orgUserId) => orgUserId !== userId);
+    if (orgUserIds.length > 0) {
+      const users = await prisma.user.findMany({
+        where: { id: { in: orgUserIds } },
+        select: { id: true, email: true }
+      });
+      for (const orgUser of users) {
+        await notificationService.notify({
+          organizationId: interview.organizationId,
+          recipientUserId: orgUser.id,
+          recipientEmail: orgUser.email,
+          type: "INTERVIEW_RESPONDED",
+          subject: `Interview ${input.response.toLowerCase()}: ${interview.title}`,
+          body: `The candidate ${input.response === "CONFIRMED" ? "confirmed" : "declined"} the interview scheduled for ${interview.title}.${input.note ? ` Note: ${input.note}` : ""}`,
+          metadata: {
+            interviewId: interview.id,
+            applicationId: interview.applicationId,
+            response: input.response
+          }
+        });
+      }
+    }
+    return updated;
+  },
+
+  async requestInterviewReschedule(
+    userId: string,
+    id: string,
+    input: CreateRescheduleRequestInput
+  ) {
+    await claimCandidateProfiles(userId);
+    return interviewService.createCandidateRescheduleRequest(userId, id, input);
   },
 
   async listOffers(userId: string, query: z.infer<typeof candidateOfferQuerySchema>) {

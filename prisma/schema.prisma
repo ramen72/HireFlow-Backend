@@ -125,6 +125,11 @@ model User {
   candidateProfiles CandidateProfile[] @relation("CandidateProfileUser")
   offersCreated Offer[] @relation("OfferCreator")
   offerEvents OfferEvent[] @relation("OfferEventActor")
+  screeningReviews ScreeningReview[] @relation("ScreeningReviewer")
+  notifications Notification[] @relation("NotificationRecipient")
+  interviewPanelAssignments InterviewPanelist[] @relation("InterviewPanelistUser")
+  rescheduleRequests InterviewRescheduleRequest[] @relation("RescheduleRequestedBy")
+  rescheduleResponses InterviewRescheduleRequest[] @relation("RescheduleRespondedBy")
 
   @@index([role])
   @@index([status])
@@ -214,6 +219,10 @@ model Organization {
   interviewEvaluations InterviewEvaluation[]
   offers Offer[]
   offerEvents OfferEvent[]
+  screeningReviews ScreeningReview[]
+  notifications Notification[]
+  interviewPanelists InterviewPanelist[]
+  interviewRescheduleRequests InterviewRescheduleRequest[]
 
   @@index([status])
   @@index([createdById])
@@ -485,6 +494,11 @@ model Application {
   source         String?
   coverLetter    String?
   notes          String?
+  tags           String[]          @default([])
+  screeningVerdict ScreeningVerdict?
+  screeningRating  Int?
+  rejectionReason  RejectionReason?
+  rejectionNote    String?
   hiredAt        DateTime?
   rejectedAt     DateTime?
   withdrawnAt    DateTime?
@@ -500,6 +514,7 @@ model Application {
   statusHistory ApplicationStatusHistory[]
   interviews    Interview[]
   offers        Offer[]
+  screeningReviews ScreeningReview[]
 
   @@unique([organizationId, jobId, candidateId])
   @@index([organizationId, status])
@@ -568,6 +583,8 @@ model Interview {
   createdBy     User                     @relation("InterviewCreator", fields: [createdById], references: [id], onDelete: Restrict)
   statusHistory InterviewStatusHistory[]
   evaluations   InterviewEvaluation[]
+  panelists     InterviewPanelist[]
+  rescheduleRequests InterviewRescheduleRequest[]
 
   @@index([organizationId, scheduledAt])
   @@index([organizationId, status])
@@ -761,4 +778,122 @@ model OfferEvent {
   @@index([offerId, createdAt])
   @@index([organizationId, createdAt])
   @@index([actorId])
+}
+
+enum ScreeningVerdict {
+  ADVANCE
+  HOLD
+  REJECT
+}
+
+enum RejectionReason {
+  NOT_QUALIFIED
+  SKILL_MISMATCH
+  EXPERIENCE_MISMATCH
+  SALARY_MISMATCH
+  LOCATION_MISMATCH
+  POSITION_FILLED
+  OTHER
+}
+
+enum NotificationType {
+  APPLICATION_SUBMITTED
+  APPLICATION_STAGE_CHANGED
+  OFFER_SENT
+  OFFER_ACCEPTED
+  OFFER_DECLINED
+  OFFER_WITHDRAWN
+  INTERVIEW_SCHEDULED
+  INTERVIEW_RESPONDED
+  INTERVIEW_RESCHEDULE_REQUESTED
+  INTERVIEW_RESCHEDULED
+  INTERVIEW_RESCHEDULE_REJECTED
+}
+
+enum RescheduleRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ScreeningReview {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  applicationId  String           @db.Uuid
+  reviewerId     String           @db.Uuid
+  verdict        ScreeningVerdict
+  rating         Int?
+  notes          String?
+  tags           String[]         @default([])
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  application  Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reviewer     User         @relation("ScreeningReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([reviewerId])
+}
+
+model Notification {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid
+  recipientUserId String?          @db.Uuid
+  recipientEmail  String
+  type            NotificationType
+  subject         String
+  body            String
+  metadata        Json?
+  readAt          DateTime?
+  createdAt       DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipient    User?        @relation("NotificationRecipient", fields: [recipientUserId], references: [id], onDelete: SetNull)
+
+  @@index([recipientUserId, readAt])
+  @@index([recipientEmail, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model InterviewPanelist {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  interviewId    String   @db.Uuid
+  userId         String   @db.Uuid
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  interview    Interview    @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  user         User         @relation("InterviewPanelistUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, userId])
+  @@index([organizationId, userId])
+  @@index([userId])
+}
+
+model InterviewRescheduleRequest {
+  id              String                  @id @default(uuid()) @db.Uuid
+  organizationId  String                  @db.Uuid
+  interviewId     String                  @db.Uuid
+  requestedById   String                  @db.Uuid
+  proposedAt      DateTime
+  durationMinutes Int?
+  reason          String?
+  status          RescheduleRequestStatus @default(PENDING)
+  respondedById   String?                 @db.Uuid
+  respondedAt     DateTime?
+  responseNote    String?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  interview    Interview    @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  requestedBy  User         @relation("RescheduleRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  respondedBy  User?        @relation("RescheduleRespondedBy", fields: [respondedById], references: [id], onDelete: SetNull)
+
+  @@index([interviewId, createdAt])
+  @@index([organizationId, status])
+  @@index([requestedById])
+  @@index([respondedById])
 }

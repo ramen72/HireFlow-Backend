@@ -161,3 +161,23 @@ export type Offer = Prisma.OfferModel
  * 
  */
 export type OfferEvent = Prisma.OfferEventModel
+/**
+ * Model ScreeningReview
+ * 
+ */
+export type ScreeningReview = Prisma.ScreeningReviewModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model InterviewPanelist
+ * 
+ */
+export type InterviewPanelist = Prisma.InterviewPanelistModel
+/**
+ * Model InterviewRescheduleRequest
+ * 
+ */
+export type InterviewRescheduleRequest = Prisma.InterviewRescheduleRequestModel

@@ -1,7 +1,8 @@
-import type { Prisma } from "../../generated/prisma/client.js";
+import type { NotificationType, Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
 import { ConflictError, NotFoundError } from "../../utils/errors.js";
 import { offerService } from "../offer/offer.service.js";
+import { notificationService } from "../notification/notification.service.js";
 import { APPLICATION_PIPELINE_ORDER } from "./application.validation.js";
 
 type PipelineStatus = (typeof APPLICATION_PIPELINE_ORDER)[number];
@@ -11,6 +12,27 @@ interface ApplicationInput {
   source?: string | null;
   coverLetter?: string | null;
   notes?: string | null;
+}
+
+interface StageInput {
+  status: PipelineStatus;
+  note?: string;
+  rejectionReason?:
+    | "NOT_QUALIFIED"
+    | "SKILL_MISMATCH"
+    | "EXPERIENCE_MISMATCH"
+    | "SALARY_MISMATCH"
+    | "LOCATION_MISMATCH"
+    | "POSITION_FILLED"
+    | "OTHER";
+  rejectionNote?: string;
+}
+
+interface ScreeningReviewInput {
+  verdict: "ADVANCE" | "HOLD" | "REJECT";
+  rating?: number;
+  notes?: string;
+  tags?: string[];
 }
 
 interface CreateApplicationInput {
@@ -86,8 +108,29 @@ const applicationDetailInclude = {
       durationMinutes: true,
       status: true,
       interviewerId: true,
-      candidateResponse: true
+      candidateResponse: true,
+      panelists: {
+        select: { userId: true, user: { select: { id: true, name: true, email: true } } },
+        orderBy: { createdAt: "asc" as const }
+      },
+      rescheduleRequests: {
+        orderBy: { createdAt: "desc" as const },
+        select: {
+          id: true,
+          proposedAt: true,
+          durationMinutes: true,
+          reason: true,
+          status: true,
+          responseNote: true,
+          createdAt: true,
+          respondedAt: true
+        }
+      }
     }
+  },
+  screeningReviews: {
+    orderBy: { createdAt: "desc" as const },
+    include: { reviewer: { select: { id: true, name: true, email: true } } }
   }
 } satisfies Prisma.ApplicationInclude;
 
@@ -111,6 +154,30 @@ function historyData(
   note: string | null
 ) {
   return { organizationId, applicationId, fromStatus, toStatus, changedById, note };
+}
+
+async function notifyApplicationCandidate(
+  organizationId: string,
+  applicationId: string,
+  type: NotificationType,
+  subject: string,
+  body: string,
+  metadata?: Prisma.InputJsonValue
+) {
+  const application = await prisma.application.findFirst({
+    where: { id: applicationId, organizationId },
+    select: { candidate: { select: { email: true, userId: true } } }
+  });
+  if (!application) return;
+  await notificationService.notify({
+    organizationId,
+    recipientUserId: application.candidate.userId,
+    recipientEmail: application.candidate.email,
+    type,
+    subject,
+    body,
+    ...(metadata !== undefined ? { metadata } : {})
+  });
 }
 
 async function findApplication(organizationId: string, id: string) {
@@ -170,8 +237,8 @@ export const applicationService = {
     });
     if (existing) throw new ConflictError("Candidate has already applied to this job");
 
-    return prisma.$transaction(async (tx) => {
-      const application = await tx.application.create({
+    const application = await prisma.$transaction(async (tx) => {
+      const created = await tx.application.create({
         data: {
           organizationId,
           jobId: input.jobId,
@@ -184,10 +251,23 @@ export const applicationService = {
         }
       });
       await tx.applicationStatusHistory.create({
-        data: historyData(organizationId, application.id, null, "APPLIED", userId, null)
+        data: historyData(organizationId, created.id, null, "APPLIED", userId, null)
       });
-      return application;
+      return created;
     });
+    const context = await prisma.application.findUnique({
+      where: { id: application.id },
+      select: { job: { select: { title: true } } }
+    });
+    await notifyApplicationCandidate(
+      organizationId,
+      application.id,
+      "APPLICATION_SUBMITTED",
+      `Application received: ${context?.job.title ?? "Job"}`,
+      `Your application for ${context?.job.title ?? "the role"} has been received.`,
+      { applicationId: application.id, jobId: input.jobId }
+    );
+    return application;
   },
 
   async list(
@@ -198,6 +278,7 @@ export const applicationService = {
       status?: PipelineStatus;
       jobId?: string;
       candidateId?: string;
+      tag?: string;
     }
   ) {
     const where: Prisma.ApplicationWhereInput = {
@@ -205,7 +286,8 @@ export const applicationService = {
       deletedAt: null,
       status: query.status ? query.status : { not: "DELETED" },
       ...(query.jobId ? { jobId: query.jobId } : {}),
-      ...(query.candidateId ? { candidateId: query.candidateId } : {})
+      ...(query.candidateId ? { candidateId: query.candidateId } : {}),
+      ...(query.tag ? { tags: { has: query.tag } } : {})
     };
     const [items, total] = await Promise.all([
       prisma.application.findMany({
@@ -276,7 +358,7 @@ export const applicationService = {
     organizationId: string,
     userId: string,
     id: string,
-    input: { status: PipelineStatus; note?: string }
+    input: StageInput
   ) {
     const existing = await findApplication(organizationId, id);
     if (existing.status === "DELETED") throw new NotFoundError("Application not found");
@@ -288,10 +370,14 @@ export const applicationService = {
     const now = new Date();
     const data: Prisma.ApplicationUncheckedUpdateInput = { status: input.status };
     if (input.status === "HIRED") data.hiredAt = now;
-    if (input.status === "REJECTED") data.rejectedAt = now;
+    if (input.status === "REJECTED") {
+      data.rejectedAt = now;
+      if (input.rejectionReason !== undefined) data.rejectionReason = input.rejectionReason;
+      if (input.rejectionNote !== undefined) data.rejectionNote = input.rejectionNote;
+    }
     if (input.status === "WITHDRAWN") data.withdrawnAt = now;
 
-    return prisma.$transaction(async (tx) => {
+    const application = await prisma.$transaction(async (tx) => {
       const result = await tx.application.updateMany({
         where: { id, organizationId, status: existing.status, deletedAt: null },
         data
@@ -321,6 +407,85 @@ export const applicationService = {
       }
       return tx.application.findUniqueOrThrow({ where: { id } });
     });
+    const context = await prisma.application.findUnique({
+      where: { id },
+      select: { job: { select: { title: true } } }
+    });
+    const jobTitle = context?.job.title ?? "the role";
+    let body = `Your application for ${jobTitle} moved to ${input.status}.`;
+    if (input.status === "REJECTED" && input.rejectionReason) {
+      body += ` Reason: ${input.rejectionReason}.`;
+    }
+    if (input.note) body += ` Note: ${input.note}`;
+    await notifyApplicationCandidate(
+      organizationId,
+      id,
+      "APPLICATION_STAGE_CHANGED",
+      `Application update: ${jobTitle} — ${input.status}`,
+      body,
+      {
+        applicationId: id,
+        fromStatus: existing.status,
+        toStatus: input.status,
+        ...(input.rejectionReason ? { rejectionReason: input.rejectionReason } : {})
+      }
+    );
+    return application;
+  },
+
+  async addScreeningReview(
+    organizationId: string,
+    userId: string,
+    id: string,
+    input: ScreeningReviewInput
+  ) {
+    const existing = await findApplication(organizationId, id);
+    if (["HIRED", "REJECTED", "WITHDRAWN", "DELETED"].includes(existing.status)) {
+      throw new ConflictError(`Cannot add a screening review for an application in ${existing.status} status`);
+    }
+    return prisma.$transaction(async (tx) => {
+      const review = await tx.screeningReview.create({
+        data: {
+          organizationId,
+          applicationId: id,
+          reviewerId: userId,
+          verdict: input.verdict,
+          ...(input.rating !== undefined ? { rating: input.rating } : {}),
+          ...(input.notes !== undefined ? { notes: input.notes } : {}),
+          tags: input.tags ?? existing.tags
+        },
+        include: { reviewer: { select: { id: true, name: true, email: true } } }
+      });
+      const data: Prisma.ApplicationUncheckedUpdateInput = { screeningVerdict: input.verdict };
+      if (input.rating !== undefined) data.screeningRating = input.rating;
+      if (input.tags !== undefined) data.tags = input.tags;
+      const application = await tx.application.update({ where: { id }, data });
+      return { application, review };
+    });
+  },
+
+  async getScreening(organizationId: string, id: string) {
+    const application = await prisma.application.findFirst({
+      where: { id, organizationId, deletedAt: null, status: { not: "DELETED" } },
+      select: {
+        id: true,
+        organizationId: true,
+        jobId: true,
+        candidateId: true,
+        status: true,
+        tags: true,
+        screeningVerdict: true,
+        screeningRating: true,
+        rejectionReason: true,
+        rejectionNote: true,
+        screeningReviews: {
+          orderBy: { createdAt: "desc" },
+          include: { reviewer: { select: { id: true, name: true, email: true } } }
+        }
+      }
+    });
+    if (!application) throw new NotFoundError("Application not found");
+    return application;
   },
 
   async remove(organizationId: string, userId: string, id: string) {

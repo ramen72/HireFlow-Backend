@@ -87,6 +87,14 @@
     {
       "key": "candidateProfileId",
       "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "rescheduleRequestId",
+      "value": ""
     }
   ],
   "item": [
@@ -1868,6 +1876,198 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"reason\": \"Accepted another position\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workflow: Screening, Notifications & Interview Panels",
+      "item": [
+        {
+          "name": "Add Screening Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/screening-reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verdict\": \"ADVANCE\",\n  \"rating\": 4,\n  \"notes\": \"Strong fit\",\n  \"tags\": [\"Strong\", \"Backend\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Screening Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/screening"
+          }
+        },
+        {
+          "name": "List Applications by Tag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/applications?tag=Strong"
+          }
+        },
+        {
+          "name": "Reject Application with Reason",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/stage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"rejectionReason\": \"SKILL_MISMATCH\",\n  \"rejectionNote\": \"Needs Go experience\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Own Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "List Unread Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications?unreadOnly=true"
+          }
+        },
+        {
+          "name": "Mark Own Notification Read",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "List Organization Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/organization"
+          }
+        },
+        {
+          "name": "Mark Organization Notification Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/organization/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "Schedule Panel Interview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/interviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"interviewerId\": \"{{interviewerId}}\",\n  \"panelistIds\": [\"{{panelistId}}\"],\n  \"title\": \"Panel Interview\",\n  \"mode\": \"VIDEO\",\n  \"scheduledAt\": \"2027-01-10T10:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Request Interview Reschedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/interviews/{{interviewId}}/reschedule-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposedAt\": \"2027-01-12T10:00:00.000Z\",\n  \"durationMinutes\": 90,\n  \"reason\": \"Work conflict\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Interview Reschedule Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/reschedule-requests"
+          }
+        },
+        {
+          "name": "Respond to Reschedule Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/reschedule-requests/{{rescheduleRequestId}}/respond",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"responseNote\": \"Works for the panel\"\n}"
             }
           }
         }

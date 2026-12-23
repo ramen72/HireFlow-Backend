@@ -9,7 +9,8 @@ import {
   changeStageSchema,
   applicationParamsSchema,
   applicationQuerySchema,
-  pipelineQuerySchema
+  pipelineQuerySchema,
+  screeningReviewSchema
 } from "./application.validation.js";
 
 const router = Router();
@@ -24,6 +25,8 @@ router.get("/pipeline", resolveOrganizationContext, viewers, validateQuery(pipel
 router.get("/:id", validateParams(applicationParamsSchema), resolveOrganizationContext, viewers, controller.get);
 router.patch("/:id", validateParams(applicationParamsSchema), resolveOrganizationContext, managers, validateBody(updateApplicationSchema), controller.update);
 router.post("/:id/stage", validateParams(applicationParamsSchema), resolveOrganizationContext, managers, validateBody(changeStageSchema), controller.changeStage);
+router.get("/:id/screening", validateParams(applicationParamsSchema), resolveOrganizationContext, viewers, controller.getScreening);
+router.post("/:id/screening-reviews", validateParams(applicationParamsSchema), resolveOrganizationContext, viewers, validateBody(screeningReviewSchema), controller.addScreeningReview);
 router.delete("/:id", validateParams(applicationParamsSchema), resolveOrganizationContext, organizationAdmins, controller.remove);
 
 export default router;

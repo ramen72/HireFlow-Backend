@@ -3,6 +3,8 @@ import type { z } from "zod";
 import { prisma } from "../../config/prisma.js";
 import { ConflictError, NotFoundError } from "../../utils/errors.js";
 import { claimCandidateProfiles } from "../../services/candidate-identity.service.js";
+import { notificationService } from "../notification/notification.service.js";
+import type { NotificationType } from "../../generated/prisma/client.js";
 import type {
   candidateOfferQuerySchema,
   createOfferSchema,
@@ -57,6 +59,54 @@ const candidateOfferInclude = {
   }
 } satisfies Prisma.OfferInclude;
 
+async function notifyCandidateForOffer(
+  organizationId: string,
+  candidateId: string,
+  type: NotificationType,
+  subject: string,
+  body: string,
+  metadata?: Prisma.InputJsonValue
+) {
+  const candidate = await prisma.candidateProfile.findUnique({
+    where: { id: candidateId },
+    select: { email: true, userId: true }
+  });
+  if (!candidate) return;
+  await notificationService.notify({
+    organizationId,
+    recipientUserId: candidate.userId,
+    recipientEmail: candidate.email,
+    type,
+    subject,
+    body,
+    ...(metadata !== undefined ? { metadata } : {})
+  });
+}
+
+async function notifyUser(
+  organizationId: string,
+  userId: string,
+  type: NotificationType,
+  subject: string,
+  body: string,
+  metadata?: Prisma.InputJsonValue
+) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true }
+  });
+  if (!user) return;
+  await notificationService.notify({
+    organizationId,
+    recipientUserId: user.id,
+    recipientEmail: user.email,
+    type,
+    subject,
+    body,
+    ...(metadata !== undefined ? { metadata } : {})
+  });
+}
+
 async function expireOffers(organizationId?: string) {
   const now = new Date();
   const expired = await prisma.offer.findMany({
@@ -65,15 +115,17 @@ async function expireOffers(organizationId?: string) {
       expiresAt: { lte: now },
       ...(organizationId ? { organizationId } : {})
     },
-    select: { id: true, organizationId: true }
+    select: { id: true, organizationId: true, candidateId: true, title: true }
   });
   for (const offer of expired) {
+    let transitioned = false;
     await prisma.$transaction(async (tx) => {
       const result = await tx.offer.updateMany({
         where: { id: offer.id, status: "SENT" },
         data: { status: "EXPIRED", expiredAt: now }
       });
       if (result.count === 0) return;
+      transitioned = true;
       await tx.offerEvent.create({
         data: {
           organizationId: offer.organizationId,
@@ -85,6 +137,16 @@ async function expireOffers(organizationId?: string) {
         }
       });
     });
+    if (transitioned) {
+      await notifyCandidateForOffer(
+        offer.organizationId,
+        offer.candidateId,
+        "OFFER_WITHDRAWN",
+        `Offer expired: ${offer.title}`,
+        `Your offer for ${offer.title} has expired.`,
+        { offerId: offer.id, status: "EXPIRED" }
+      );
+    }
   }
   return expired.length;
 }
@@ -288,7 +350,7 @@ export const offerService = {
     }
 
     const now = new Date();
-    return prisma.$transaction(async (tx) => {
+    const sent = await prisma.$transaction(async (tx) => {
       const updated = await tx.offer.updateMany({
         where: { id, organizationId, status: "DRAFT" },
         data: { status: "SENT", sentAt: now }
@@ -328,6 +390,15 @@ export const offerService = {
       }
       return tx.offer.findUniqueOrThrow({ where: { id }, include: offerDetailInclude });
     });
+    await notifyCandidateForOffer(
+      organizationId,
+      sent.candidateId,
+      "OFFER_SENT",
+      `Offer sent: ${sent.title}`,
+      `You have received an offer for ${sent.title}. Please review and respond before ${sent.expiresAt.toISOString()}.`,
+      { offerId: sent.id, applicationId: sent.applicationId }
+    );
+    return sent;
   },
 
   async withdraw(organizationId: string, userId: string, id: string) {
@@ -336,10 +407,11 @@ export const offerService = {
     if (!["DRAFT", "SENT"].includes(offer.status)) {
       throw new ConflictError(`Cannot withdraw a ${offer.status.toLowerCase()} offer`);
     }
+    const previousStatus = offer.status;
     const now = new Date();
-    return prisma.$transaction(async (tx) => {
+    const withdrawn = await prisma.$transaction(async (tx) => {
       const updated = await tx.offer.updateMany({
-        where: { id, organizationId, status: offer.status },
+        where: { id, organizationId, status: previousStatus },
         data: { status: "WITHDRAWN", withdrawnAt: now }
       });
       if (updated.count === 0) throw new ConflictError("Offer changed concurrently");
@@ -347,7 +419,7 @@ export const offerService = {
         data: {
           organizationId,
           offerId: id,
-          fromStatus: offer.status,
+          fromStatus: previousStatus,
           toStatus: "WITHDRAWN",
           actorId: userId,
           note: null
@@ -355,6 +427,17 @@ export const offerService = {
       });
       return tx.offer.findUniqueOrThrow({ where: { id }, include: offerDetailInclude });
     });
+    if (previousStatus === "SENT") {
+      await notifyCandidateForOffer(
+        organizationId,
+        withdrawn.candidateId,
+        "OFFER_WITHDRAWN",
+        `Offer withdrawn: ${withdrawn.title}`,
+        `The offer for ${withdrawn.title} has been withdrawn.`,
+        { offerId: withdrawn.id, applicationId: withdrawn.applicationId }
+      );
+    }
+    return withdrawn;
   },
 
   async candidateList(userId: string, query: CandidateOfferQuery) {
@@ -412,7 +495,7 @@ export const offerService = {
     }
 
     const now = new Date();
-    return prisma.$transaction(async (tx) => {
+    const accepted = await prisma.$transaction(async (tx) => {
       const updated = await tx.offer.updateMany({
         where: { id, status: "SENT", expiresAt: { gt: now } },
         data: { status: "ACCEPTED", acceptedAt: now, respondedAt: now }
@@ -445,6 +528,15 @@ export const offerService = {
       });
       return tx.offer.findUniqueOrThrow({ where: { id }, include: offerDetailInclude });
     });
+    await notifyUser(
+      offer.organizationId,
+      offer.createdById,
+      "OFFER_ACCEPTED",
+      `Offer accepted: ${accepted.title}`,
+      `The candidate accepted the offer for ${accepted.title}. The application has been moved to HIRED.`,
+      { offerId: accepted.id, applicationId: accepted.applicationId }
+    );
+    return accepted;
   },
 
   async candidateDecline(userId: string, id: string, input: DeclineOfferInput) {
@@ -464,7 +556,7 @@ export const offerService = {
 
     const now = new Date();
     const reason = input.reason ?? null;
-    return prisma.$transaction(async (tx) => {
+    const declined = await prisma.$transaction(async (tx) => {
       const updated = await tx.offer.updateMany({
         where: { id, status: "SENT", expiresAt: { gt: now } },
         data: {
@@ -502,6 +594,15 @@ export const offerService = {
       });
       return tx.offer.findUniqueOrThrow({ where: { id }, include: offerDetailInclude });
     });
+    await notifyUser(
+      offer.organizationId,
+      offer.createdById,
+      "OFFER_DECLINED",
+      `Offer declined: ${declined.title}`,
+      `The candidate declined the offer for ${declined.title}.${reason ? ` Reason: ${reason}` : ""}`,
+      { offerId: declined.id, applicationId: declined.applicationId, reason }
+    );
+    return declined;
   },
 
   settleActiveOffersForApplication
