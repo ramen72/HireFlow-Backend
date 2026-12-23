@@ -17,9 +17,6 @@ const stageStatus = z.enum([
 const interviewStatus = z.enum(["SCHEDULED", "COMPLETED", "CANCELLED", "NO_SHOW"]);
 
 export const portalProfileParamsSchema = z.object({ id: uuid });
-export const publicApplyBySlugParamsSchema = z.object({
-  slug: z.string().trim().min(1).max(200)
-});
 export const portalResumeParamsSchema = z.object({ id: uuid, resumeId: uuid });
 export const portalApplicationParamsSchema = z.object({ id: uuid });
 export const portalInterviewParamsSchema = z.object({ id: uuid });
@@ -55,16 +52,6 @@ export const createPortalApplicationSchema = z.object({
   coverLetter: optionalText(5000).optional(),
   source: optionalText(100).optional(),
   resumeId: uuid.optional()
-}).strict();
-
-export const publicApplyBySlugSchema = z.object({
-  fullName: z.string().trim().min(2).max(150),
-  email: z.string().trim().email().max(254),
-  phone: optionalText(30).optional(),
-  location: optionalText(150).optional(),
-  headline: optionalText(200).optional(),
-  coverLetter: optionalText(5000).optional(),
-  source: optionalText(100).optional()
 }).strict();
 
 export const withdrawPortalApplicationSchema = z.object({

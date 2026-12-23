@@ -1,13 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
-import { afterAll, beforeAll, beforeEach, vi } from "vitest";
-
-// Tests persist Notification rows and assert on them; never make real SMTP
-// connections (they can stall the suite for seconds when the test host is down).
-vi.mock("../src/services/email.service.js", () => ({
-  sendEmail: vi.fn(async () => undefined)
-}));
+import { afterAll, beforeAll, beforeEach } from "vitest";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const envResult = dotenv.config({ path: path.join(rootDir, ".env.test"), override: true, quiet: true });

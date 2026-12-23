@@ -22,7 +22,7 @@ import {
 } from "./modules/evaluation/evaluation.route.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
 import offerRoutes from "./modules/offer/offer.route.js";
-import candidatePortalRoutes, { publicApplyRouter } from "./modules/candidate-portal/candidate-portal.route.js";
+import candidatePortalRoutes from "./modules/candidate-portal/candidate-portal.route.js";
 import notificationRoutes, { ownNotificationRouter } from "./modules/notification/notification.route.js";
 import reminderRoutes from "./modules/reminder/reminder.route.js";
 import { errorHandler } from "./middlewares/error.js";
@@ -108,9 +108,6 @@ const openApi = {
     "/jobs/statistics": { get: { summary: "Get organization job statistics", security: [{ bearerAuth: [] }], responses: { "200": { description: "Job statistics" } } } },
     "/public/jobs": { get: { summary: "List public published jobs", responses: { "200": { description: "Public job list" } } } },
     "/public/jobs/{slug}": { get: { summary: "Get public job by slug", responses: { "200": { description: "Public job" } } } },
-    "/public/jobs/{slug}/apply": {
-      post: { summary: "Apply anonymously to a published job by slug (rate-limited; resolves organization from job, no auth or org header)", parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }], requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["fullName", "email"], properties: { fullName: { type: "string" }, email: { type: "string", format: "email" }, phone: { type: "string" }, location: { type: "string" }, headline: { type: "string" }, coverLetter: { type: "string" }, source: { type: "string" } } } } } }, responses: { "201": { description: "Application submitted" }, "400": { description: "Invalid payload" }, "404": { description: "Published job not found or organization inactive" }, "409": { description: "Job not accepting applications or duplicate application" }, "429": { description: "Too many applications from this IP" } } }
-    },
     "/candidates": {
       get: { summary: "List candidates", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate list" } } },
       post: { summary: "Create candidate profile", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Candidate created" } } }
@@ -239,7 +236,6 @@ app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
 app.use("/api/v1/jobs", jobRoutes);
-app.use("/api/v1/public", publicApplyRouter);
 app.use("/api/v1/public", publicJobRouter);
 app.use("/api/v1/candidates", candidateRoutes);
 app.use("/api/v1/applications", applicationRoutes);

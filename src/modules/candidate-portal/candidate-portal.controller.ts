@@ -65,20 +65,6 @@ export async function apply(req: Request, res: Response, next: NextFunction): Pr
   } catch (error) { next(error); }
 }
 
-export async function applyPublicBySlug(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  try {
-    const application = await candidatePortalService.applyPublicBySlug(
-      req.params.slug as string,
-      req.body
-    );
-    success(res, "Application submitted", { application }, 201);
-  } catch (error) { next(error); }
-}
-
 export async function listApplications(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const data = await candidatePortalService.listApplications(req.auth!.sub, req.query as never);
