@@ -1,12 +1,19 @@
 import type { NotificationType, Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
-import { ConflictError, NotFoundError } from "../../utils/errors.js";
+import { ConflictError, ForbiddenError, NotFoundError } from "../../utils/errors.js";
 import { offerService } from "../offer/offer.service.js";
 import { notificationService } from "../notification/notification.service.js";
 import { APPLICATION_PIPELINE_ORDER } from "./application.validation.js";
 
 type PipelineStatus = (typeof APPLICATION_PIPELINE_ORDER)[number];
 type ApplicationStatus = PipelineStatus | "DELETED";
+type OrganizationRole =
+  | "ORGANIZATION_ADMIN"
+  | "RECRUITER"
+  | "HR"
+  | "HIRING_MANAGER"
+  | "INTERVIEWER"
+  | "CANDIDATE";
 
 interface ApplicationInput {
   source?: string | null;
@@ -357,11 +364,23 @@ export const applicationService = {
   async changeStage(
     organizationId: string,
     userId: string,
+    role: OrganizationRole,
     id: string,
     input: StageInput
   ) {
     const existing = await findApplication(organizationId, id);
     if (existing.status === "DELETED") throw new NotFoundError("Application not found");
+    if (role === "HIRING_MANAGER") {
+      const job = await prisma.job.findFirst({
+        where: { id: existing.jobId, organizationId },
+        select: { hiringManagerId: true }
+      });
+      if (job?.hiringManagerId !== userId) {
+        throw new ForbiddenError(
+          "Hiring managers can only change stages for jobs assigned to them"
+        );
+      }
+    }
     const allowed = nextStages[existing.status];
     if (!allowed.includes(input.status)) {
       throw new ConflictError(`Cannot move application from ${existing.status} to ${input.status}`);

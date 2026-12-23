@@ -56,6 +56,7 @@ export async function changeStage(req: Request, res: Response, next: NextFunctio
     const application = await applicationService.changeStage(
       req.organizationContext!.organizationId,
       req.auth!.sub,
+      req.organizationContext!.role,
       req.params.id as string,
       req.body
     );

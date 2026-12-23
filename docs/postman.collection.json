@@ -2150,6 +2150,32 @@
           }
         }
       ]
+    },
+    {
+      "name": "Workflow: Hiring Manager Stage",
+      "item": [
+        {
+          "name": "Hiring Manager: Change Application Stage (assigned job only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-organization-id",
+                "value": "{{organizationId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/stage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"note\": \"Advanced by assigned hiring manager\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

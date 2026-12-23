@@ -239,3 +239,13 @@ Response `summary` includes:
 Panel evaluation permission: interview panelists (INTERVIEWER role in the interview's `InterviewPanelist` rows) can now submit evaluations alongside managers and the primary interviewer. Unassigned interviewers still receive 403.
 
 `GET /interviews/:id/evaluations` and the interview detail endpoint are unchanged.
+
+## Hiring Manager Stage Permissions
+
+`POST /applications/:id/stage` now also permits organization members with the `HIRING_MANAGER` role, scoped to jobs where they are the assigned hiring manager (`Job.hiringManagerId === authenticated userId`).
+
+| Method | Path | Access | Policy |
+|---|---|---|---|
+| POST | `/applications/:id/stage` | ORGANIZATION_ADMIN, RECRUITER, HR (any job in org); HIRING_MANAGER (assigned job only); INTERVIEWER/CANDIDATE forbidden | HIRING_MANAGER requests for applications on jobs assigned to another user or with no hiring manager return 403. Foreign-tenant application ids return 404. Stage transitions, append-only history (`changedById` = hiring manager), structured rejection, offer settlement, and candidate notifications are unchanged. |
+
+Hiring managers still cannot create, update (notes/source/cover letter), or delete applications; those remain restricted to ORGANIZATION_ADMIN, RECRUITER, and HR (delete remains ORGANIZATION_ADMIN only). Viewing, screening, and interview/evaluation permissions are unchanged.
