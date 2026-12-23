@@ -60,7 +60,9 @@ export const ModelName = {
   Department: 'Department',
   Team: 'Team',
   TeamMember: 'TeamMember',
-  OrganizationInvitation: 'OrganizationInvitation'
+  OrganizationInvitation: 'OrganizationInvitation',
+  Job: 'Job',
+  JobStatusHistory: 'JobStatusHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -232,6 +234,46 @@ export const OrganizationInvitationScalarFieldEnum = {
 } as const
 
 export type OrganizationInvitationScalarFieldEnum = (typeof OrganizationInvitationScalarFieldEnum)[keyof typeof OrganizationInvitationScalarFieldEnum]
+
+
+export const JobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  createdById: 'createdById',
+  departmentId: 'departmentId',
+  teamId: 'teamId',
+  title: 'title',
+  description: 'description',
+  location: 'location',
+  employmentType: 'employmentType',
+  workMode: 'workMode',
+  salaryMin: 'salaryMin',
+  salaryMax: 'salaryMax',
+  currency: 'currency',
+  vacancies: 'vacancies',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  closedAt: 'closedAt',
+  expiresAt: 'expiresAt',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobScalarFieldEnum]
+
+
+export const JobStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  jobId: 'jobId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedById: 'changedById',
+  createdAt: 'createdAt'
+} as const
+
+export type JobStatusHistoryScalarFieldEnum = (typeof JobStatusHistoryScalarFieldEnum)[keyof typeof JobStatusHistoryScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -79,6 +79,8 @@ model User {
   teamMemberships TeamMember[]
   invitationsSent OrganizationInvitation[] @relation("InvitationInviter")
   invitationsAccepted OrganizationInvitation[] @relation("InvitationAcceptedUser")
+  jobsCreated Job[] @relation("JobCreator")
+  jobStatusChanges JobStatusHistory[] @relation("JobStatusChangedBy")
 
   @@index([role])
   @@index([status])
@@ -157,6 +159,8 @@ model Organization {
   departments Department[]
   teams       Team[]
   invitations OrganizationInvitation[]
+  jobs        Job[]
+  jobStatusHistories JobStatusHistory[]
 
   @@index([status])
   @@index([createdById])
@@ -196,6 +200,7 @@ model Department {
   departmentHead User?        @relation("DepartmentHead", fields: [departmentHeadId], references: [id], onDelete: SetNull)
   teams          Team[]
   invitations    OrganizationInvitation[]
+  jobs           Job[]
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
@@ -220,6 +225,7 @@ model Team {
   teamLead     User?        @relation("TeamLead", fields: [teamLeadId], references: [id], onDelete: SetNull)
   members      TeamMember[]
   invitations  OrganizationInvitation[]
+  jobs         Job[]
 
   @@unique([organizationId, name])
   @@index([organizationId, departmentId])
@@ -266,4 +272,81 @@ model OrganizationInvitation {
   @@index([email])
   @@index([expiresAt])
   @@index([invitedById])
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  EXPIRED
+  DELETED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  TEMPORARY
+}
+
+enum WorkMode {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+model Job {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  createdById    String          @db.Uuid
+  departmentId   String?         @db.Uuid
+  teamId         String?         @db.Uuid
+  title          String
+  description    String
+  location       String?
+  employmentType EmploymentType?
+  workMode       WorkMode?
+  salaryMin      Int?
+  salaryMax      Int?
+  currency       String?
+  vacancies      Int             @default(1)
+  status         JobStatus       @default(DRAFT)
+  publishedAt    DateTime?
+  closedAt       DateTime?
+  expiresAt      DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy     User               @relation("JobCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  department    Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  team          Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  statusHistory JobStatusHistory[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, teamId])
+  @@index([createdById])
+  @@index([expiresAt])
+}
+
+model JobStatusHistory {
+  id             String     @id @default(uuid()) @db.Uuid
+  organizationId String     @db.Uuid
+  jobId          String     @db.Uuid
+  fromStatus     JobStatus?
+  toStatus       JobStatus
+  changedById    String?    @db.Uuid
+  createdAt      DateTime   @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job          Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  changedBy    User?        @relation("JobStatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([jobId, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([changedById])
 }

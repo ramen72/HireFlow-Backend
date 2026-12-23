@@ -11,6 +11,7 @@ import organizationRoutes from "./modules/organization/organization.route.js";
 import departmentRoutes from "./modules/department/department.route.js";
 import teamRoutes from "./modules/team/team.route.js";
 import invitationRoutes from "./modules/invitation/invitation.route.js";
+import jobRoutes from "./modules/job/job.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -75,7 +76,22 @@ const openApi = {
       post: { summary: "Send invitation", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Invitation sent" } } }
     },
     "/invitations/accept": { post: { summary: "Accept invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation accepted" } } } },
-    "/invitations/reject": { post: { summary: "Reject invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation rejected" } } } }
+    "/invitations/reject": { post: { summary: "Reject invitation", security: [{ bearerAuth: [] }], responses: { "200": { description: "Invitation rejected" } } } },
+    "/jobs": {
+      get: { summary: "List jobs", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job list" } } },
+      post: { summary: "Create job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Job created" } } }
+    },
+    "/jobs/{id}": {
+      get: { summary: "Get job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job detail with status history" } } },
+      patch: { summary: "Update job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job updated" } } },
+      delete: { summary: "Soft delete job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job deleted" } } }
+    },
+    "/jobs/{id}/publish": {
+      post: { summary: "Publish job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job published" } } }
+    },
+    "/jobs/{id}/close": {
+      post: { summary: "Close job", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Job closed" } } }
+    }
   }
 };
 
@@ -85,5 +101,6 @@ app.use("/api/v1/organizations", organizationRoutes);
 app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
+app.use("/api/v1/jobs", jobRoutes);
 app.use(notFound);
 app.use(errorHandler);

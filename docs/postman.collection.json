@@ -11,7 +11,8 @@
     { "key": "teamId", "value": "" },
     { "key": "memberId", "value": "" },
     { "key": "invitationId", "value": "" },
-    { "key": "invitationToken", "value": "" }
+    { "key": "invitationToken", "value": "" },
+    { "key": "jobId", "value": "" }
   ],
   "item": [
     {
@@ -313,6 +314,70 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/invitations/reject",
             "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{invitationToken}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Senior Backend Engineer\",\n  \"description\": \"Design and build scalable backend services.\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"teamId\": \"{{teamId}}\",\n  \"location\": \"Dhaka\",\n  \"employmentType\": \"FULL_TIME\",\n  \"workMode\": \"HYBRID\",\n  \"salaryMin\": 80000,\n  \"salaryMax\": 120000,\n  \"currency\": \"USD\",\n  \"vacancies\": 2,\n  \"expiresAt\": \"2027-01-31T00:00:00.000Z\"\n}" }
+          }
+        },
+        {
+          "name": "List Jobs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/jobs?page=1&limit=20&status=PUBLISHED&search="
+          }
+        },
+        {
+          "name": "Get Job",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}"
+          }
+        },
+        {
+          "name": "Update Job",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Staff Backend Engineer\",\n  \"workMode\": \"REMOTE\"\n}" }
+          }
+        },
+        {
+          "name": "Publish Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/publish",
+            "body": { "mode": "raw", "raw": "{\n  \"expiresAt\": \"2027-01-31T00:00:00.000Z\"\n}" }
+          }
+        },
+        {
+          "name": "Close Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}/close"
+          }
+        },
+        {
+          "name": "Delete Job",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "x-organization-id", "value": "{{organizationId}}" }],
+            "url": "{{baseUrl}}/jobs/{{jobId}}"
           }
         }
       ]

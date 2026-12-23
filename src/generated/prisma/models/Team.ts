@@ -227,6 +227,7 @@ export type TeamWhereInput = {
   teamLead?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   members?: Prisma.TeamMemberListRelationFilter
   invitations?: Prisma.OrganizationInvitationListRelationFilter
+  jobs?: Prisma.JobListRelationFilter
 }
 
 export type TeamOrderByWithRelationInput = {
@@ -245,6 +246,7 @@ export type TeamOrderByWithRelationInput = {
   teamLead?: Prisma.UserOrderByWithRelationInput
   members?: Prisma.TeamMemberOrderByRelationAggregateInput
   invitations?: Prisma.OrganizationInvitationOrderByRelationAggregateInput
+  jobs?: Prisma.JobOrderByRelationAggregateInput
 }
 
 export type TeamWhereUniqueInput = Prisma.AtLeast<{
@@ -267,6 +269,7 @@ export type TeamWhereUniqueInput = Prisma.AtLeast<{
   teamLead?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   members?: Prisma.TeamMemberListRelationFilter
   invitations?: Prisma.OrganizationInvitationListRelationFilter
+  jobs?: Prisma.JobListRelationFilter
 }, "id" | "organizationId_name">
 
 export type TeamOrderByWithAggregationInput = {
@@ -314,6 +317,7 @@ export type TeamCreateInput = {
   teamLead?: Prisma.UserCreateNestedOneWithoutTeamsLedInput
   members?: Prisma.TeamMemberCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateInput = {
@@ -329,6 +333,7 @@ export type TeamUncheckedCreateInput = {
   deletedAt?: Date | string | null
   members?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUpdateInput = {
@@ -344,6 +349,7 @@ export type TeamUpdateInput = {
   teamLead?: Prisma.UserUpdateOneWithoutTeamsLedNestedInput
   members?: Prisma.TeamMemberUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateInput = {
@@ -359,6 +365,7 @@ export type TeamUncheckedUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.TeamMemberUncheckedUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateManyInput = {
@@ -621,6 +628,22 @@ export type TeamUpdateOneWithoutInvitationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutInvitationsInput, Prisma.TeamUpdateWithoutInvitationsInput>, Prisma.TeamUncheckedUpdateWithoutInvitationsInput>
 }
 
+export type TeamCreateNestedOneWithoutJobsInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutJobsInput, Prisma.TeamUncheckedCreateWithoutJobsInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutJobsInput
+  connect?: Prisma.TeamWhereUniqueInput
+}
+
+export type TeamUpdateOneWithoutJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutJobsInput, Prisma.TeamUncheckedCreateWithoutJobsInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutJobsInput
+  upsert?: Prisma.TeamUpsertWithoutJobsInput
+  disconnect?: Prisma.TeamWhereInput | boolean
+  delete?: Prisma.TeamWhereInput | boolean
+  connect?: Prisma.TeamWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutJobsInput, Prisma.TeamUpdateWithoutJobsInput>, Prisma.TeamUncheckedUpdateWithoutJobsInput>
+}
+
 export type TeamCreateWithoutTeamLeadInput = {
   id?: string
   name: string
@@ -633,6 +656,7 @@ export type TeamCreateWithoutTeamLeadInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutTeamsInput
   members?: Prisma.TeamMemberCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutTeamLeadInput = {
@@ -647,6 +671,7 @@ export type TeamUncheckedCreateWithoutTeamLeadInput = {
   deletedAt?: Date | string | null
   members?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutTeamLeadInput = {
@@ -703,6 +728,7 @@ export type TeamCreateWithoutOrganizationInput = {
   teamLead?: Prisma.UserCreateNestedOneWithoutTeamsLedInput
   members?: Prisma.TeamMemberCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutOrganizationInput = {
@@ -717,6 +743,7 @@ export type TeamUncheckedCreateWithoutOrganizationInput = {
   deletedAt?: Date | string | null
   members?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutOrganizationInput = {
@@ -757,6 +784,7 @@ export type TeamCreateWithoutDepartmentInput = {
   teamLead?: Prisma.UserCreateNestedOneWithoutTeamsLedInput
   members?: Prisma.TeamMemberCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutDepartmentInput = {
@@ -771,6 +799,7 @@ export type TeamUncheckedCreateWithoutDepartmentInput = {
   deletedAt?: Date | string | null
   members?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutTeamInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutDepartmentInput = {
@@ -811,6 +840,7 @@ export type TeamCreateWithoutMembersInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutTeamsInput
   teamLead?: Prisma.UserCreateNestedOneWithoutTeamsLedInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutMembersInput = {
@@ -825,6 +855,7 @@ export type TeamUncheckedCreateWithoutMembersInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutMembersInput = {
@@ -855,6 +886,7 @@ export type TeamUpdateWithoutMembersInput = {
   department?: Prisma.DepartmentUpdateOneWithoutTeamsNestedInput
   teamLead?: Prisma.UserUpdateOneWithoutTeamsLedNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutMembersInput = {
@@ -869,6 +901,7 @@ export type TeamUncheckedUpdateWithoutMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutInvitationsInput = {
@@ -883,6 +916,7 @@ export type TeamCreateWithoutInvitationsInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutTeamsInput
   teamLead?: Prisma.UserCreateNestedOneWithoutTeamsLedInput
   members?: Prisma.TeamMemberCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutInvitationsInput = {
@@ -897,6 +931,7 @@ export type TeamUncheckedCreateWithoutInvitationsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   members?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutTeamInput
+  jobs?: Prisma.JobUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutInvitationsInput = {
@@ -927,6 +962,7 @@ export type TeamUpdateWithoutInvitationsInput = {
   department?: Prisma.DepartmentUpdateOneWithoutTeamsNestedInput
   teamLead?: Prisma.UserUpdateOneWithoutTeamsLedNestedInput
   members?: Prisma.TeamMemberUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutInvitationsInput = {
@@ -941,6 +977,83 @@ export type TeamUncheckedUpdateWithoutInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.TeamMemberUncheckedUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamCreateWithoutJobsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  status?: $Enums.TeamStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutTeamsInput
+  teamLead?: Prisma.UserCreateNestedOneWithoutTeamsLedInput
+  members?: Prisma.TeamMemberCreateNestedManyWithoutTeamInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutTeamInput
+}
+
+export type TeamUncheckedCreateWithoutJobsInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  name: string
+  description?: string | null
+  teamLeadId?: string | null
+  status?: $Enums.TeamStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutTeamInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutTeamInput
+}
+
+export type TeamCreateOrConnectWithoutJobsInput = {
+  where: Prisma.TeamWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeamCreateWithoutJobsInput, Prisma.TeamUncheckedCreateWithoutJobsInput>
+}
+
+export type TeamUpsertWithoutJobsInput = {
+  update: Prisma.XOR<Prisma.TeamUpdateWithoutJobsInput, Prisma.TeamUncheckedUpdateWithoutJobsInput>
+  create: Prisma.XOR<Prisma.TeamCreateWithoutJobsInput, Prisma.TeamUncheckedCreateWithoutJobsInput>
+  where?: Prisma.TeamWhereInput
+}
+
+export type TeamUpdateToOneWithWhereWithoutJobsInput = {
+  where?: Prisma.TeamWhereInput
+  data: Prisma.XOR<Prisma.TeamUpdateWithoutJobsInput, Prisma.TeamUncheckedUpdateWithoutJobsInput>
+}
+
+export type TeamUpdateWithoutJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTeamStatusFieldUpdateOperationsInput | $Enums.TeamStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutTeamsNestedInput
+  teamLead?: Prisma.UserUpdateOneWithoutTeamsLedNestedInput
+  members?: Prisma.TeamMemberUpdateManyWithoutTeamNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamUncheckedUpdateWithoutJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teamLeadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTeamStatusFieldUpdateOperationsInput | $Enums.TeamStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.TeamMemberUncheckedUpdateManyWithoutTeamNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateManyTeamLeadInput = {
@@ -967,6 +1080,7 @@ export type TeamUpdateWithoutTeamLeadInput = {
   department?: Prisma.DepartmentUpdateOneWithoutTeamsNestedInput
   members?: Prisma.TeamMemberUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutTeamLeadInput = {
@@ -981,6 +1095,7 @@ export type TeamUncheckedUpdateWithoutTeamLeadInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.TeamMemberUncheckedUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateManyWithoutTeamLeadInput = {
@@ -1019,6 +1134,7 @@ export type TeamUpdateWithoutOrganizationInput = {
   teamLead?: Prisma.UserUpdateOneWithoutTeamsLedNestedInput
   members?: Prisma.TeamMemberUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutOrganizationInput = {
@@ -1033,6 +1149,7 @@ export type TeamUncheckedUpdateWithoutOrganizationInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.TeamMemberUncheckedUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1071,6 +1188,7 @@ export type TeamUpdateWithoutDepartmentInput = {
   teamLead?: Prisma.UserUpdateOneWithoutTeamsLedNestedInput
   members?: Prisma.TeamMemberUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutDepartmentInput = {
@@ -1085,6 +1203,7 @@ export type TeamUncheckedUpdateWithoutDepartmentInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   members?: Prisma.TeamMemberUncheckedUpdateManyWithoutTeamNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutTeamNestedInput
+  jobs?: Prisma.JobUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateManyWithoutDepartmentInput = {
@@ -1107,11 +1226,13 @@ export type TeamUncheckedUpdateManyWithoutDepartmentInput = {
 export type TeamCountOutputType = {
   members: number
   invitations: number
+  jobs: number
 }
 
 export type TeamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | TeamCountOutputTypeCountMembersArgs
   invitations?: boolean | TeamCountOutputTypeCountInvitationsArgs
+  jobs?: boolean | TeamCountOutputTypeCountJobsArgs
 }
 
 /**
@@ -1138,6 +1259,13 @@ export type TeamCountOutputTypeCountInvitationsArgs<ExtArgs extends runtime.Type
   where?: Prisma.OrganizationInvitationWhereInput
 }
 
+/**
+ * TeamCountOutputType without action
+ */
+export type TeamCountOutputTypeCountJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.JobWhereInput
+}
+
 
 export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1155,6 +1283,7 @@ export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   teamLead?: boolean | Prisma.Team$teamLeadArgs<ExtArgs>
   members?: boolean | Prisma.Team$membersArgs<ExtArgs>
   invitations?: boolean | Prisma.Team$invitationsArgs<ExtArgs>
+  jobs?: boolean | Prisma.Team$jobsArgs<ExtArgs>
   _count?: boolean | Prisma.TeamCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["team"]>
 
@@ -1210,6 +1339,7 @@ export type TeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   teamLead?: boolean | Prisma.Team$teamLeadArgs<ExtArgs>
   members?: boolean | Prisma.Team$membersArgs<ExtArgs>
   invitations?: boolean | Prisma.Team$invitationsArgs<ExtArgs>
+  jobs?: boolean | Prisma.Team$jobsArgs<ExtArgs>
   _count?: boolean | Prisma.TeamCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TeamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1231,6 +1361,7 @@ export type $TeamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     teamLead: Prisma.$UserPayload<ExtArgs> | null
     members: Prisma.$TeamMemberPayload<ExtArgs>[]
     invitations: Prisma.$OrganizationInvitationPayload<ExtArgs>[]
+    jobs: Prisma.$JobPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1642,6 +1773,7 @@ export interface Prisma__TeamClient<T, Null = never, ExtArgs extends runtime.Typ
   teamLead<T extends Prisma.Team$teamLeadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$teamLeadArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Team$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Team$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  jobs<T extends Prisma.Team$jobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2165,6 +2297,30 @@ export type Team$invitationsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.OrganizationInvitationScalarFieldEnum | Prisma.OrganizationInvitationScalarFieldEnum[]
+}
+
+/**
+ * Team.jobs
+ */
+export type Team$jobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Job
+   */
+  select?: Prisma.JobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Job
+   */
+  omit?: Prisma.JobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.JobInclude<ExtArgs> | null
+  where?: Prisma.JobWhereInput
+  orderBy?: Prisma.JobOrderByWithRelationInput | Prisma.JobOrderByWithRelationInput[]
+  cursor?: Prisma.JobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.JobScalarFieldEnum | Prisma.JobScalarFieldEnum[]
 }
 
 /**

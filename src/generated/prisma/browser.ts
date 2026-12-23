@@ -67,3 +67,13 @@ export type TeamMember = Prisma.TeamMemberModel
  * 
  */
 export type OrganizationInvitation = Prisma.OrganizationInvitationModel
+/**
+ * Model Job
+ * 
+ */
+export type Job = Prisma.JobModel
+/**
+ * Model JobStatusHistory
+ * 
+ */
+export type JobStatusHistory = Prisma.JobStatusHistoryModel

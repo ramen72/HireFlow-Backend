@@ -41,7 +41,13 @@ export function validateQuery(schema: ZodSchema): RequestHandler {
       next(new ValidationError(errors));
       return;
     }
-    req.query = result.data as Request["query"];
+    // Express 5 exposes req.query as a getter with no setter; shadow it with an own property.
+    Object.defineProperty(req, "query", {
+      value: result.data,
+      writable: true,
+      configurable: true,
+      enumerable: true
+    });
     next();
   };
 }
