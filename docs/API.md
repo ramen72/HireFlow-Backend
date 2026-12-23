@@ -93,3 +93,25 @@ Read-only, organization-scoped recruitment analytics. All endpoints require auth
 | GET | `/dashboard/time-in-stage` | ORGANIZATION_ADMIN, RECRUITER, HR, HIRING_MANAGER, INTERVIEWER | Optional query `jobId`. For non-deleted org applications, per stage `[APPLIED, SCREENING, SHORTLISTED, INTERVIEW, OFFER]`: completed durations (history row to next history row, hours), `completedCount`, `averageHours` (2 decimals), `medianHours`, current-stage `currentCount` and `oldestCurrentHours` (age of the longest-waiting application still in that stage, compared to `generatedAt`). Empty metrics are `null`. |
 
 Responses return `{ organizationId, generatedAt, ... }` for overview and `{ filters: { jobId }, generatedAt, ... }` for funnel/time-in-stage; all numbers are computed from live org-scoped rows (no cached/global aggregates).
+
+## RBAC & Tenant Isolation
+
+Cross-cutting authorization hardening (no endpoint shape changes):
+
+- `authenticate` authorizes against the persisted `User.role` and `User.status` from the database, so a stale access-token role claim cannot retain revoked platform privileges.
+- Organization context (`x-organization-id`): missing or malformed UUID resolves as 403 `Invalid organization context` / `Organization context is required`. A member of a `DELETED` organization resolves as 404 `Organization not found`. `SUPER_ADMIN` without a membership row resolves as `ORGANIZATION_ADMIN` only when the organization exists and is not `DELETED` (otherwise 404); non-members resolve as 403. Organization-scoped queries and references are filtered by the resolved `organizationId`.
+- Organization path binding: all `/organizations/:id*` routes require the path `:id` to equal the resolved `x-organization-id` organization context, otherwise 403 `Organization context does not match requested organization`. Affected routes: `GET/PATCH/DELETE /organizations/:id`, `GET /organizations/:id/members`, `GET /organizations/:id/stats`, `PATCH/DELETE /organizations/:id/members/:memberId`.
+- Last-administrator protection: demoting or removing the only `ORGANIZATION_ADMIN` member returns 409 `Organization must retain at least one administrator`.
+- Invitations: accepting or rejecting an invitation requires the authenticated user's email to match the invited email (case-insensitive; 403 otherwise); unknown/invalid tokens return 401; accepting for a `DELETED` organization returns 409 `Organization is no longer active`.
+- Tenant isolation suite (`tests/rbac-tenancy.test.ts`): route access matrix across ORGANIZATION_ADMIN/RECRUITER/HR/HIRING_MANAGER/INTERVIEWER/CANDIDATE, organization path-mismatch exploit checks, last-admin protection, SUPER_ADMIN fallback edge cases, cross-tenant resource access (404) and cross-tenant reference rejection (409) across departments, teams, invitations, jobs, candidates/resumes, applications, interviews, evaluation forms, evaluations, and dashboard filters, plus list isolation and invitation token/email binding.
+
+## RBAC & Tenant Isolation
+
+Cross-cutting authorization hardening (no endpoint shape changes):
+
+- `authenticate` authorizes against the persisted `User.role` and `User.status` from the database, so a stale access-token role claim cannot retain revoked platform privileges.
+- Organization context (`x-organization-id`): missing or malformed UUID resolves as 403 `Invalid organization context` / `Organization context is required`. A member of a `DELETED` organization resolves as 404 `Organization not found`. `SUPER_ADMIN` without a membership row resolves as `ORGANIZATION_ADMIN` only when the organization exists and is not `DELETED` (otherwise 404); non-members resolve as 403. Organization-scoped queries and references are filtered by the resolved `organizationId`.
+- Organization path binding: all `/organizations/:id*` routes require the path `:id` to equal the resolved `x-organization-id` organization context, otherwise 403 `Organization context does not match requested organization`. Affected routes: `GET/PATCH/DELETE /organizations/:id`, `GET /organizations/:id/members`, `GET /organizations/:id/stats`, `PATCH/DELETE /organizations/:id/members/:memberId`.
+- Last-administrator protection: demoting or removing the only `ORGANIZATION_ADMIN` member returns 409 `Organization must retain at least one administrator`.
+- Invitations: accepting or rejecting an invitation requires the authenticated user's email to match the invited email (case-insensitive; 403 otherwise); unknown/invalid tokens return 401; accepting for a `DELETED` organization returns 409 `Organization is no longer active`.
+- Tenant isolation suite (`tests/rbac-tenancy.test.ts`): route access matrix across ORGANIZATION_ADMIN/RECRUITER/HR/HIRING_MANAGER/INTERVIEWER/CANDIDATE, organization path-mismatch exploit checks, last-admin protection, SUPER_ADMIN fallback edge cases, cross-tenant resource access (404) and cross-tenant reference rejection (409) across departments, teams, invitations, jobs, candidates/resumes, applications, interviews, evaluation forms, evaluations, and dashboard filters, plus list isolation and invitation token/email binding.

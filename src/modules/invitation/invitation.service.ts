@@ -145,6 +145,11 @@ export const invitationService = {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedError("User not found");
     if (user.email.toLowerCase() !== invitation.email.toLowerCase()) throw new ForbiddenError("Invitation email does not match authenticated user");
+    const organization = await prisma.organization.findFirst({
+      where: { id: invitation.organizationId, status: { not: "DELETED" } },
+      select: { id: true }
+    });
+    if (!organization) throw new ConflictError("Organization is no longer active");
 
     await validateRelations(invitation.organizationId, invitation.departmentId ?? undefined, invitation.teamId ?? undefined);
     return prisma.$transaction(async (tx) => {

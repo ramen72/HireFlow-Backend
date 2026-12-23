@@ -32,7 +32,8 @@ export const authenticate: RequestHandler = async (
     if (!user) throw new UnauthorizedError("User not found");
     if (user.status !== "ACTIVE") throw new ForbiddenError("Account is not active");
 
-    req.auth = payload;
+    // Always authorize from the current persisted role so stale token claims cannot retain privileges.
+    req.auth = { ...payload, role: user.role };
     next();
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.TokenExpiredError) {

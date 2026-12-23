@@ -87,12 +87,24 @@ export const organizationService = {
     if (member.role === "ORGANIZATION_ADMIN" && role !== "ORGANIZATION_ADMIN" && actingMemberRole !== "ORGANIZATION_ADMIN") {
       throw new ForbiddenError("Only organization administrators can change privileged roles");
     }
+    if (member.role === "ORGANIZATION_ADMIN" && role !== "ORGANIZATION_ADMIN") {
+      const adminCount = await prisma.organizationMember.count({
+        where: { organizationId: id, role: "ORGANIZATION_ADMIN" }
+      });
+      if (adminCount <= 1) throw new ConflictError("Organization must retain at least one administrator");
+    }
     return prisma.organizationMember.update({ where: { id: memberId }, data: { role } });
   },
 
   async removeMember(id: string, memberId: string) {
     const member = await prisma.organizationMember.findFirst({ where: { id: memberId, organizationId: id } });
     if (!member) throw new NotFoundError("Organization member not found");
+    if (member.role === "ORGANIZATION_ADMIN") {
+      const adminCount = await prisma.organizationMember.count({
+        where: { organizationId: id, role: "ORGANIZATION_ADMIN" }
+      });
+      if (adminCount <= 1) throw new ConflictError("Organization must retain at least one administrator");
+    }
     await prisma.organizationMember.delete({ where: { id: memberId } });
   },
 

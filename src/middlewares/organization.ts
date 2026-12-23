@@ -1,6 +1,8 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { prisma } from "../config/prisma.js";
-import { ForbiddenError, UnauthorizedError } from "../utils/errors.js";
+import { ForbiddenError, NotFoundError, UnauthorizedError } from "../utils/errors.js";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 declare global {
   namespace Express {
@@ -26,17 +28,29 @@ export const resolveOrganizationContext: RequestHandler =
       if (typeof organizationId !== "string" || organizationId.length === 0) {
         throw new ForbiddenError("Organization context is required");
       }
+      if (!UUID_PATTERN.test(organizationId)) {
+        throw new ForbiddenError("Invalid organization context");
+      }
 
       const membership = await prisma.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId, userId: req.auth.sub } }
+        where: { organizationId_userId: { organizationId, userId: req.auth.sub } },
+        include: { organization: { select: { status: true } } }
       });
       if (!membership) {
         if (req.auth.role === "SUPER_ADMIN") {
+          const organization = await prisma.organization.findFirst({
+            where: { id: organizationId, status: { not: "DELETED" } },
+            select: { id: true }
+          });
+          if (!organization) throw new NotFoundError("Organization not found");
           req.organizationContext = { organizationId, role: "ORGANIZATION_ADMIN" };
           next();
           return;
         }
         throw new ForbiddenError("You are not a member of this organization");
+      }
+      if (membership.organization.status === "DELETED") {
+        throw new NotFoundError("Organization not found");
       }
 
       req.organizationContext = { organizationId, role: membership.role };
@@ -45,6 +59,21 @@ export const resolveOrganizationContext: RequestHandler =
       next(error);
     }
   };
+
+export function requireOrganizationParamMatch(param = "id"): RequestHandler {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const value = req.params?.[param];
+    if (
+      !req.organizationContext ||
+      typeof value !== "string" ||
+      value !== req.organizationContext.organizationId
+    ) {
+      next(new ForbiddenError("Organization context does not match requested organization"));
+      return;
+    }
+    next();
+  };
+}
 
 export function requireOrganizationRoles(...roles: Array<"ORGANIZATION_ADMIN" | "RECRUITER" | "HR" | "HIRING_MANAGER" | "INTERVIEWER" | "CANDIDATE">): RequestHandler {
   return (req: Request, _res: Response, next: NextFunction): void => {
