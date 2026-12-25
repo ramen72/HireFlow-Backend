@@ -48,7 +48,7 @@ app.use(
 );
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser(env.COOKIE_SECRET));
+app.use(cookieParser(env.STRIPE_SECRET_KEY));
 
 const openApi = {
   openapi: "3.0.3",
