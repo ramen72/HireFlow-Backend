@@ -8,8 +8,8 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
 async function main(): Promise<void> {
-  const email = process.env.SEED_SUPER_ADMIN_EMAIL ?? "admin@hireflow.local";
-  const password = process.env.SEED_SUPER_ADMIN_PASSWORD ?? "ChangeMe123!";
+  const email = process.env.SUPER_ADMIN_EMAIL ?? "superadmin@gmail.com";
+  const password = process.env.SUPER_ADMIN_PASSWORD ?? "Super@admin321";
   const passwordHash = await bcrypt.hash(password, 12);
 
   await prisma.user.upsert({
