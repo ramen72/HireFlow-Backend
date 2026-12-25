@@ -23,6 +23,7 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
 - Refresh tokens rotate; token reuse revokes the whole token family. Only SHA-256 hashes of refresh/reset/verification tokens are stored.
 - Password change/reset revokes active sessions. Auth and recovery routes are rate-limited.
 - Platform and organization roles: `SUPER_ADMIN`, `ORGANIZATION_ADMIN`, `RECRUITER`, `HR`, `HIRING_MANAGER`, `INTERVIEWER`, `CANDIDATE`.
+- Platform user administration (`/api/v1/users`): paginated searchable user list and counts. `SUPER_ADMIN` can change any other account's platform role (including other super admins), block/reactivate accounts, and soft-delete users; self role/status changes and self-deletion are rejected server-side. `ORGANIZATION_ADMIN` gets a read-only list scoped to members of organizations they administer. Blocking and deletion revoke active refresh sessions immediately; password hashes are never returned.
 
 ### Organizations, departments, teams, and invitations
 - Create/read/update/delete organizations, manage members and roles, organization stats, and platform-admin organization lifecycle status (`ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`). Organization creation requires an authenticated non-`CANDIDATE` account (`SUPER_ADMIN` or another authorized platform role).
@@ -124,11 +125,26 @@ This repository is the **backend only** (REST API, PostgreSQL schema, background
    npm run prisma:migrate
    ```
 
-4. Seed a super administrator (optional):
+4. Seed dev accounts for every role (optional, local development only):
 
    ```bash
    npm run prisma:seed
    ```
+
+   This creates one active, email-verified account per role plus a second super admin for testing super-admin-to-super-admin actions. All seed accounts use the password `HireFlow@2026` (override the primary super admin with `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD`):
+
+   | Role | Email |
+   | --- | --- |
+   | `SUPER_ADMIN` | `superadmin@hireflow.test` |
+   | `SUPER_ADMIN` (peer) | `superadmin2@hireflow.test` |
+   | `ORGANIZATION_ADMIN` | `orgadmin@hireflow.test` |
+   | `RECRUITER` | `recruiter@hireflow.test` |
+   | `HR` | `hr@hireflow.test` |
+   | `HIRING_MANAGER` | `hiringmanager@hireflow.test` |
+   | `INTERVIEWER` | `interviewer@hireflow.test` |
+   | `CANDIDATE` | `candidate@hireflow.test` |
+
+   Every account except the two super admins is added to a seeded **HireFlow Demo** organization (`slug: hireflow-demo`) with the matching organization role. Re-running the seed restores these passwords, roles and active/verified status. The frontend login page's **Quick sign-in** buttons (dev builds only) use the same accounts.
 
 5. Start development:
 

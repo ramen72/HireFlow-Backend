@@ -7,6 +7,7 @@ import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import authRoutes from "./routes/auth.routes.js";
+import userRoutes from "./modules/user/user.route.js";
 import organizationRoutes from "./modules/organization/organization.route.js";
 import departmentRoutes from "./modules/department/department.route.js";
 import teamRoutes from "./modules/team/team.route.js";
@@ -225,12 +226,20 @@ const openApi = {
     },
     "/dashboard/time-in-stage": {
       get: { summary: "Average/median completed and current time-in-stage hours (optional jobId filter)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "jobId", in: "query", required: false, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Time-in-stage analytics" }, "404": { description: "Job not found in organization" } } }
-    }
+    },
+    "/users": {
+      get: { summary: "List users without password hashes (SUPER_ADMIN: all non-deleted users; ORGANIZATION_ADMIN: read-only members of administered organizations); query page, limit, search, role, status", security: [{ bearerAuth: [] }], parameters: [{ name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } }, { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }, { name: "search", in: "query", schema: { type: "string" } }, { name: "role", in: "query", schema: { type: "string", enum: ["SUPER_ADMIN", "ORGANIZATION_ADMIN", "RECRUITER", "HR", "HIRING_MANAGER", "INTERVIEWER", "CANDIDATE"] } }, { name: "status", in: "query", schema: { type: "string", enum: ["ACTIVE", "BLOCKED", "DELETED"] } }], responses: { "200": { description: "Paginated users (DELETED excluded unless status=DELETED)" }, "403": { description: "Platform admin role required" } } }
+    },
+    "/users/stats": { get: { summary: "User counts scoped to the caller (total non-deleted, platform staff, blocked)", security: [{ bearerAuth: [] }], responses: { "200": { description: "User statistics" } } } },
+    "/users/{id}/role": { patch: { summary: "Change a user's platform role (SUPER_ADMIN; own role forbidden)", security: [{ bearerAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "User role updated" }, "400": { description: "Invalid role" }, "403": { description: "Self change or non-super-admin forbidden" }, "404": { description: "User not found" } } } },
+    "/users/{id}/status": { patch: { summary: "Block or reactivate a user (SUPER_ADMIN; own status forbidden; blocking revokes refresh sessions)", security: [{ bearerAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "User status updated" }, "400": { description: "Invalid status" }, "403": { description: "Self change or non-super-admin forbidden" }, "404": { description: "User not found" } } } },
+    "/users/{id}": { delete: { summary: "Soft-delete a user (SUPER_ADMIN; self-deletion forbidden; revokes refresh sessions)", security: [{ bearerAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "User soft-deleted" }, "403": { description: "Self deletion or non-super-admin forbidden" }, "404": { description: "User not found" } } } }
   }
 };
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApi));
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/organizations", organizationRoutes);
 app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
