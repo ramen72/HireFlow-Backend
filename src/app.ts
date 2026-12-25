@@ -26,6 +26,7 @@ import offerRoutes from "./modules/offer/offer.route.js";
 import candidatePortalRoutes from "./modules/candidate-portal/candidate-portal.route.js";
 import notificationRoutes, { ownNotificationRouter } from "./modules/notification/notification.route.js";
 import reminderRoutes from "./modules/reminder/reminder.route.js";
+import paymentRoutes, { paymentWebhookRouter } from "./modules/payment/payment.route.js";
 import { errorHandler } from "./middlewares/error.js";
 import { notFound } from "./middlewares/notFound.js";
 
@@ -39,6 +40,12 @@ app.use(cors({
   methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"]
 }));
 app.use(pinoHttp({ logger }));
+// Stripe webhook needs raw body for signature verification (must be before express.json)
+app.use(
+  "/api/v1/payments/webhook",
+  express.raw({ type: "application/json" }),
+  paymentWebhookRouter
+);
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser(env.COOKIE_SECRET));
@@ -258,5 +265,6 @@ app.use("/api/v1/candidate", candidatePortalRoutes);
 app.use("/api/v1/notifications/organization", notificationRoutes);
 app.use("/api/v1/notifications", ownNotificationRouter);
 app.use("/api/v1/reminders", reminderRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);

@@ -225,6 +225,9 @@ model Organization {
   notifications Notification[]
   interviewPanelists InterviewPanelist[]
   interviewRescheduleRequests InterviewRescheduleRequest[]
+  subscriptions Subscription[]
+  invoices      Invoice[]
+  paymentEvents PaymentEvent[]
 
   @@index([status])
   @@index([createdById])
@@ -906,4 +909,121 @@ model InterviewRescheduleRequest {
   @@index([organizationId, status])
   @@index([requestedById])
   @@index([respondedById])
+}
+
+// ==========================================
+// Payments & Subscriptions (Stripe)
+// ==========================================
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+enum PaymentProviderType {
+  MOCK
+  STRIPE
+}
+
+model Plan {
+  id            String          @id @default(uuid()) @db.Uuid
+  code          String          @unique
+  name          String
+  description   String?
+  price         Decimal         @db.Decimal(12, 2)
+  currency      String          @default("USD")
+  interval      BillingInterval @default(MONTHLY)
+  maxActiveJobs Int             @default(3)
+  maxMembers    Int             @default(5)
+  features      Json            @default("[]")
+  stripePriceId String?         @unique
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  subscriptions Subscription[]
+
+  @@index([isActive])
+}
+
+model Subscription {
+  id                 String              @id @default(uuid()) @db.Uuid
+  organizationId     String              @unique @db.Uuid
+  planId             String              @db.Uuid
+  status             SubscriptionStatus  @default(ACTIVE)
+  provider           PaymentProviderType @default(STRIPE)
+  providerCustomerId String?             @unique
+  providerSubId      String?             @unique
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean             @default(false)
+  canceledAt         DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         Plan           @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices     Invoice[]
+  events       PaymentEvent[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model Invoice {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  subscriptionId String?       @db.Uuid
+  invoiceNumber  String        @unique
+  amount         Decimal       @db.Decimal(12, 2)
+  currency       String        @default("USD")
+  status         InvoiceStatus @default(OPEN)
+  dueDate        DateTime
+  paidAt         DateTime?
+  transactionId  String?       @unique
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription Subscription?  @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  events       PaymentEvent[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model PaymentEvent {
+  id              String              @id @default(uuid()) @db.Uuid
+  organizationId  String              @db.Uuid
+  subscriptionId  String?             @db.Uuid
+  invoiceId       String?             @db.Uuid
+  provider        PaymentProviderType @default(STRIPE)
+  eventType       String
+  providerEventId String?             @unique
+  payload         Json
+  createdAt       DateTime            @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  invoice      Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([eventType])
 }

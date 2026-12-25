@@ -35,6 +35,48 @@ const SEED_ACCOUNTS: SeedAccount[] = [
   { name: "Candidate", email: "candidate@hireflow.test", role: "CANDIDATE", orgRole: "CANDIDATE" }
 ];
 
+const SEED_PLANS = [
+  {
+    code: "FREE",
+    name: "Free",
+    description: "Basic recruiting for small teams",
+    price: 0,
+    currency: "USD",
+    interval: "MONTHLY" as const,
+    maxActiveJobs: 3,
+    maxMembers: 5,
+    features: ["Up to 3 active jobs", "Up to 5 team members", "Basic pipeline"],
+    stripePriceId: null,
+    isActive: true
+  },
+  {
+    code: "PRO",
+    name: "Pro",
+    description: "Advanced pipelines, interviews, and analytics",
+    price: 29,
+    currency: "USD",
+    interval: "MONTHLY" as const,
+    maxActiveJobs: 25,
+    maxMembers: 20,
+    features: ["Up to 25 active jobs", "Up to 20 team members", "Advanced analytics"],
+    stripePriceId: process.env.STRIPE_PRO_PRICE_ID ?? "price_pro_replace_with_real_id",
+    isActive: true
+  },
+  {
+    code: "ENTERPRISE",
+    name: "Enterprise",
+    description: "Unlimited hiring with priority support",
+    price: 99,
+    currency: "USD",
+    interval: "MONTHLY" as const,
+    maxActiveJobs: 999,
+    maxMembers: 999,
+    features: ["Unlimited active jobs", "Unlimited team members", "Priority support"],
+    stripePriceId: process.env.STRIPE_ENTERPRISE_PRICE_ID ?? "price_enterprise_replace_with_real_id",
+    isActive: true
+  }
+];
+
 async function main(): Promise<void> {
   const passwordHashes = new Map<string, string>();
   async function hashFor(password: string): Promise<string> {
@@ -93,10 +135,34 @@ async function main(): Promise<void> {
     });
   }
 
+  for (const plan of SEED_PLANS) {
+    await prisma.plan.upsert({
+      where: { code: plan.code },
+      update: {
+        name: plan.name,
+        description: plan.description,
+        price: plan.price,
+        currency: plan.currency,
+        interval: plan.interval,
+        maxActiveJobs: plan.maxActiveJobs,
+        maxMembers: plan.maxMembers,
+        features: plan.features,
+        stripePriceId: plan.stripePriceId,
+        isActive: plan.isActive
+      },
+      create: plan
+    });
+  }
+
   console.log(`Seeded ${SEED_ACCOUNTS.length} accounts (organization: ${organization.name}, id: ${organization.id}):`);
   for (const account of SEED_ACCOUNTS) {
     const password = account.password ?? SEED_PASSWORD;
     console.log(`  ${account.role.padEnd(18)} ${account.email}  ${password}`);
+  }
+
+  console.log(`Seeded ${SEED_PLANS.length} billing plans:`);
+  for (const plan of SEED_PLANS) {
+    console.log(`  ${plan.code.padEnd(12)} $${plan.price}/${plan.interval.toLowerCase()}  (${plan.stripePriceId ?? "no stripe price"})`);
   }
 }
 

@@ -157,3 +157,23 @@ export type InterviewPanelist = Prisma.InterviewPanelistModel
  * 
  */
 export type InterviewRescheduleRequest = Prisma.InterviewRescheduleRequestModel
+/**
+ * Model Plan
+ * 
+ */
+export type Plan = Prisma.PlanModel
+/**
+ * Model Subscription
+ * 
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model Invoice
+ * 
+ */
+export type Invoice = Prisma.InvoiceModel
+/**
+ * Model PaymentEvent
+ * 
+ */
+export type PaymentEvent = Prisma.PaymentEventModel

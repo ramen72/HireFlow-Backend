@@ -19,7 +19,10 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().min(1),
   UPLOAD_DIR: z.string().min(1).default("uploads"),
   STORAGE_PROVIDER: z.enum(["local", "cloudinary"]).optional(),
-  CLOUDINARY_URL: z.string().trim().optional()
+  CLOUDINARY_URL: z.string().trim().optional(),
+  PAYMENT_PROVIDER: z.enum(["mock", "stripe"]).default("stripe"),
+  STRIPE_SECRET_KEY: z.string().trim().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().trim().optional()
 });
 
 export const env = envSchema.parse(process.env);
