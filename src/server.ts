@@ -2,8 +2,14 @@ import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
 import { logger } from "./config/logger.js";
-import { startJobExpiryScheduler, stopJobExpiryScheduler } from "./modules/job/job.scheduler.js";
-import { startReminderScheduler, stopReminderScheduler } from "./modules/reminder/reminder.scheduler.js";
+import {
+  startJobExpiryScheduler,
+  stopJobExpiryScheduler,
+} from "./modules/job/job.scheduler.js";
+import {
+  startReminderScheduler,
+  stopReminderScheduler,
+} from "./modules/reminder/reminder.scheduler.js";
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "Authentication API started");
@@ -24,3 +30,4 @@ async function shutdown(signal: string): Promise<void> {
 
 process.on("SIGINT", () => void shutdown("SIGINT"));
 process.on("SIGTERM", () => void shutdown("SIGTERM"));
+// lrjgdjfkldfjkgldjfgkldk
