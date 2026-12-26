@@ -23,9 +23,9 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().trim().optional(),
   COOKIE_DOMAIN: z.string().trim().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().trim().optional(),
-  OPENAI_API_KEY: z.string().trim().optional().default(""),
-  OPENAI_MODEL: z.string().trim().default("gpt-4o-mini"),
-  OPENAI_BASE_URL: z.string().trim().url().optional(),
+  GEMINI_API_KEY: z.string().trim().optional().default(""),
+  GEMINI_MODEL: z.string().trim().default("gemini-2.5-flash"),
+  GEMINI_BASE_URL: z.string().trim().url().optional(),
 });
 
 export const env = envSchema.parse(process.env);

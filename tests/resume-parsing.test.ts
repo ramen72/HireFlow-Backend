@@ -6,7 +6,12 @@ import { app } from "../src/app.js";
 import { prisma } from "../src/config/prisma.js";
 import { signAccessToken } from "../src/utils/jwt.js";
 import { parseResumeDeterministically } from "../src/services/resume-parser/deterministic.parser.js";
-import { sanitizeAiDraft } from "../src/services/resume-parser/ai.parser.js";
+import {
+  createGeminiResumeParser,
+  extractGeminiResponseText,
+  sanitizeAiDraft,
+  type GeminiFetch
+} from "../src/services/resume-parser/ai.parser.js";
 import { ResumeParserService } from "../src/services/resume-parser/resume-parser.service.js";
 import type {
   AiResumeParser,
@@ -325,6 +330,134 @@ describe("resume parser service", () => {
     }).parse(Buffer.from("unused"), "application/pdf");
     expect(empty.draft).toBeNull();
     expect(empty.message).toContain("couldn't read text");
+  });
+});
+
+describe("gemini resume parser adapter", () => {
+  it("returns null without an API key", () => {
+    expect(createGeminiResumeParser({ apiKey: "   " })).toBeNull();
+  });
+
+  it("sends resume text to Gemini with the API key header and sanitizes the JSON reply", async () => {
+    const calls: { url: string; init: Parameters<GeminiFetch>[1] }[] = [];
+    const fetchImpl: GeminiFetch = async (url, init) => {
+      calls.push({ url, init });
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      fullName: "Jane Doe",
+                      skills: ["TypeScript"],
+                      experiences: [
+                        { company: "Acme Corp", title: "Engineer", startDate: "2021-01", isCurrent: true }
+                      ]
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        })
+      };
+    };
+
+    const parser = createGeminiResumeParser({
+      apiKey: "test-gemini-key",
+      model: "gemini-2.5-flash",
+      fetchImpl
+    });
+    expect(parser).not.toBeNull();
+    const result = await parser?.parse("Jane Doe resume text", { fullName: "Jane" });
+
+    expect(calls).toHaveLength(1);
+    const call = calls[0];
+    expect(call?.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    );
+    expect(call?.init.method).toBe("POST");
+    expect(call?.init.headers["x-goog-api-key"]).toBe("test-gemini-key");
+    expect(call?.init.headers["Content-Type"]).toBe("application/json");
+
+    const body = JSON.parse(call?.init.body ?? "{}") as {
+      systemInstruction: { parts: { text: string }[] };
+      contents: { parts: { text: string }[] }[];
+      generationConfig: { temperature: number; responseMimeType: string };
+    };
+    expect(body.systemInstruction.parts[0]?.text).toContain("resume");
+    expect(body.contents[0]?.parts[0]?.text).toContain("Jane Doe resume text");
+    expect(body.contents[0]?.parts[0]?.text).toContain('"fullName":"Jane"');
+    expect(body.generationConfig).toEqual({ temperature: 0, responseMimeType: "application/json" });
+
+    expect(result).toEqual({
+      fullName: "Jane Doe",
+      skills: ["TypeScript"],
+      experiences: [
+        {
+          company: "Acme Corp",
+          title: "Engineer",
+          startDate: "2021-01",
+          endDate: null,
+          isCurrent: true
+        }
+      ]
+    });
+  });
+
+  it("supports a custom base URL and models/ prefix", async () => {
+    let seenUrl = "";
+    const fetchImpl: GeminiFetch = async (url) => {
+      seenUrl = url;
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: "{\"fullName\":\"Jane\"}" }] } }]
+        })
+      };
+    };
+    const parser = createGeminiResumeParser({
+      apiKey: "k",
+      model: "models/gemini-2.0-flash",
+      baseURL: "https://gemini.example.test/",
+      fetchImpl
+    });
+    expect(await parser?.parse("resume text", {})).toEqual({ fullName: "Jane" });
+    expect(seenUrl).toBe("https://gemini.example.test/v1beta/models/gemini-2.0-flash:generateContent");
+  });
+
+  it("falls back to null on HTTP errors, blocked responses, malformed JSON, and network failures", async () => {
+    const parserFor = (fetchImpl: GeminiFetch) =>
+      createGeminiResumeParser({ apiKey: "k", fetchImpl });
+
+    const errorParser = parserFor(async () => ({ ok: false, json: async () => ({}) }));
+    expect(await errorParser?.parse("resume text", {})).toBeNull();
+
+    const blockedParser = parserFor(async () => ({
+      ok: true,
+      json: async () => ({ promptFeedback: { blockReason: "SAFETY" } })
+    }));
+    expect(await blockedParser?.parse("resume text", {})).toBeNull();
+
+    const malformedParser = parserFor(async () => ({
+      ok: true,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: "not json" }] } }] })
+    }));
+    expect(await malformedParser?.parse("resume text", {})).toBeNull();
+
+    const throwingParser = parserFor(async () => {
+      throw new Error("network down");
+    });
+    expect(await throwingParser?.parse("resume text", {})).toBeNull();
+
+    expect(
+      extractGeminiResponseText({ candidates: [{ content: { parts: [{ text: "a" }, { text: "b" }] } }] })
+    ).toBe("ab");
+    expect(extractGeminiResponseText({ candidates: [] })).toBeNull();
+    expect(extractGeminiResponseText("not an object")).toBeNull();
   });
 });
 

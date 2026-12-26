@@ -1,5 +1,5 @@
 import { env } from "../../config/env.js";
-import { createOpenAiResumeParser } from "./ai.parser.js";
+import { createGeminiResumeParser } from "./ai.parser.js";
 import { parseResumeDeterministically } from "./deterministic.parser.js";
 import { defaultResumeTextExtractor } from "./text-extractor.js";
 import type {
@@ -129,9 +129,9 @@ export class ResumeParserService {
 }
 
 export const resumeParserService = new ResumeParserService({
-  aiParser: createOpenAiResumeParser({
-    apiKey: env.OPENAI_API_KEY,
-    model: env.OPENAI_MODEL,
-    ...(env.OPENAI_BASE_URL ? { baseURL: env.OPENAI_BASE_URL } : {})
+  aiParser: createGeminiResumeParser({
+    apiKey: env.GEMINI_API_KEY,
+    model: env.GEMINI_MODEL,
+    ...(env.GEMINI_BASE_URL ? { baseURL: env.GEMINI_BASE_URL } : {})
   })
 });

@@ -1,4 +1,3 @@
-import OpenAI from "openai";
 import { normalizeMonthString } from "./deterministic.parser.js";
 import {
   parsedResumeDraftSchema,
@@ -184,44 +183,98 @@ const SYSTEM_PROMPT = [
   "A rule-based parser draft is provided for context; correct it and fill gaps using the resume text. Do not copy placeholders or guesses."
 ].join(" ");
 
-export interface OpenAiResumeParserOptions {
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
+const GEMINI_TIMEOUT_MS = 20_000;
+
+export interface GeminiHttpResponse {
+  ok: boolean;
+  json(): Promise<unknown>;
+}
+
+export type GeminiFetch = (
+  url: string,
+  init: {
+    method: string;
+    headers: Record<string, string>;
+    body: string;
+    signal: AbortSignal;
+  }
+) => Promise<GeminiHttpResponse>;
+
+export interface GeminiResumeParserOptions {
   apiKey: string;
   model?: string;
   baseURL?: string;
+  /** Injectable for deterministic tests; defaults to global fetch. */
+  fetchImpl?: GeminiFetch;
 }
 
-export function createOpenAiResumeParser(options: OpenAiResumeParserOptions): AiResumeParser | null {
+/** Joins all text parts of the first Gemini candidate; returns null when blocked/empty. */
+export function extractGeminiResponseText(payload: unknown): string | null {
+  if (!isRecord(payload)) return null;
+  const candidates = payload.candidates;
+  if (!Array.isArray(candidates)) return null;
+  const first = candidates[0];
+  if (!isRecord(first) || !isRecord(first.content)) return null;
+  const parts = first.content.parts;
+  if (!Array.isArray(parts)) return null;
+  const text = parts
+    .map((part) => (isRecord(part) && typeof part.text === "string" ? part.text : ""))
+    .join("")
+    .trim();
+  return text || null;
+}
+
+function stripCodeFence(value: string): string {
+  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(value.trim());
+  return fenced?.[1] ?? value;
+}
+
+export function createGeminiResumeParser(options: GeminiResumeParserOptions): AiResumeParser | null {
   const apiKey = options.apiKey.trim();
   if (!apiKey) return null;
-  const model = options.model?.trim() || "gpt-4o-mini";
-  const client = new OpenAI({
-    apiKey,
-    timeout: 20_000,
-    maxRetries: 1,
-    ...(options.baseURL?.trim() ? { baseURL: options.baseURL.trim() } : {})
-  });
+  const model = (options.model?.trim() || DEFAULT_GEMINI_MODEL).replace(/^models\//, "");
+  const baseURL = (options.baseURL?.trim() || DEFAULT_GEMINI_BASE_URL).replace(/\/+$/, "");
+  const fetchImpl: GeminiFetch = options.fetchImpl ?? ((url, init) => fetch(url, init));
+  const endpoint = `${baseURL}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   return {
     async parse(text: string, deterministic: ParsedResumeDraft): Promise<ParsedResumeDraft | null> {
       try {
-        const response = await client.chat.completions.create({
-          model,
-          temperature: 0,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: JSON.stringify({
-                ruleBasedDraft: deterministic,
-                resumeText: text.slice(0, 20_000)
-              })
+        const response = await fetchImpl(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      ruleBasedDraft: deterministic,
+                      resumeText: text.slice(0, 20_000)
+                    })
+                  }
+                ]
+              }
+            ],
+            generationConfig: {
+              temperature: 0,
+              responseMimeType: "application/json"
             }
-          ]
+          }),
+          signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
         });
-        const content = response.choices[0]?.message?.content;
+        if (!response.ok) return null;
+        const payload = await response.json();
+        const content = extractGeminiResponseText(payload);
         if (!content) return null;
-        return sanitizeAiDraft(JSON.parse(content) as unknown);
+        return sanitizeAiDraft(JSON.parse(stripCodeFence(content)) as unknown);
       } catch {
         return null;
       }
