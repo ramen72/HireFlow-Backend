@@ -15,6 +15,7 @@ import invitationRoutes from "./modules/invitation/invitation.route.js";
 import jobRoutes, { publicJobRouter } from "./modules/job/job.route.js";
 import candidateRoutes from "./modules/candidate/candidate.route.js";
 import applicationRoutes from "./modules/application/application.route.js";
+import aiShortlistingRoutes from "./modules/ai-shortlisting/ai-shortlisting.route.js";
 import interviewRoutes from "./modules/interview/interview.route.js";
 import {
   evaluationFormRouter,
@@ -152,6 +153,18 @@ const openApi = {
     "/applications/{id}/screening-reviews": {
       post: { summary: "Append a screening review (verdict, optional rating/notes/tags)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Screening review recorded" }, "409": { description: "Application terminal" } } }
     },
+    "/jobs/{id}/ai-shortlist/run": {
+      post: { summary: "Run AI shortlisting for a job's active applications (samiulScoreBlend; optional applicationIds subset; never changes application stages)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], requestBody: { required: false, content: { "application/json": { schema: { type: "object", properties: { applicationIds: { type: "array", items: { type: "string", format: "uuid" } } } } } } }, responses: { "201": { description: "Scoring run completed with ranked items" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Job not found in organization" }, "409": { description: "Invalid applicationIds subset or too many applications" } } }
+    },
+    "/jobs/{id}/ai-shortlist": {
+      get: { summary: "Ranked AI shortlist for a job (latest score per active application, paginated)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }, { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } }, { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }], responses: { "200": { description: "Ranked shortlist page" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Job not found in organization" } } }
+    },
+    "/applications/{id}/ai-score": {
+      get: { summary: "Latest AI score for an application (null if never scored)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "AI score or null" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Application not found in organization" } } }
+    },
+    "/applications/{id}/ai-score/feedback": {
+      post: { summary: "Record human feedback and/or score override on the latest AI score (never changes application stage)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { feedback: { type: "string", maxLength: 2000, nullable: true }, overrideScore: { type: "number", minimum: 0, maximum: 100, nullable: true } } } } } }, responses: { "200": { description: "Feedback recorded" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Application not found in organization" }, "409": { description: "No AI score exists yet" } } }
+    },
     "/interviews": {
       get: { summary: "List interviews", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Interview list" } } },
       post: { summary: "Schedule interview", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }], responses: { "201": { description: "Interview scheduled" }, "409": { description: "Invalid reference, terminal application, or interviewer overlap" } } }
@@ -251,6 +264,9 @@ app.use("/api/v1/organizations", organizationRoutes);
 app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
+// AI shortlisting spans /jobs/:id/... and /applications/:id/..., so its
+// router carries full paths and mounts at /api/v1 (before jobs/applications).
+app.use("/api/v1", aiShortlistingRoutes);
 app.use("/api/v1/jobs", jobRoutes);
 app.use("/api/v1/public", publicJobRouter);
 app.use("/api/v1/candidates", candidateRoutes);

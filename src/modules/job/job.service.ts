@@ -4,33 +4,95 @@ import { createSecureToken } from "../../utils/crypto.js";
 
 type JobStatus = "DRAFT" | "PUBLISHED" | "PAUSED" | "EXPIRED" | "CLOSED" | "ARCHIVED" | "DELETED";
 
-interface JobInput {
-  departmentId?: string;
-  hiringManagerId?: string;
+export interface JobInput {
+  departmentId?: string | undefined;
+  hiringManagerId?: string | undefined;
   title: string;
-  slug?: string;
-  jobCode?: string;
-  description?: string;
-  responsibilities?: string;
-  requirements?: string;
-  qualifications?: string;
+  slug?: string | undefined;
+  jobCode?: string | undefined;
+  description?: string | undefined;
+  responsibilities?: string | undefined;
+  requirements?: string | undefined;
+  qualifications?: string | undefined;
+  requiredSkills?: string[] | undefined;
+  preferredSkills?: string[] | undefined;
   employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "TEMPORARY";
   workplaceType: "ONSITE" | "REMOTE" | "HYBRID";
   experienceLevel: "ENTRY" | "JUNIOR" | "MID" | "SENIOR" | "LEAD" | "EXECUTIVE";
-  experienceMin?: number;
-  experienceMax?: number;
-  educationLevel?: string;
-  vacancies?: number;
-  country?: string;
-  city?: string;
-  address?: string;
-  salaryMin?: number;
-  salaryMax?: number;
-  salaryCurrency?: string;
-  salaryPeriod?: string;
-  isSalaryDisclosed?: boolean;
-  applicationDeadline?: Date;
-  expiresAt?: Date;
+  experienceMin?: number | undefined;
+  experienceMax?: number | undefined;
+  educationLevel?: string | undefined;
+  vacancies?: number | undefined;
+  country?: string | undefined;
+  city?: string | undefined;
+  address?: string | undefined;
+  salaryMin?: number | undefined;
+  salaryMax?: number | undefined;
+  salaryCurrency?: string | undefined;
+  salaryPeriod?: string | undefined;
+  isSalaryDisclosed?: boolean | undefined;
+  applicationDeadline?: Date | undefined;
+  expiresAt?: Date | undefined;
+}
+
+/** Update payload mirroring updateJobSchema: omitted = unchanged, null = clear (where nullable), [] clears a skill list. */
+export interface JobUpdateInput {
+  departmentId?: string | null | undefined;
+  hiringManagerId?: string | null | undefined;
+  title?: string | undefined;
+  slug?: string | undefined;
+  description?: string | undefined;
+  responsibilities?: string | undefined;
+  requirements?: string | undefined;
+  qualifications?: string | undefined;
+  requiredSkills?: string[] | undefined;
+  preferredSkills?: string[] | undefined;
+  employmentType?: JobInput["employmentType"] | undefined;
+  workplaceType?: JobInput["workplaceType"] | undefined;
+  experienceLevel?: JobInput["experienceLevel"] | undefined;
+  experienceMin?: number | undefined;
+  experienceMax?: number | null | undefined;
+  educationLevel?: string | null | undefined;
+  vacancies?: number | undefined;
+  country?: string | null | undefined;
+  city?: string | null | undefined;
+  address?: string | null | undefined;
+  salaryMin?: number | null | undefined;
+  salaryMax?: number | null | undefined;
+  salaryCurrency?: string | undefined;
+  salaryPeriod?: string | undefined;
+  isSalaryDisclosed?: boolean | undefined;
+  applicationDeadline?: Date | null | undefined;
+  expiresAt?: Date | null | undefined;
+}
+
+/**
+ * Defense in depth: tenant/ownership/lifecycle fields are never taken from
+ * caller input, even if a caller bypasses the validation schemas (which
+ * already strip them). organizationId always comes from the resolved
+ * organization context passed to create/update.
+ */
+function stripProtectedJobFields<T extends object>(input: T): T {
+  const {
+    organizationId: _organizationId,
+    createdById: _createdById,
+    id: _id,
+    status: _status,
+    publishedAt: _publishedAt,
+    closedAt: _closedAt,
+    deletedAt: _deletedAt,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    ...rest
+  } = input as Record<string, unknown>;
+  return rest as T;
+}
+
+/** Drop undefined-valued keys (omitted optionals) before handing data to Prisma. */
+function omitUndefined<T extends object>(input: T): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(
+    Object.entries(input).filter(([, value]) => value !== undefined)
+  ) as { [K in keyof T]?: Exclude<T[K], undefined> };
 }
 
 function slugify(value: string): string {
@@ -91,7 +153,10 @@ export const jobService = {
     return expireJobs(organizationId);
   },
 
-  async create(organizationId: string, createdById: string, input: JobInput) {
+  async create(organizationId: string, createdById: string, rawInput: JobInput) {
+    // Context organization/creator win: any organizationId etc. smuggled in
+    // the body is dropped before it can be spread into the create data.
+    const input = stripProtectedJobFields(rawInput);
     await validateRelations(organizationId, input.departmentId, input.hiringManagerId);
     const slug = input.slug ?? slugify(input.title);
     const jobCode = input.jobCode ?? `JOB-${createSecureToken(4).toUpperCase()}`;
@@ -109,6 +174,8 @@ export const jobService = {
     } = input;
     return prisma.job.create({
       data: {
+        ...omitUndefined(details),
+        // Explicit fields after the spread so context/defaults always win.
         organizationId,
         createdById,
         title: input.title,
@@ -117,7 +184,8 @@ export const jobService = {
         employmentType: input.employmentType,
         workplaceType: input.workplaceType,
         experienceLevel: input.experienceLevel,
-        ...details,
+        requiredSkills: input.requiredSkills ?? [],
+        preferredSkills: input.preferredSkills ?? [],
         departmentId: input.departmentId ?? null,
         hiringManagerId: input.hiringManagerId ?? null,
         experienceMin: input.experienceMin ?? 0,
@@ -129,7 +197,13 @@ export const jobService = {
     });
   },
 
-  async update(organizationId: string, id: string, changedById: string, input: Partial<JobInput>) {
+  async update(organizationId: string, id: string, changedById: string, rawInput: JobUpdateInput) {
+    // Never let body fields move the job to another organization or rewrite
+    // ownership/lifecycle columns; the job is already scoped by getOrgJob.
+    // jobCode is create-only (absent from updateJobSchema), so drop it too.
+    const { jobCode: _jobCode, ...input } = stripProtectedJobFields(rawInput) as JobUpdateInput & {
+      jobCode?: unknown;
+    };
     const job = await getOrgJob(organizationId, id);
     if (job.status === "CLOSED" || job.status === "ARCHIVED") {
       throw new ConflictError("Closed or archived jobs cannot be edited");
@@ -145,9 +219,12 @@ export const jobService = {
     if (experienceMax !== undefined && experienceMin > experienceMax) {
       throw new ValidationError([{ field: "experienceMax", message: "experienceMin cannot exceed experienceMax" }]);
     }
-    return prisma.job.update({ where: { id }, data: input });
+    return prisma.job.update({ where: { id }, data: omitUndefined(input) });
   },
 
+  // Recruiter get/list use `include`, so all scalar job fields (including
+  // requiredSkills/preferredSkills) are returned; public endpoints below
+  // use explicit selects and list the skill fields there.
   async get(organizationId: string, id: string) {
     return prisma.job.findFirst({
       where: { id, organizationId, status: { not: "DELETED" } },
@@ -308,7 +385,7 @@ export const jobService = {
         orderBy: { [query.sortBy as string]: query.sortOrder as "asc" | "desc" },
         select: {
           id: true, title: true, slug: true, jobCode: true, description: true, responsibilities: true, requirements: true,
-          qualifications: true, employmentType: true, workplaceType: true, experienceLevel: true, experienceMin: true,
+          qualifications: true, requiredSkills: true, preferredSkills: true, employmentType: true, workplaceType: true, experienceLevel: true, experienceMin: true,
           experienceMax: true, educationLevel: true, vacancies: true, country: true, city: true, address: true,
           salaryMin: true, salaryMax: true, salaryCurrency: true, salaryPeriod: true, isSalaryDisclosed: true,
           publishedAt: true, expiresAt: true, applicationDeadline: true, organization: { select: { id: true, name: true, slug: true, logo: true } },
@@ -335,7 +412,7 @@ export const jobService = {
       },
       select: {
         id: true, title: true, slug: true, jobCode: true, description: true, responsibilities: true, requirements: true,
-        qualifications: true, employmentType: true, workplaceType: true, experienceLevel: true, experienceMin: true,
+        qualifications: true, requiredSkills: true, preferredSkills: true, employmentType: true, workplaceType: true, experienceLevel: true, experienceMin: true,
         experienceMax: true, educationLevel: true, vacancies: true, country: true, city: true, address: true,
         salaryMin: true, salaryMax: true, salaryCurrency: true, salaryPeriod: true, isSalaryDisclosed: true,
         publishedAt: true, expiresAt: true, applicationDeadline: true,

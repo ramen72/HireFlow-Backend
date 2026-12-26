@@ -127,6 +127,7 @@ model User {
   offersCreated Offer[] @relation("OfferCreator")
   offerEvents OfferEvent[] @relation("OfferEventActor")
   screeningReviews ScreeningReview[] @relation("ScreeningReviewer")
+  applicationAiScoresCreated ApplicationAiScore[] @relation("ApplicationAiScoreCreator")
   notifications Notification[] @relation("NotificationRecipient")
   interviewPanelAssignments InterviewPanelist[] @relation("InterviewPanelistUser")
   rescheduleRequests InterviewRescheduleRequest[] @relation("RescheduleRequestedBy")
@@ -222,6 +223,7 @@ model Organization {
   offers Offer[]
   offerEvents OfferEvent[]
   screeningReviews ScreeningReview[]
+  applicationAiScores ApplicationAiScore[]
   notifications Notification[]
   interviewPanelists InterviewPanelist[]
   interviewRescheduleRequests InterviewRescheduleRequest[]
@@ -353,6 +355,8 @@ model Job {
   responsibilities    String?
   requirements        String?
   qualifications      String?
+  requiredSkills      String[]        @default([])
+  preferredSkills     String[]        @default([])
   employmentType      EmploymentType
   workplaceType       WorkplaceType
   experienceLevel     ExperienceLevel
@@ -383,6 +387,7 @@ model Job {
   createdBy     User         @relation("JobCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   statusHistory JobStatusHistory[]
   applications  Application[]
+  applicationAiScores ApplicationAiScore[]
   evaluationForms EvaluationForm[]
   offers Offer[]
 
@@ -524,6 +529,7 @@ model Application {
   interviews    Interview[]
   offers        Offer[]
   screeningReviews ScreeningReview[]
+  aiScores      ApplicationAiScore[]
 
   @@unique([organizationId, jobId, candidateId])
   @@index([organizationId, status])
@@ -847,6 +853,46 @@ model ScreeningReview {
   @@index([applicationId, createdAt])
   @@index([organizationId, createdAt])
   @@index([reviewerId])
+}
+
+// AI shortlist board score. Append-only and versioned: every scoring run
+// inserts a new row, even for the same modelVersion (e.g. after candidate or
+// job edits), so score history plus human feedback/override on earlier rows
+// is preserved. There is deliberately no unique constraint on
+// (applicationId, modelVersion); the board reads the latest row per
+// application (createdAt desc, id desc as tiebreaker) via the indexes below.
+// status: "insufficient_data" | "scored"; source: "rule" | "gemini" |
+// "rule_fallback". Plain strings so stored values match the API exactly;
+// allowed values are validated in the application layer. score is null when
+// status is "insufficient_data"; effective board score is overrideScore ?? score.
+model ApplicationAiScore {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  jobId          String   @db.Uuid
+  applicationId  String   @db.Uuid
+  createdById    String?  @db.Uuid
+  status         String
+  score          Float?
+  overrideScore  Float?
+  breakdown      Json     @default("{}")
+  matchedSkills  String[] @default([])
+  missingSkills  String[] @default([])
+  explanation    String?
+  feedback       String?
+  modelVersion   String
+  source         String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job          Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  application  Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("ApplicationAiScoreCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt(sort: Desc)])
+  @@index([organizationId, jobId, createdAt(sort: Desc)])
+  @@index([organizationId, jobId, status])
+  @@index([createdById])
 }
 
 model Notification {
