@@ -109,9 +109,13 @@ async function setupOrg(prefix: string) {
 }
 
 async function seedCandidate(organizationId: string, email: string) {
-  return prisma.candidateProfile.create({
-    data: { organizationId, fullName: "Cloud Candidate", email }
+  const candidate = await prisma.candidateProfile.create({
+    data: { fullName: "Cloud Candidate", email }
   });
+  await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id, status: "ACTIVE" }
+  });
+  return candidate;
 }
 
 function authed(token: string, organizationId: string) {
@@ -143,8 +147,8 @@ describe("Cloudinary-backed resume storage API", () => {
       where: { id: uploaded.body.data.resume.id as string }
     });
     const storageKey = resume.storageKey ?? "";
-    // Resume ids are UUIDs in the storage key; the directory is tenant/candidate scoped.
-    expect(storageKey).toMatch(new RegExp(`^${org.id}/${candidate.id}/[0-9a-f-]+\\.pdf$`));
+    // Resume ids are UUIDs in the storage key; the directory is candidate scoped.
+    expect(storageKey).toMatch(new RegExp(`^candidates/${candidate.id}/[0-9a-f-]+\\.pdf$`));
     expect(resume.uploadedById).toBe(user.id);
 
     expect(cloud.uploads).toHaveLength(1);
@@ -198,9 +202,9 @@ describe("Cloudinary-backed resume storage API", () => {
 
     const stored = await prisma.resume.findMany();
     expect(stored).toHaveLength(1);
-    expect(stored[0]?.organizationId).toBe(tenantA.org.id);
+    expect(stored[0]?.candidateId).toBe(candidateA.id);
     expect(cloud.objects.size).toBe(1);
-    expect(Array.from(cloud.objects.keys())[0]?.startsWith(`${tenantA.org.id}/${candidateA.id}/`)).toBe(
+    expect(Array.from(cloud.objects.keys())[0]?.startsWith(`candidates/${candidateA.id}/`)).toBe(
       true
     );
   });

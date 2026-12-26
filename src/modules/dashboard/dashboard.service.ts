@@ -69,9 +69,14 @@ export const dashboardService = {
         where: { organizationId, status: "PUBLISHED" },
         _sum: { vacancies: true }
       }),
-      prisma.candidateProfile.groupBy({
+      prisma.organizationCandidate.groupBy({
         by: ["status"],
-        where: { organizationId, status: { not: "DELETED" }, deletedAt: null },
+        where: {
+          organizationId,
+          status: { not: "DELETED" },
+          deletedAt: null,
+          candidate: { status: { not: "DELETED" }, deletedAt: null }
+        },
         _count: { _all: true }
       }),
       prisma.application.groupBy({

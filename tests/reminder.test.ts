@@ -60,14 +60,17 @@ async function seedCandidate(
   prefix: string,
   userId?: string
 ) {
-  return prisma.candidateProfile.create({
+  const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: `${prefix} Candidate`,
       email: `${prefix}@example.com`,
       ...(userId ? { userId } : {})
     }
   });
+  await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id }
+  });
+  return candidate;
 }
 
 async function seedApplication(

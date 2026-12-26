@@ -144,13 +144,16 @@ async function seedJob(
 
 async function seedCandidate(organizationId: string) {
   const suffix = randomUUID().slice(0, 8);
-  return prisma.candidateProfile.create({
+  const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: `Candidate ${suffix}`,
       email: `candidate-${suffix}@example.com`
     }
   });
+  await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id }
+  });
+  return candidate;
 }
 
 async function seedApplication(
@@ -1093,7 +1096,6 @@ describe("cross-tenant isolation suite", () => {
     const candidateB = await seedCandidate(tenantB.org.id);
     const resumeB = await prisma.resume.create({
       data: {
-        organizationId: tenantB.org.id,
         candidateId: candidateB.id,
         uploadedById: tenantB.admin.user.id,
         storageKey: `isolation-key-${randomUUID()}`,

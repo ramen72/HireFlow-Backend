@@ -3,6 +3,7 @@ import { prisma } from "../../config/prisma.js";
 import { ConflictError, ForbiddenError, NotFoundError } from "../../utils/errors.js";
 import { offerService } from "../offer/offer.service.js";
 import { notificationService } from "../notification/notification.service.js";
+import { canOrganizationAccessResume } from "../../services/resume-access.service.js";
 import { APPLICATION_PIPELINE_ORDER } from "./application.validation.js";
 
 type PipelineStatus = (typeof APPLICATION_PIPELINE_ORDER)[number];
@@ -214,18 +215,29 @@ async function validateApplicationReferences(
     throw new ConflictError("Only published jobs accept applications");
   }
 
-  const candidate = await prisma.candidateProfile.findFirst({
-    where: { id: candidateId, organizationId, deletedAt: null, status: { not: "DELETED" } },
+  const candidateLink = await prisma.organizationCandidate.findFirst({
+    where: {
+      organizationId,
+      candidateId,
+      status: { not: "DELETED" },
+      deletedAt: null,
+      candidate: { status: { not: "DELETED" }, deletedAt: null }
+    },
     select: { id: true }
   });
-  if (!candidate) throw new ConflictError("Candidate must belong to this organization and not be deleted");
+  if (!candidateLink) {
+    throw new ConflictError("Candidate must belong to this organization and not be deleted");
+  }
 
   if (resumeId) {
     const resume = await prisma.resume.findFirst({
-      where: { id: resumeId, candidateId, organizationId, deletedAt: null },
+      where: { id: resumeId, candidateId, deletedAt: null },
       select: { id: true }
     });
     if (!resume) throw new ConflictError("Resume must belong to this candidate");
+    if (!(await canOrganizationAccessResume(organizationId, candidateId, resumeId))) {
+      throw new ConflictError("Resume must be shared with this organization");
+    }
   }
 }
 
@@ -245,6 +257,21 @@ export const applicationService = {
     if (existing) throw new ConflictError("Candidate has already applied to this job");
 
     const application = await prisma.$transaction(async (tx) => {
+      await tx.organizationCandidate.upsert({
+        where: {
+          organizationId_candidateId: {
+            organizationId,
+            candidateId: input.candidateId
+          }
+        },
+        update: { status: "ACTIVE", deletedAt: null },
+        create: {
+          organizationId,
+          candidateId: input.candidateId,
+          status: "ACTIVE",
+          createdById: userId
+        }
+      });
       const created = await tx.application.create({
         data: {
           organizationId,

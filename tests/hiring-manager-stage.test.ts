@@ -87,10 +87,12 @@ async function seedApplication(
 ) {
   const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: "HM Candidate",
       email: `hm-candidate-${randomUUID().slice(0, 8)}@example.com`
     }
+  });
+  await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id }
   });
   const application = await prisma.application.create({
     data: {

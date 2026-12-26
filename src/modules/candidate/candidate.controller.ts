@@ -5,7 +5,11 @@ import { ValidationError } from "../../utils/errors.js";
 
 export async function create(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const candidate = await candidateService.create(req.organizationContext!.organizationId, req.body);
+    const candidate = await candidateService.create(
+      req.organizationContext!.organizationId,
+      req.body,
+      req.auth?.sub
+    );
     success(res, "Candidate created", { candidate }, 201);
   } catch (error) { next(error); }
 }

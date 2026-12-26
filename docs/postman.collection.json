@@ -1006,7 +1006,7 @@
       "name": "Candidates",
       "item": [
         {
-          "name": "Create Candidate",
+          "name": "Add Candidate to Talent Pool (Global Profile)",
           "request": {
             "method": "POST",
             "header": [
@@ -1090,7 +1090,7 @@
           }
         },
         {
-          "name": "Delete Candidate",
+          "name": "Remove Candidate from Organization Pool",
           "request": {
             "method": "DELETE",
             "header": [
@@ -1733,7 +1733,7 @@
           }
         },
         {
-          "name": "Candidate: List Own Profiles",
+          "name": "Candidate: Get Own Platform Profile",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/candidate/profiles"
@@ -1757,7 +1757,7 @@
           }
         },
         {
-          "name": "Candidate: Upload Own Resume",
+          "name": "Candidate: Upload Own Resume (Candidate-Owned)",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/resumes",
@@ -1774,7 +1774,7 @@
           }
         },
         {
-          "name": "Candidate: Apply to Job",
+          "name": "Candidate: Apply to Job (Creates Talent-Pool Link)",
           "request": {
             "method": "POST",
             "header": [

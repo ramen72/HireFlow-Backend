@@ -67,14 +67,17 @@ async function addUserToOrg(organizationId: string, user: { id: string }, role: 
 }
 
 async function seedCandidate(organizationId: string) {
-  return prisma.candidateProfile.create({
+  const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: "Ada Candidate",
       email: `candidate-${randomUUID().slice(0, 8)}@example.com`,
       headline: "Backend Engineer"
     }
   });
+  await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id }
+  });
+  return candidate;
 }
 
 async function seedJob(organizationId: string, createdById: string, title = "Backend Engineer") {

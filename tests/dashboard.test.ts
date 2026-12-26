@@ -49,13 +49,16 @@ async function addMember(organizationId: string, prefix: string, role: OrgRole) 
 }
 
 async function seedCandidate(organizationId: string, label = "candidate") {
-  return prisma.candidateProfile.create({
+  const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: `${label} Person`,
       email: `${label}-${randomUUID().slice(0, 8)}@example.com`
     }
   });
+  const link = await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id, status: "ACTIVE" }
+  });
+  return { ...candidate, linkId: link.id };
 }
 
 async function seedJob(
@@ -244,11 +247,11 @@ describe("dashboard overview API", () => {
     const activeCandidate1 = await seedCandidate(tenantA.org.id, "active-1");
     await seedCandidate(tenantA.org.id, "active-2");
     await seedCandidate(tenantA.org.id, "archived").then((candidate) =>
-      prisma.candidateProfile.update({ where: { id: candidate.id }, data: { status: "ARCHIVED" } })
+      prisma.organizationCandidate.update({ where: { id: candidate.linkId }, data: { status: "ARCHIVED" } })
     );
     await seedCandidate(tenantA.org.id, "deleted").then((candidate) =>
-      prisma.candidateProfile.update({
-        where: { id: candidate.id },
+      prisma.organizationCandidate.update({
+        where: { id: candidate.linkId },
         data: { status: "DELETED", deletedAt: new Date() }
       })
     );

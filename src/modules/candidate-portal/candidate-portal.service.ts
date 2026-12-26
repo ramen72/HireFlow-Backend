@@ -40,7 +40,6 @@ const resumePublicSelect = {
 } as const;
 
 const profileInclude = {
-  organization: { select: { id: true, name: true, slug: true, logo: true, status: true } },
   resumes: {
     where: { deletedAt: null },
     select: resumePublicSelect,
@@ -271,12 +270,12 @@ export const candidatePortalService = {
     file: { buffer: Buffer; originalName: string }
   ) {
     const profile = await getOwnedProfile(userId, profileId);
-    return candidateService.uploadResume(profile.organizationId, profile.id, userId, file);
+    return candidateService.uploadCandidateResume(profile.id, userId, file);
   },
 
   async downloadResume(userId: string, profileId: string, resumeId: string) {
     const profile = await getOwnedProfile(userId, profileId);
-    return candidateService.downloadResume(profile.organizationId, profile.id, resumeId);
+    return candidateService.downloadCandidateResume(profile.id, resumeId);
   },
 
   async apply(userId: string, input: CreatePortalApplicationInput) {
@@ -295,39 +294,17 @@ export const candidatePortalService = {
       throw new ConflictError("Job is not accepting applications");
     }
 
-    const email = user.email.toLowerCase();
-    let profile = await prisma.candidateProfile.findFirst({
-      where: {
-        organizationId: job.organizationId,
-        OR: [{ userId }, { email: { equals: email, mode: "insensitive" } }]
-      }
+    let profile = await prisma.candidateProfile.findUnique({
+      where: { userId }
     });
-    if (profile) {
-      if (profile.status === "DELETED") {
-        throw new ConflictError("Candidate profile is no longer active");
-      }
-      if (profile.userId && profile.userId !== userId) {
-        throw new ConflictError("Candidate profile is linked to another account");
-      }
-      if (!profile.userId) {
-        profile = await prisma.candidateProfile.update({
-          where: { id: profile.id },
-          data: { userId, status: "ACTIVE" }
-        });
-      } else if (profile.status === "ARCHIVED") {
-        profile = await prisma.candidateProfile.update({
-          where: { id: profile.id },
-          data: { status: "ACTIVE" }
-        });
-      }
-    } else {
-      profile = await prisma.candidateProfile.create({
-        data: {
-          organizationId: job.organizationId,
-          userId,
-          fullName: user.name,
-          email
-        }
+    if (!profile) throw new ConflictError("Candidate profile not found");
+    if (profile.status === "DELETED") {
+      throw new ConflictError("Candidate profile is no longer active");
+    }
+    if (profile.status !== "ACTIVE") {
+      profile = await prisma.candidateProfile.update({
+        where: { id: profile.id },
+        data: { status: "ACTIVE" }
       });
     }
 
@@ -337,7 +314,6 @@ export const candidatePortalService = {
         where: {
           id: input.resumeId,
           candidateId: profile.id,
-          organizationId: job.organizationId,
           deletedAt: null
         },
         select: { id: true }
@@ -346,7 +322,7 @@ export const candidatePortalService = {
       resumeId = resume.id;
     } else {
       const latestResume = await prisma.resume.findFirst({
-        where: { candidateId: profile.id, organizationId: job.organizationId, deletedAt: null },
+        where: { candidateId: profile.id, deletedAt: null },
         orderBy: { createdAt: "desc" },
         select: { id: true }
       });
@@ -364,6 +340,21 @@ export const candidatePortalService = {
     if (existing) throw new ConflictError("Candidate has already applied to this job");
 
     const application = await prisma.$transaction(async (tx) => {
+      await tx.organizationCandidate.upsert({
+        where: {
+          organizationId_candidateId: {
+            organizationId: job.organizationId,
+            candidateId: profile.id
+          }
+        },
+        update: { status: "ACTIVE", deletedAt: null },
+        create: {
+          organizationId: job.organizationId,
+          candidateId: profile.id,
+          status: "ACTIVE",
+          createdById: userId
+        }
+      });
       const created = await tx.application.create({
         data: {
           organizationId: job.organizationId,
