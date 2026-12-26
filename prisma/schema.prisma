@@ -1068,3 +1068,13 @@ model ChatMessage {
 
   @@index([conversationId, createdAt])
 }
+
+// Vector index used by the chatbot (published jobs and candidate profiles).
+model ChatEmbedding {
+  id        String                @id @db.Uuid
+  content   String?
+  metadata  Json?
+  embedding Unsupported("vector")
+
+  @@map("chat_embeddings")
+}

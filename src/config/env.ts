@@ -23,6 +23,15 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().trim().optional(),
   COOKIE_DOMAIN: z.string().trim().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().trim().optional(),
+  // AI chatbot (all optional: the server starts without them, only /chat is unavailable)
+  ANTHROPIC_API_KEY: z.string().trim().optional(),
+  ANTHROPIC_CHAT_MODEL: z.string().trim().optional(),
+  OPENROUTER_API_KEY: z.string().trim().optional(),
+  OPENROUTER_BASE_URL: z.string().trim().optional(),
+  OPENROUTER_CHAT_MODEL: z.string().trim().optional(),
+  OPENROUTER_FALLBACK_CHAT_MODELS: z.string().trim().optional(),
+  OPENROUTER_EMBEDDING_MODEL: z.string().trim().optional(),
+  CHAT_MAX_DISTANCE: z.string().trim().optional(),
 });
 
 export const env = envSchema.parse(process.env);
