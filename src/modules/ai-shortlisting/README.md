@@ -29,6 +29,11 @@ src/modules/ai-shortlisting/
   ai-shortlisting.validation.ts  Zod schemas for params / query / body
   scoring.ts                     Deterministic score + samiulScoreBlend
   insights.ts                    samiulPipelineInsights (pipeline summary)
+  ai-features.service.ts         Candidate summary / interview assistant /
+                                 pipeline insights endpoints (DB-derived)
+  ai-features.core.ts            Deterministic rule fallbacks (pure)
+  gemini.ts                      Shared never-throw Gemini JSON helper +
+                                 sanitisation (enrichment + AI features)
   ai-enrichment.ts               Optional Gemini enrichment (never throws)
   skill-alias.ts                 Skill normalisation / alias expansion
   README.md                      This file
@@ -226,3 +231,30 @@ migration if the feature is ever removed.
 AI shortlisting module — deterministic scoring, `samiulScoreBlend`,
 `samiulPipelineInsights`, Gemini enrichment with bias guards, and this
 documentation — by **S M Samiul Hasan**, on the `samiul` branch.
+
+
+## AI features (candidate summary, interview assistant, insights)
+
+Ported from the original `aiFeatures` module on the old `samiul` branch and
+adapted per audit. Resume parsing is **not** duplicated here — that is the
+team's hybrid parser in `src/services/resume-parser`.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/v1/applications/:id/ai-candidate-summary` | Summary, key strengths and watch points from the DB profile vs the job's skills. |
+| `POST /api/v1/interviews/:id/ai-questions` | Interview questions (`{ count }`, 1–20, default 8) probing required skills not evidenced on the profile first. |
+| `POST /api/v1/interviews/:id/ai-feedback-summary` | Summary of submitted evaluations; `409` when none exist yet. |
+| `GET /api/v1/jobs/:id/ai-shortlist/insights` | `samiulPipelineInsights`: stage counts, average current age in stage, bottleneck (non-terminal, sample ≥ 3), score distribution, top missing skills. Pure rule computation, no AI call. |
+
+Rules, same as shortlisting: authenticated, `x-organization-id` required,
+ORGANIZATION_ADMIN / RECRUITER / HR plus HIRING_MANAGER for assigned jobs
+only. Everything is derived from the database by id — request bodies carry
+no candidate data. Name, email and phone are never selected, so they cannot
+reach Gemini; free text is sanitised (`gemini.ts`) before any call. Gemini
+is optional: with no `GEMINI_API_KEY` the deterministic rule result is
+returned with `source: "rule"`; if Gemini is configured but fails,
+`source: "rule_fallback"`; a Gemini answer is `source: "gemini"`. Rule
+results state only recorded facts (a missing skill is "not listed on
+profile", never "lacks"). The feedback recommendation is the evaluators'
+consensus aggregate. None of these endpoints changes an application stage
+or auto-rejects anyone.

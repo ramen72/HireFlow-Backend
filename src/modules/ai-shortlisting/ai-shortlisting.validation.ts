@@ -54,3 +54,22 @@ export const aiScoreFeedbackSchema = z
 export type AiShortlistQuery = z.infer<typeof aiShortlistQuerySchema>;
 export type RunAiShortlistInput = z.infer<typeof runAiShortlistSchema>;
 export type AiScoreFeedbackInput = z.infer<typeof aiScoreFeedbackSchema>;
+
+/**
+ * AI feature bodies are optional/empty by design: everything is derived
+ * from the database by id, never from client-supplied candidate data.
+ */
+export const aiCandidateSummarySchema = z.object({}).strict().default({});
+
+export const aiInterviewQuestionsSchema = z
+  .object({
+    count: z.number().int().min(1).max(20).default(8)
+  })
+  .strict()
+  .default({ count: 8 });
+
+export const aiFeedbackSummarySchema = z.object({}).strict().default({});
+
+export type AiInterviewQuestionsInput = z.infer<
+  typeof aiInterviewQuestionsSchema
+>;

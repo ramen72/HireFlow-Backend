@@ -28,7 +28,10 @@ export default defineConfig({
       UPLOAD_DIR: envResult.parsed?.UPLOAD_DIR ?? path.join(os.tmpdir(), "hireflow-test-uploads"),
       // Keep the suite deterministic and offline even when .env.test supplies
       // CLOUDINARY_URL; Cloudinary behavior is covered with an injected fake SDK.
-      STORAGE_PROVIDER: "local"
+      STORAGE_PROVIDER: "local",
+      // Never call the real Gemini API from tests even when the developer's .env
+      // has GEMINI_API_KEY; the adapter is tested with an injected fetch.
+      GEMINI_API_KEY: ""
     },
     setupFiles: ["./tests/setup.ts"]
   }

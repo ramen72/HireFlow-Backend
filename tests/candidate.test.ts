@@ -85,16 +85,23 @@ async function seedCandidate(
     status?: "ACTIVE" | "ARCHIVED" | "DELETED";
   } = {}
 ) {
-  return prisma.candidateProfile.create({
+  const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: overrides.fullName ?? "Ada Candidate",
       email: overrides.email ?? "ada@example.com",
       ...(overrides.skills ? { skills: overrides.skills } : {}),
-      ...(overrides.headline !== undefined ? { headline: overrides.headline } : {}),
-      ...(overrides.status ? { status: overrides.status } : {})
+      ...(overrides.headline !== undefined ? { headline: overrides.headline } : {})
     }
   });
+  await prisma.organizationCandidate.create({
+    data: {
+      organizationId,
+      candidateId: candidate.id,
+      ...(overrides.status ? { status: overrides.status } : {}),
+      ...(overrides.status === "DELETED" ? { deletedAt: new Date() } : {})
+    }
+  });
+  return candidate;
 }
 
 function authed(token: string, organizationId?: string) {
@@ -319,17 +326,16 @@ describe("candidate management API", () => {
     expect(conflict.status).toBe(409);
   });
 
-  it("soft deletes candidates for organization admins only and cascades resume deletion flags", async () => {
+  it("removes candidates from an organization pool for admins only without deleting their global profile or resumes", async () => {
     const { user, token, org } = await setupOrg("cand-delete");
     const recruiter = await createUser("cand-delete-recruiter", "RECRUITER");
     await addMember(org.id, recruiter.user.id, "RECRUITER");
     const candidate = await seedCandidate(org.id);
     await prisma.resume.create({
       data: {
-        organizationId: org.id,
         candidateId: candidate.id,
         uploadedById: user.id,
-        storageKey: `${org.id}/${candidate.id}/placeholder.pdf`,
+        storageKey: `candidates/${candidate.id}/placeholder.pdf`,
         originalName: "cv.pdf",
         mimeType: "application/pdf",
         sizeBytes: 100,
@@ -348,11 +354,18 @@ describe("candidate management API", () => {
     expect(deleted.status).toBe(200);
 
     const stored = await prisma.candidateProfile.findUnique({ where: { id: candidate.id } });
-    expect(stored?.status).toBe("DELETED");
-    expect(stored?.deletedAt).toBeTruthy();
+    expect(stored?.status).toBe("ACTIVE");
+    expect(stored?.deletedAt).toBeNull();
+
+    const link = await prisma.organizationCandidate.findUnique({
+      where: { organizationId_candidateId: { organizationId: org.id, candidateId: candidate.id } }
+    });
+    expect(link?.status).toBe("DELETED");
+    expect(link?.deletedAt).toBeTruthy();
 
     const resumes = await prisma.resume.findMany({ where: { candidateId: candidate.id } });
-    expect(resumes[0]?.deletedAt).toBeTruthy();
+    expect(resumes).toHaveLength(1);
+    expect(resumes[0]?.deletedAt).toBeNull();
 
     const fetched = await request(app)
       .get(`/api/v1/candidates/${candidate.id}`)
@@ -362,6 +375,20 @@ describe("candidate management API", () => {
     const list = await request(app).get("/api/v1/candidates").set(authed(token, org.id));
     expect(list.status).toBe(200);
     expect(list.body.data.items).toHaveLength(0);
+
+    const restored = await request(app)
+      .post("/api/v1/candidates")
+      .set(authed(token, org.id))
+      .send({ fullName: "Ada Restored", email: "ada@example.com" });
+    expect(restored.status).toBe(201);
+    expect(restored.body.data.candidate.id).toBe(candidate.id);
+    expect(restored.body.data.candidate.status).toBe("ACTIVE");
+    const activeLink = await prisma.organizationCandidate.findUnique({
+      where: { organizationId_candidateId: { organizationId: org.id, candidateId: candidate.id } }
+    });
+    expect(activeLink?.status).toBe("ACTIVE");
+    expect(activeLink?.deletedAt).toBeNull();
+    expect(await prisma.resume.count({ where: { candidateId: candidate.id } })).toBe(1);
   });
 });
 
@@ -388,7 +415,6 @@ describe("candidate resume upload and authenticated streaming", () => {
     const resumeId = uploaded.body.data.resume.id as string;
     const stored = await prisma.resume.findUnique({ where: { id: resumeId } });
     expect(stored).toMatchObject({
-      organizationId: org.id,
       candidateId: candidate.id,
       uploadedById: user.id,
       originalName: "cv.pdf",
@@ -396,7 +422,7 @@ describe("candidate resume upload and authenticated streaming", () => {
       sizeBytes: buffer.length,
       checksumSha256: sha256(buffer)
     });
-    expect(stored?.storageKey).toMatch(new RegExp(`^${org.id}/${candidate.id}/.+\\.pdf$`));
+    expect(stored?.storageKey).toMatch(new RegExp(`^candidates/${candidate.id}/.+\\.pdf$`));
 
     const detail = await request(app)
       .get(`/api/v1/candidates/${candidate.id}`)
@@ -522,7 +548,13 @@ describe("candidate resume upload and authenticated streaming", () => {
       .post("/api/v1/candidates")
       .set(authed(tenantB.token, tenantB.org.id))
       .send({ fullName: "Tenant B Candidate", email: "only-a@example.com" });
-    expect(sameEmailInB.status).toBe(201);
+    expect(sameEmailInB.status).toBe(409);
+
+    const ownB = await request(app)
+      .post("/api/v1/candidates")
+      .set(authed(tenantB.token, tenantB.org.id))
+      .send({ fullName: "Tenant B Candidate", email: "only-b@example.com" });
+    expect(ownB.status).toBe(201);
 
     const foreignList = await request(app)
       .get("/api/v1/candidates")
@@ -550,7 +582,7 @@ describe("candidate resume upload and authenticated streaming", () => {
       .set(authed(tenantB.token, tenantB.org.id));
     expect(listB.status).toBe(200);
     expect(listB.body.data.items).toHaveLength(1);
-    expect(listB.body.data.items[0].email).toBe("only-a@example.com");
+    expect(listB.body.data.items[0].email).toBe("only-b@example.com");
     expect(listB.body.data.items[0].organizationId).toBe(tenantB.org.id);
   });
 });

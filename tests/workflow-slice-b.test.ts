@@ -94,11 +94,13 @@ async function seedApplication(
   const suffix = randomUUID();
   const candidate = await prisma.candidateProfile.create({
     data: {
-      organizationId,
       fullName: "Workflow Candidate",
       email: options.candidateEmail ?? `workflow-candidate-${suffix}@example.com`,
       ...(options.candidateUserId ? { userId: options.candidateUserId } : {})
     }
+  });
+  await prisma.organizationCandidate.create({
+    data: { organizationId, candidateId: candidate.id }
   });
   return prisma.application.create({
     data: {
@@ -165,11 +167,13 @@ describe("application screening, structured rejection, and notifications", () =>
     const job = await seedJob(org.id, admin.id);
     const profile = await prisma.candidateProfile.create({
       data: {
-        organizationId: org.id,
         userId: candidate.user.id,
         fullName: "Screen Candidate",
         email: candidate.user.email
       }
+    });
+    await prisma.organizationCandidate.create({
+      data: { organizationId: org.id, candidateId: profile.id }
     });
 
     const createdApp = await request(app)

@@ -123,7 +123,8 @@ model User {
   interviewStatusChanges InterviewStatusHistory[] @relation("InterviewStatusChangedBy")
   evaluationFormsCreated EvaluationForm[] @relation("EvaluationFormCreator")
   evaluationsSubmitted InterviewEvaluation[] @relation("EvaluationEvaluator")
-  candidateProfiles CandidateProfile[] @relation("CandidateProfileUser")
+  candidateProfile CandidateProfile? @relation("CandidateProfileUser")
+  candidatePoolEntriesCreated OrganizationCandidate[] @relation("OrganizationCandidateCreator")
   offersCreated Offer[] @relation("OfferCreator")
   offerEvents OfferEvent[] @relation("OfferEventActor")
   screeningReviews ScreeningReview[] @relation("ScreeningReviewer")
@@ -211,8 +212,7 @@ model Organization {
   teams       Team[]
   invitations OrganizationInvitation[]
   jobs        Job[]
-  candidates  CandidateProfile[]
-  resumes     Resume[]
+  candidatePool OrganizationCandidate[]
   applications Application[]
   applicationStatusHistories ApplicationStatusHistory[]
   jobStatusHistories JobStatusHistory[]
@@ -431,10 +431,9 @@ enum CandidateStatus {
 
 model CandidateProfile {
   id              String          @id @default(uuid()) @db.Uuid
-  organizationId  String          @db.Uuid
-  userId          String?         @db.Uuid
+  userId          String?         @unique @db.Uuid
   fullName        String
-  email           String
+  email           String          @unique
   phone           String?
   location        String?
   headline        String?
@@ -448,23 +447,42 @@ model CandidateProfile {
   updatedAt       DateTime        @updatedAt
   deletedAt       DateTime?
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User?            @relation("CandidateProfileUser", fields: [userId], references: [id], onDelete: SetNull)
-  resumes      Resume[]
-  applications Application[]
-  offers       Offer[]
+  user              User?                   @relation("CandidateProfileUser", fields: [userId], references: [id], onDelete: SetNull)
+  resumes           Resume[]
+  experiences       CandidateExperience[]
+  education         CandidateEducation[]
+  parseDrafts       ResumeParseDraft[]
+  applications      Application[]
+  offers            Offer[]
+  organizationLinks OrganizationCandidate[]
 
-  @@unique([organizationId, email])
-  @@unique([organizationId, userId])
-  @@index([userId])
+  @@index([status])
+  @@index([fullName])
+  @@index([createdAt])
+}
+
+model OrganizationCandidate {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  candidateId    String          @db.Uuid
+  status         CandidateStatus @default(ACTIVE)
+  createdById    String?         @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdBy    User?            @relation("OrganizationCandidateCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, candidateId])
   @@index([organizationId, status])
-  @@index([organizationId, fullName])
-  @@index([organizationId, createdAt])
+  @@index([candidateId])
+  @@index([createdById])
 }
 
 model Resume {
   id             String    @id @default(uuid()) @db.Uuid
-  organizationId String    @db.Uuid
   candidateId    String    @db.Uuid
   uploadedById   String?   @db.Uuid
   storageKey     String    @unique
@@ -475,12 +493,11 @@ model Resume {
   createdAt      DateTime  @default(now())
   deletedAt      DateTime?
 
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   uploadedBy   User?            @relation("ResumeUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
   applications Application[]
+  parseDrafts  ResumeParseDraft[]
 
-  @@index([organizationId, candidateId])
   @@index([candidateId])
   @@index([uploadedById])
 }
@@ -1072,4 +1089,73 @@ model PaymentEvent {
 
   @@index([organizationId])
   @@index([eventType])
+}
+
+enum ResumeParserKind {
+  DETERMINISTIC
+  AI
+  HYBRID
+}
+
+enum ParseDraftStatus {
+  PENDING_REVIEW
+  APPLIED
+  DISMISSED
+  SUPERSEDED
+}
+
+model CandidateExperience {
+  id          String    @id @default(uuid()) @db.Uuid
+  candidateId String    @db.Uuid
+  company     String
+  title       String
+  location    String?
+  startDate   DateTime? @db.Date
+  endDate     DateTime? @db.Date
+  isCurrent   Boolean   @default(false)
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
+}
+
+model CandidateEducation {
+  id           String    @id @default(uuid()) @db.Uuid
+  candidateId  String    @db.Uuid
+  institution  String
+  degree       String?
+  fieldOfStudy String?
+  startDate    DateTime? @db.Date
+  endDate      DateTime? @db.Date
+  description  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
+}
+
+model ResumeParseDraft {
+  id          String           @id @default(uuid()) @db.Uuid
+  candidateId String           @db.Uuid
+  resumeId    String?          @db.Uuid
+  parser      ResumeParserKind
+  status      ParseDraftStatus @default(PENDING_REVIEW)
+  draft       Json
+  warnings    String[]         @default([])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  resolvedAt  DateTime?
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  resume    Resume?          @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  @@index([candidateId, status])
+  @@index([resumeId])
 }

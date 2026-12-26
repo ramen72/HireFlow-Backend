@@ -51,7 +51,7 @@ const ACTIVE_APPLICATION_STATUSES = [
   "OFFER"
 ] as const;
 
-type OrganizationRole =
+export type OrganizationRole =
   | "ORGANIZATION_ADMIN"
   | "RECRUITER"
   | "HR"
@@ -186,7 +186,7 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-function assertHiringManagerAssigned(
+export function assertHiringManagerAssigned(
   role: OrganizationRole,
   userId: string,
   hiringManagerId: string | null
