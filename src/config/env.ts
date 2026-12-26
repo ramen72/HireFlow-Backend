@@ -12,7 +12,7 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
   JWT_REFRESH_EXPIRES_IN: z.string().default("30d"),
-  SENDING_MAIL_ID: z.string().min(1),
+  SENDING_MAIL_ID: z.string().min(1).default(""),
   SENDING_MAIL_PASSWORD: z.string().min(6).default(""),
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASS: z.string().optional().default(""),
