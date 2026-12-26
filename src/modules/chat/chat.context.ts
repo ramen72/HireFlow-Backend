@@ -4,28 +4,60 @@ import { prisma } from "../../config/prisma.js";
 import { hasEmbeddings } from "../../services/ai/llm.js";
 import { getVectorStore } from "../../services/ai/vector-store.js";
 import type { ChatViewer, StaffRole } from "./chat.access.js";
-import { publicJobWhere, redactContacts, searchableCandidateWhere } from "./chat.indexer.js";
+import {
+  publicJobWhere,
+  redactContacts,
+  searchableCandidateWhere,
+} from "./chat.indexer.js";
 
 const TOP_K_JOBS = 5;
 const TOP_K_CANDIDATES = 4;
 const MAX_TEXT_PER_FIELD = 500;
 
-export const RESTRICTED_CANDIDATES_TEXT = "Candidate profiles are not available to this user.";
+export const RESTRICTED_CANDIDATES_TEXT =
+  "Candidate profiles are not available to this user.";
 
-const CANDIDATE_SEARCH_ROLES: StaffRole[] = ["ORGANIZATION_ADMIN", "RECRUITER", "HR"];
+const CANDIDATE_SEARCH_ROLES: StaffRole[] = [
+  "ORGANIZATION_ADMIN",
+  "RECRUITER",
+  "HR",
+];
 
 export const canSearchCandidates = (viewer: ChatViewer) =>
-  viewer.organizationRole !== null && CANDIDATE_SEARCH_ROLES.includes(viewer.organizationRole);
+  viewer.organizationRole !== null &&
+  CANDIDATE_SEARCH_ROLES.includes(viewer.organizationRole);
 
 const fmt = (date: Date) =>
   `${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
 
 const clip = (text: string) =>
-  text.length > MAX_TEXT_PER_FIELD ? `${text.slice(0, MAX_TEXT_PER_FIELD)}...` : text;
+  text.length > MAX_TEXT_PER_FIELD
+    ? `${text.slice(0, MAX_TEXT_PER_FIELD)}...`
+    : text;
 
 const STOP_WORDS = new Set([
-  "the", "and", "for", "are", "any", "job", "jobs", "you", "have", "with", "show", "find",
-  "what", "which", "who", "there", "can", "how", "available", "open", "candidate", "candidates"
+  "the",
+  "and",
+  "for",
+  "are",
+  "any",
+  "job",
+  "jobs",
+  "you",
+  "have",
+  "with",
+  "show",
+  "find",
+  "what",
+  "which",
+  "who",
+  "there",
+  "can",
+  "how",
+  "available",
+  "open",
+  "candidate",
+  "candidates",
 ]);
 
 const keywords = (query: string) =>
@@ -35,14 +67,25 @@ const keywords = (query: string) =>
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word))
     .slice(0, 6);
 
-/** Returns [] when vector search is unavailable, so the caller can fall back to the database. */
-async function vectorSearch(query: string, k: number, filter: Record<string, string>): Promise<string[]> {
+async function vectorSearch(
+  query: string,
+  k: number,
+  filter: Record<string, string>,
+): Promise<string[]> {
   if (!hasEmbeddings()) return [];
   try {
-    const results = await getVectorStore().similaritySearchWithScore(query, k, filter);
-    const maxDistance = env.CHAT_MAX_DISTANCE ? Number(env.CHAT_MAX_DISTANCE) : undefined;
+    const results = await getVectorStore().similaritySearchWithScore(
+      query,
+      k,
+      filter,
+    );
+    const maxDistance = env.CHAT_MAX_DISTANCE
+      ? Number(env.CHAT_MAX_DISTANCE)
+      : undefined;
     return results
-      .filter(([, distance]) => maxDistance === undefined || distance <= maxDistance)
+      .filter(
+        ([, distance]) => maxDistance === undefined || distance <= maxDistance,
+      )
       .map(([document]) => String(document.metadata.refId));
   } catch (error) {
     logger.warn({ error }, "Chat: vector search failed, using database search");
@@ -69,7 +112,7 @@ const jobSelect = {
   applicationDeadline: true,
   description: true,
   requirements: true,
-  organization: { select: { name: true } }
+  organization: { select: { name: true } },
 } as const;
 
 export async function getJobsText(query: string): Promise<string> {
@@ -78,10 +121,14 @@ export async function getJobsText(query: string): Promise<string> {
 
   const ids = await vectorSearch(query, TOP_K_JOBS, { type: "job" });
   let jobs = ids.length
-    ? await prisma.job.findMany({ where: { id: { in: ids }, ...publicJobWhere() }, select: jobSelect })
+    ? await prisma.job.findMany({
+        where: { id: { in: ids }, ...publicJobWhere() },
+        select: jobSelect,
+      })
     : [];
   jobs.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-  let note = "Most relevant open jobs for the question (they may not all match):";
+  let note =
+    "Most relevant open jobs for the question (they may not all match):";
 
   const words = keywords(query);
   if (!jobs.length && words.length) {
@@ -95,15 +142,17 @@ export async function getJobsText(query: string): Promise<string> {
             OR: words.flatMap((word) => [
               { title: { contains: word, mode: "insensitive" as const } },
               { description: { contains: word, mode: "insensitive" as const } },
-              { requirements: { contains: word, mode: "insensitive" as const } },
-              { city: { contains: word, mode: "insensitive" as const } }
-            ])
-          }
-        ]
+              {
+                requirements: { contains: word, mode: "insensitive" as const },
+              },
+              { city: { contains: word, mode: "insensitive" as const } },
+            ]),
+          },
+        ],
       },
       orderBy: { publishedAt: "desc" },
       take: TOP_K_JOBS,
-      select: jobSelect
+      select: jobSelect,
     });
     note = "Open jobs containing words from the question:";
   }
@@ -112,7 +161,7 @@ export async function getJobsText(query: string): Promise<string> {
       where: publicJobWhere(),
       orderBy: { publishedAt: "desc" },
       take: TOP_K_JOBS,
-      select: jobSelect
+      select: jobSelect,
     });
     note = "No direct match was found. These are only the latest open jobs:";
   }
@@ -128,22 +177,30 @@ export async function getJobsText(query: string): Promise<string> {
       `- Type: ${job.employmentType}, ${job.workplaceType}, ${job.experienceLevel} level`,
       `- Location: ${[job.city, job.country].filter(Boolean).join(", ") || "not listed"}`,
       `- Salary: ${salary}`,
-      job.applicationDeadline ? `- Apply before: ${fmt(job.applicationDeadline)}` : "",
+      job.applicationDeadline
+        ? `- Apply before: ${fmt(job.applicationDeadline)}`
+        : "",
       job.requirements ? `- Requirements: ${clip(job.requirements)}` : "",
-      job.description ? `- About: ${clip(job.description)}` : ""
+      job.description ? `- About: ${clip(job.description)}` : "",
     ]
       .filter(Boolean)
       .join("\n");
   });
 
-  return [`Total open jobs on the platform: ${total}.`, note, ...list].join("\n\n");
+  return [`Total open jobs on the platform: ${total}.`, note, ...list].join(
+    "\n\n",
+  );
 }
 
 /* ------------------- candidates (organization managers) -------------------- */
 
-export async function getCandidatesText(viewer: ChatViewer, query: string): Promise<string> {
+export async function getCandidatesText(
+  viewer: ChatViewer,
+  query: string,
+): Promise<string> {
   const organizationId = viewer.organizationId;
-  if (!organizationId || !canSearchCandidates(viewer)) return RESTRICTED_CANDIDATES_TEXT;
+  if (!organizationId || !canSearchCandidates(viewer))
+    return RESTRICTED_CANDIDATES_TEXT;
 
   // The organization filter is applied twice (vector index and database) for tenant isolation.
   const scope = { ...searchableCandidateWhere, organizationId };
@@ -159,13 +216,19 @@ export async function getCandidatesText(viewer: ChatViewer, query: string): Prom
       where: { status: { not: "DELETED" as const } },
       orderBy: { createdAt: "desc" as const },
       take: 3,
-      select: { status: true, job: { select: { title: true } } }
-    }
+      select: { status: true, job: { select: { title: true } } },
+    },
   };
 
-  const ids = await vectorSearch(query, TOP_K_CANDIDATES, { type: "candidate", organizationId });
+  const ids = await vectorSearch(query, TOP_K_CANDIDATES, {
+    type: "candidate",
+    organizationId,
+  });
   let candidates = ids.length
-    ? await prisma.candidateProfile.findMany({ where: { ...scope, id: { in: ids } }, select })
+    ? await prisma.candidateProfile.findMany({
+        where: { ...scope, id: { in: ids } },
+        select,
+      })
     : [];
   candidates.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 
@@ -177,31 +240,46 @@ export async function getCandidatesText(viewer: ChatViewer, query: string): Prom
         OR: words.flatMap((word) => [
           { headline: { contains: word, mode: "insensitive" as const } },
           { summary: { contains: word, mode: "insensitive" as const } },
-          { skills: { hasSome: [word, word.toUpperCase(), word.charAt(0).toUpperCase() + word.slice(1)] } }
-        ])
+          {
+            skills: {
+              hasSome: [
+                word,
+                word.toUpperCase(),
+                word.charAt(0).toUpperCase() + word.slice(1),
+              ],
+            },
+          },
+        ]),
       },
       take: TOP_K_CANDIDATES,
-      select
+      select,
     });
   }
 
-  if (!candidates.length) return "No matching candidates were found in this organization.";
+  if (!candidates.length)
+    return "No matching candidates were found in this organization.";
 
   return candidates
     .map((candidate, index) =>
       [
         `Candidate ${index + 1}: ${candidate.fullName}`,
-        candidate.headline ? `- Headline: ${redactContacts(candidate.headline)}` : "",
+        candidate.headline
+          ? `- Headline: ${redactContacts(candidate.headline)}`
+          : "",
         `- Skills: ${candidate.skills.join(", ") || "none listed"}`,
-        candidate.experienceYears !== null ? `- Experience: ${candidate.experienceYears} years` : "",
+        candidate.experienceYears !== null
+          ? `- Experience: ${candidate.experienceYears} years`
+          : "",
         candidate.location ? `- Location: ${candidate.location}` : "",
-        candidate.summary ? `- About: ${redactContacts(clip(candidate.summary))}` : "",
+        candidate.summary
+          ? `- About: ${redactContacts(clip(candidate.summary))}`
+          : "",
         candidate.applications.length
           ? `- Applications: ${candidate.applications.map((a) => `${a.job.title} (${a.status})`).join("; ")}`
-          : ""
+          : "",
       ]
         .filter(Boolean)
-        .join("\n")
+        .join("\n"),
     )
     .join("\n\n");
 }
@@ -217,19 +295,26 @@ async function getApplicantText(userId: string): Promise<string> {
     select: {
       status: true,
       createdAt: true,
-      job: { select: { title: true, organization: { select: { name: true } } } },
+      job: {
+        select: { title: true, organization: { select: { name: true } } },
+      },
       interviews: {
         where: { status: "SCHEDULED", scheduledAt: { gte: new Date() } },
         orderBy: { scheduledAt: "asc" },
-        select: { title: true, mode: true, scheduledAt: true, candidateResponse: true }
+        select: {
+          title: true,
+          mode: true,
+          scheduledAt: true,
+          candidateResponse: true,
+        },
       },
       offers: {
         where: { status: { not: "DRAFT" } },
         orderBy: { createdAt: "desc" },
         take: 1,
-        select: { status: true, expiresAt: true }
-      }
-    }
+        select: { status: true, expiresAt: true },
+      },
+    },
   });
   if (!applications.length) return "The user has no job applications yet.";
 
@@ -240,20 +325,29 @@ async function getApplicantText(userId: string): Promise<string> {
         `Application ${index + 1}: ${application.job.title} at ${application.job.organization.name}`,
         `  Status: ${application.status}, applied ${fmt(application.createdAt)}`,
         ...application.interviews.map(
-          (i) => `  Interview: ${i.title} (${i.mode}) on ${fmt(i.scheduledAt)}, your response: ${i.candidateResponse}`
+          (i) =>
+            `  Interview: ${i.title} (${i.mode}) on ${fmt(i.scheduledAt)}, your response: ${i.candidateResponse}`,
         ),
-        ...application.offers.map((o) => `  Offer: ${o.status}, expires ${fmt(o.expiresAt)}`)
-      ].join("\n")
-    )
+        ...application.offers.map(
+          (o) => `  Offer: ${o.status}, expires ${fmt(o.expiresAt)}`,
+        ),
+      ].join("\n"),
+    ),
   ].join("\n");
 }
 
-async function getOrganizationText(userId: string, organizationId: string, role: StaffRole): Promise<string> {
+async function getOrganizationText(
+  userId: string,
+  organizationId: string,
+  role: StaffRole,
+): Promise<string> {
   const organization = await prisma.organization.findUniqueOrThrow({
     where: { id: organizationId },
-    select: { name: true }
+    select: { name: true },
   });
-  const sections = [`Organization: ${organization.name}. The user's role: ${role}.`];
+  const sections = [
+    `Organization: ${organization.name}. The user's role: ${role}.`,
+  ];
   const ownInterviewsOnly = role === "INTERVIEWER";
 
   const interviews = await prisma.interview.findMany({
@@ -261,7 +355,14 @@ async function getOrganizationText(userId: string, organizationId: string, role:
       organizationId,
       status: "SCHEDULED",
       scheduledAt: { gte: new Date() },
-      ...(ownInterviewsOnly ? { OR: [{ interviewerId: userId }, { panelists: { some: { userId } } }] } : {})
+      ...(ownInterviewsOnly
+        ? {
+            OR: [
+              { interviewerId: userId },
+              { panelists: { some: { userId } } },
+            ],
+          }
+        : {}),
     },
     orderBy: { scheduledAt: "asc" },
     take: 5,
@@ -269,18 +370,23 @@ async function getOrganizationText(userId: string, organizationId: string, role:
       title: true,
       mode: true,
       scheduledAt: true,
-      application: { select: { candidate: { select: { fullName: true } }, job: { select: { title: true } } } }
-    }
+      application: {
+        select: {
+          candidate: { select: { fullName: true } },
+          job: { select: { title: true } },
+        },
+      },
+    },
   });
   sections.push(
     interviews.length
       ? `Next ${interviews.length} scheduled interviews${ownInterviewsOnly ? " assigned to the user" : ""}:\n${interviews
           .map(
             (i) =>
-              `- ${fmt(i.scheduledAt)}: ${i.title} (${i.mode}) with ${i.application.candidate.fullName} for ${i.application.job.title}`
+              `- ${fmt(i.scheduledAt)}: ${i.title} (${i.mode}) with ${i.application.candidate.fullName} for ${i.application.job.title}`,
           )
           .join("\n")}`
-      : "There are no upcoming interviews."
+      : "There are no upcoming interviews.",
   );
   if (ownInterviewsOnly) return sections.join("\n\n");
 
@@ -288,23 +394,26 @@ async function getOrganizationText(userId: string, organizationId: string, role:
     prisma.job.groupBy({
       by: ["status"],
       where: { organizationId, status: { not: "DELETED" } },
-      _count: { _all: true }
+      _count: { _all: true },
     }),
     prisma.application.groupBy({
       by: ["status"],
       where: { organizationId, status: { not: "DELETED" } },
-      _count: { _all: true }
-    })
+      _count: { _all: true },
+    }),
   ]);
   const counts = (rows: { status: string; _count: { _all: number } }[]) =>
     rows.map((row) => `${row.status}: ${row._count._all}`).join(", ") || "none";
-  sections.push(`Jobs by status: ${counts(jobs)}`, `Applications by stage: ${counts(applications)}`);
+  sections.push(
+    `Jobs by status: ${counts(jobs)}`,
+    `Applications by stage: ${counts(applications)}`,
+  );
 
   if (CANDIDATE_SEARCH_ROLES.includes(role)) {
     const offers = await prisma.offer.groupBy({
       by: ["status"],
       where: { organizationId },
-      _count: { _all: true }
+      _count: { _all: true },
     });
     sections.push(`Offers by status: ${counts(offers)}`);
   }
@@ -312,9 +421,14 @@ async function getOrganizationText(userId: string, organizationId: string, role:
 }
 
 export async function getUserDataText(viewer: ChatViewer): Promise<string> {
-  if (!viewer.userId) return "The user is not logged in, so no personal data is available.";
+  if (!viewer.userId)
+    return "The user is not logged in, so no personal data is available.";
   if (viewer.organizationId && viewer.organizationRole) {
-    return getOrganizationText(viewer.userId, viewer.organizationId, viewer.organizationRole);
+    return getOrganizationText(
+      viewer.userId,
+      viewer.organizationId,
+      viewer.organizationRole,
+    );
   }
   return getApplicantText(viewer.userId);
 }
