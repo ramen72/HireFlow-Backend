@@ -52,13 +52,18 @@ export async function uploadResume(req: Request, res: Response, next: NextFuncti
     if (!file) {
       throw new ValidationError([{ field: "resume", message: "Resume file is required" }]);
     }
-    const resume = await candidateService.uploadResume(
+    const { resume, parseDraft, parseMessage } = await candidateService.uploadResume(
       req.organizationContext!.organizationId,
       req.params.id as string,
       req.auth!.sub,
       { buffer: file.buffer, originalName: file.originalname }
     );
-    success(res, "Resume uploaded", { resume }, 201);
+    success(
+      res,
+      parseDraft ? "Resume uploaded and suggestions prepared" : "Resume uploaded",
+      { resume, parseDraft, parseMessage },
+      201
+    );
   } catch (error) { next(error); }
 }
 

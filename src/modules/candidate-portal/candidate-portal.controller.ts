@@ -33,12 +33,108 @@ export async function uploadResume(req: Request, res: Response, next: NextFuncti
     if (!file) {
       throw new ValidationError([{ field: "resume", message: "Resume file is required" }]);
     }
-    const resume = await candidatePortalService.uploadResume(
+    const { resume, parseDraft, parseMessage } = await candidatePortalService.uploadResume(
       req.auth!.sub,
       req.params.id as string,
       { buffer: file.buffer, originalName: file.originalname }
     );
-    success(res, "Resume uploaded", { resume }, 201);
+    success(
+      res,
+      parseDraft ? "Resume uploaded and suggestions prepared" : "Resume uploaded",
+      { resume, parseDraft, parseMessage },
+      201
+    );
+  } catch (error) { next(error); }
+}
+
+export async function createExperience(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const experience = await candidatePortalService.createExperience(
+      req.auth!.sub,
+      req.params.id as string,
+      req.body
+    );
+    success(res, "Work experience added", { experience }, 201);
+  } catch (error) { next(error); }
+}
+
+export async function updateExperience(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const experience = await candidatePortalService.updateExperience(
+      req.auth!.sub,
+      req.params.id as string,
+      req.params.experienceId as string,
+      req.body
+    );
+    success(res, "Work experience updated", { experience });
+  } catch (error) { next(error); }
+}
+
+export async function deleteExperience(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    await candidatePortalService.deleteExperience(
+      req.auth!.sub,
+      req.params.id as string,
+      req.params.experienceId as string
+    );
+    success(res, "Work experience removed", {});
+  } catch (error) { next(error); }
+}
+
+export async function createEducation(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const education = await candidatePortalService.createEducation(
+      req.auth!.sub,
+      req.params.id as string,
+      req.body
+    );
+    success(res, "Education added", { education }, 201);
+  } catch (error) { next(error); }
+}
+
+export async function updateEducation(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const education = await candidatePortalService.updateEducation(
+      req.auth!.sub,
+      req.params.id as string,
+      req.params.educationId as string,
+      req.body
+    );
+    success(res, "Education updated", { education });
+  } catch (error) { next(error); }
+}
+
+export async function deleteEducation(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    await candidatePortalService.deleteEducation(
+      req.auth!.sub,
+      req.params.id as string,
+      req.params.educationId as string
+    );
+    success(res, "Education removed", {});
+  } catch (error) { next(error); }
+}
+
+export async function applyParseDraft(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = await candidatePortalService.applyParseDraft(
+      req.auth!.sub,
+      req.params.id as string,
+      req.params.draftId as string,
+      req.body
+    );
+    success(res, "Profile suggestions applied", data);
+  } catch (error) { next(error); }
+}
+
+export async function dismissParseDraft(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = await candidatePortalService.dismissParseDraft(
+      req.auth!.sub,
+      req.params.id as string,
+      req.params.draftId as string
+    );
+    success(res, "Resume suggestions dismissed", data);
   } catch (error) { next(error); }
 }
 

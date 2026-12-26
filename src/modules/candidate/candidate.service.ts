@@ -7,6 +7,13 @@ import { detectResumeFileType } from "../../utils/file-signature.js";
 import { ConflictError, NotFoundError, PayloadTooLargeError, ValidationError } from "../../utils/errors.js";
 import { storageProvider } from "../../services/storage/storage.service.js";
 import { organizationVisibleResumesWhere } from "../../services/resume-access.service.js";
+import { parseAndStoreResumeDraft } from "../../services/resume-parser/parse-draft.service.js";
+import {
+  serializeEducation,
+  serializeExperience,
+  sortEducationRecords,
+  sortExperienceRecords
+} from "../../utils/profile-sections.js";
 
 interface CandidateInput {
   fullName?: string;
@@ -282,12 +289,28 @@ export const candidateService = {
 
   async get(organizationId: string, id: string) {
     const link = await findLink(organizationId, id);
-    const resumes = await prisma.resume.findMany({
-      where: organizationVisibleResumesWhere(organizationId, id),
-      select: resumePublicSelect,
-      orderBy: { createdAt: "desc" }
-    });
-    return recruiterCandidateView({ ...link.candidate, resumes }, link);
+    const [resumes, experiences, education] = await Promise.all([
+      prisma.resume.findMany({
+        where: organizationVisibleResumesWhere(organizationId, id),
+        select: resumePublicSelect,
+        orderBy: { createdAt: "desc" }
+      }),
+      prisma.candidateExperience.findMany({
+        where: { candidateId: id, deletedAt: null }
+      }),
+      prisma.candidateEducation.findMany({
+        where: { candidateId: id, deletedAt: null }
+      })
+    ]);
+    return recruiterCandidateView(
+      {
+        ...link.candidate,
+        resumes,
+        experiences: sortExperienceRecords(experiences).map(serializeExperience),
+        education: sortEducationRecords(education).map(serializeEducation)
+      },
+      link
+    );
   },
 
   async update(organizationId: string, id: string, input: CandidateInput) {
@@ -327,7 +350,9 @@ export const candidateService = {
     uploaderId: string,
     file: { buffer: Buffer; originalName: string }
   ) {
-    return storeCandidateResume(candidateId, uploaderId, file);
+    const resume = await storeCandidateResume(candidateId, uploaderId, file);
+    const parse = await parseAndStoreResumeDraft(candidateId, resume, file.buffer);
+    return { resume, ...parse };
   },
 
   async downloadCandidateResume(candidateId: string, resumeId: string) {
@@ -345,7 +370,9 @@ export const candidateService = {
     file: { buffer: Buffer; originalName: string }
   ) {
     await findLink(organizationId, candidateId);
-    return storeCandidateResume(candidateId, uploaderId, file);
+    const resume = await storeCandidateResume(candidateId, uploaderId, file);
+    const parse = await parseAndStoreResumeDraft(candidateId, resume, file.buffer);
+    return { resume, ...parse };
   },
 
   async downloadResume(organizationId: string, candidateId: string, resumeId: string) {

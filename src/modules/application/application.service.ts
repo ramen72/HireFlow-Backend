@@ -4,6 +4,12 @@ import { ConflictError, ForbiddenError, NotFoundError } from "../../utils/errors
 import { offerService } from "../offer/offer.service.js";
 import { notificationService } from "../notification/notification.service.js";
 import { canOrganizationAccessResume } from "../../services/resume-access.service.js";
+import {
+  serializeEducation,
+  serializeExperience,
+  sortEducationRecords,
+  sortExperienceRecords
+} from "../../utils/profile-sections.js";
 import { APPLICATION_PIPELINE_ORDER } from "./application.validation.js";
 
 type PipelineStatus = (typeof APPLICATION_PIPELINE_ORDER)[number];
@@ -101,7 +107,38 @@ const applicationDetailInclude = {
       experienceYears: true,
       linkedinUrl: true,
       portfolioUrl: true,
-      status: true
+      status: true,
+      experiences: {
+        where: { deletedAt: null },
+        select: {
+          id: true,
+          candidateId: true,
+          company: true,
+          title: true,
+          location: true,
+          startDate: true,
+          endDate: true,
+          isCurrent: true,
+          description: true,
+          createdAt: true,
+          updatedAt: true
+        }
+      },
+      education: {
+        where: { deletedAt: null },
+        select: {
+          id: true,
+          candidateId: true,
+          institution: true,
+          degree: true,
+          fieldOfStudy: true,
+          startDate: true,
+          endDate: true,
+          description: true,
+          createdAt: true,
+          updatedAt: true
+        }
+      }
     }
   },
   resume: { select: resumeSummarySelect },
@@ -376,7 +413,14 @@ export const applicationService = {
       include: applicationDetailInclude
     });
     if (!application) throw new NotFoundError("Application not found");
-    return application;
+    return {
+      ...application,
+      candidate: {
+        ...application.candidate,
+        experiences: sortExperienceRecords(application.candidate.experiences).map(serializeExperience),
+        education: sortEducationRecords(application.candidate.education).map(serializeEducation)
+      }
+    };
   },
 
   async update(organizationId: string, id: string, input: ApplicationInput) {
