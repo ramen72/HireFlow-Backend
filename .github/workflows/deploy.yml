@@ -25,4 +25,4 @@ jobs:
           git remote add deploy \
             https://x-access-token:${HIREFLOW_BACKEND_GITHUB_DEPLOY_TOKEN}@github.com/shantoopaul/HireFlow-Backend.git
 
-          git push deploy HEAD:refs/heads/main
+          git push --force deploy HEAD:refs/heads/main
