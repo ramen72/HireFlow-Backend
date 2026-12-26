@@ -1,0 +1,27 @@
+
+name: Sync to deployment repository
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to deployment repository
+        env:
+          DEPLOY_TOKEN: ${{ secrets.HIREFLOW_BACKEND_GITHUB_DEPLOY_TOKEN }}
+        run: |
+          git remote add deploy \
+            https://x-access-token:${DEPLOY_TOKEN}@github.com/shantoopaul/HireFlow-Backend.git
+
+          git push deploy HEAD:refs/heads/main
