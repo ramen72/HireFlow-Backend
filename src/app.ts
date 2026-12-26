@@ -268,3 +268,5 @@ app.use("/api/v1/reminders", reminderRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
+
+export default app;
