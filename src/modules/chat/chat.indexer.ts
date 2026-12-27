@@ -19,10 +19,20 @@ export const publicJobWhere = (now = new Date()) => ({
   ]
 });
 
-export const searchableCandidateWhere = {
+// Candidate profiles are platform-wide; an organization may only search the
+// candidates actively linked to its own talent pool.
+export const searchableCandidateWhere = (organizationId: string) => ({
   status: "ACTIVE" as const,
-  organization: { status: "ACTIVE" as const }
-};
+  deletedAt: null,
+  organizationLinks: {
+    some: {
+      organizationId,
+      status: "ACTIVE" as const,
+      deletedAt: null,
+      organization: { status: "ACTIVE" as const }
+    }
+  }
+});
 
 // Free text may contain contact details; they must not be sent to the embeddings API.
 export const redactContacts = (text: string) =>
@@ -36,10 +46,18 @@ const lines = (values: Array<string | false | null | undefined>) =>
 function toDocument(
   id: string,
   content: string,
-  metadata: { type: "job" | "candidate"; organizationId: string }
+  metadata: { type: "job" | "candidate"; organizationId: string },
+  refId = id
 ) {
   const hash = createHash("sha256").update(content).digest("hex");
-  return { id, document: new Document({ pageContent: content, metadata: { ...metadata, refId: id, hash } }) };
+  return { id, document: new Document({ pageContent: content, metadata: { ...metadata, refId, hash } }) };
+}
+
+// One indexed document per (candidate, organization) link; deterministic UUID
+// keeps the pgvector id column valid and stable across re-index runs.
+function candidateDocumentId(candidateId: string, organizationId: string): string {
+  const hex = createHash("sha256").update(`${candidateId}:${organizationId}`).digest("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
 async function buildDocuments() {
@@ -48,7 +66,29 @@ async function buildDocuments() {
       where: publicJobWhere(),
       include: { organization: { select: { name: true } }, department: { select: { name: true } } }
     }),
-    prisma.candidateProfile.findMany({ where: searchableCandidateWhere })
+    prisma.candidateProfile.findMany({
+      where: {
+        status: "ACTIVE",
+        deletedAt: null,
+        organizationLinks: {
+          some: {
+            status: "ACTIVE",
+            deletedAt: null,
+            organization: { status: "ACTIVE" }
+          }
+        }
+      },
+      include: {
+        organizationLinks: {
+          where: {
+            status: "ACTIVE",
+            deletedAt: null,
+            organization: { status: "ACTIVE" }
+          },
+          select: { organizationId: true }
+        }
+      }
+    })
   ]);
 
   return [
@@ -70,22 +110,26 @@ async function buildDocuments() {
       )
     ),
     // No name / email / phone here: this text is sent to the embeddings API.
-    ...candidates.map((candidate) =>
-      toDocument(
-        candidate.id,
-        redactContacts(
-          lines([
-            "Candidate profile",
-            candidate.headline && `Headline: ${candidate.headline}`,
-            candidate.skills.length > 0 && `Skills: ${candidate.skills.join(", ")}`,
-            candidate.experienceYears !== null && `Experience: ${candidate.experienceYears} years`,
-            candidate.location && `Location: ${candidate.location}`,
-            candidate.summary && `Summary: ${candidate.summary}`
-          ])
-        ),
-        { type: "candidate", organizationId: candidate.organizationId }
-      )
-    )
+    ...candidates.flatMap((candidate) => {
+      const content = redactContacts(
+        lines([
+          "Candidate profile",
+          candidate.headline && `Headline: ${candidate.headline}`,
+          candidate.skills.length > 0 && `Skills: ${candidate.skills.join(", ")}`,
+          candidate.experienceYears !== null && `Experience: ${candidate.experienceYears} years`,
+          candidate.location && `Location: ${candidate.location}`,
+          candidate.summary && `Summary: ${candidate.summary}`
+        ])
+      );
+      return candidate.organizationLinks.map((link) =>
+        toDocument(
+          candidateDocumentId(candidate.id, link.organizationId),
+          content,
+          { type: "candidate", organizationId: link.organizationId },
+          candidate.id
+        )
+      );
+    })
   ];
 }
 

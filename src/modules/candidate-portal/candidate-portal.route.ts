@@ -6,6 +6,9 @@ import * as controller from "./candidate-portal.controller.js";
 import {
   portalProfileParamsSchema,
   portalResumeParamsSchema,
+  portalExperienceParamsSchema,
+  portalEducationParamsSchema,
+  portalParseDraftParamsSchema,
   portalApplicationParamsSchema,
   portalInterviewParamsSchema,
   portalOfferParamsSchema,
@@ -13,6 +16,11 @@ import {
   portalApplicationQuerySchema,
   portalInterviewQuerySchema,
   updatePortalProfileSchema,
+  createPortalExperienceSchema,
+  updatePortalExperienceSchema,
+  createPortalEducationSchema,
+  updatePortalEducationSchema,
+  applyPortalParseDraftSchema,
   createPortalApplicationSchema,
   withdrawPortalApplicationSchema,
   respondPortalInterviewSchema
@@ -41,6 +49,52 @@ router.get(
   "/profiles/:id/resumes/:resumeId/download",
   validateParams(portalResumeParamsSchema),
   controller.downloadResume
+);
+
+router.post(
+  "/profiles/:id/experiences",
+  validateParams(portalProfileParamsSchema),
+  validateBody(createPortalExperienceSchema),
+  controller.createExperience
+);
+router.patch(
+  "/profiles/:id/experiences/:experienceId",
+  validateParams(portalExperienceParamsSchema),
+  validateBody(updatePortalExperienceSchema),
+  controller.updateExperience
+);
+router.delete(
+  "/profiles/:id/experiences/:experienceId",
+  validateParams(portalExperienceParamsSchema),
+  controller.deleteExperience
+);
+router.post(
+  "/profiles/:id/education",
+  validateParams(portalProfileParamsSchema),
+  validateBody(createPortalEducationSchema),
+  controller.createEducation
+);
+router.patch(
+  "/profiles/:id/education/:educationId",
+  validateParams(portalEducationParamsSchema),
+  validateBody(updatePortalEducationSchema),
+  controller.updateEducation
+);
+router.delete(
+  "/profiles/:id/education/:educationId",
+  validateParams(portalEducationParamsSchema),
+  controller.deleteEducation
+);
+router.post(
+  "/profiles/:id/parse-drafts/:draftId/apply",
+  validateParams(portalParseDraftParamsSchema),
+  validateBody(applyPortalParseDraftSchema),
+  controller.applyParseDraft
+);
+router.post(
+  "/profiles/:id/parse-drafts/:draftId/dismiss",
+  validateParams(portalParseDraftParamsSchema),
+  controller.dismissParseDraft
 );
 
 router.post(

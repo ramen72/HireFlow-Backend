@@ -32,6 +32,10 @@ const envSchema = z.object({
   OPENROUTER_FALLBACK_CHAT_MODELS: z.string().trim().optional(),
   OPENROUTER_EMBEDDING_MODEL: z.string().trim().optional(),
   CHAT_MAX_DISTANCE: z.string().trim().optional(),
+  // AI features (resume parsing, AI shortlist, candidate summary, interview kit)
+  GEMINI_API_KEY: z.string().trim().optional().default(""),
+  GEMINI_MODEL: z.string().trim().default("gemini-2.5-flash"),
+  GEMINI_BASE_URL: z.string().trim().url().optional(),
 });
 
 export const env = envSchema.parse(process.env);

@@ -22,6 +22,10 @@ if (!process.env.DATABASE_URL?.includes("_test")) {
   );
 }
 
+// Keep the suite offline/deterministic: never call the real Gemini API even if
+// a key is present in .env or .env.test. The adapter is tested with an injected fetch.
+process.env.GEMINI_API_KEY = "";
+
 type PrismaClientInstance = Awaited<typeof import("../src/config/prisma.js")>["prisma"];
 let prisma: PrismaClientInstance;
 

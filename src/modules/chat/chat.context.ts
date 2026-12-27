@@ -203,7 +203,7 @@ export async function getCandidatesText(
     return RESTRICTED_CANDIDATES_TEXT;
 
   // The organization filter is applied twice (vector index and database) for tenant isolation.
-  const scope = { ...searchableCandidateWhere, organizationId };
+  const scope = searchableCandidateWhere(organizationId);
   const select = {
     id: true,
     fullName: true,

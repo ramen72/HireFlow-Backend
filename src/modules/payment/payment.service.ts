@@ -79,9 +79,10 @@ export async function createCheckoutSession(
   const provider = getPaymentProvider();
 
   const successUrl =
-    input.successUrl || `${env.FRONTEND_URL}/billing?status=success`;
+    input.successUrl ||
+    `${env.FRONTEND_URL}/dashboard/billing/success?session_id={CHECKOUT_SESSION_ID}`;
   const cancelUrl =
-    input.cancelUrl || `${env.FRONTEND_URL}/billing?status=canceled`;
+    input.cancelUrl || `${env.FRONTEND_URL}/dashboard/billing/cancel`;
 
   return provider.createCheckoutSession({
     organizationId: organization.id,
@@ -111,7 +112,7 @@ export async function createPortalSession(
   }
 
   const provider = getPaymentProvider();
-  const returnUrl = input.returnUrl || `${env.FRONTEND_URL}/billing`;
+  const returnUrl = input.returnUrl || `${env.FRONTEND_URL}/dashboard/billing`;
 
   return provider.createPortalSession(
     subscription.providerCustomerId,

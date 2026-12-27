@@ -1576,6 +1576,7 @@ import invitationRoutes from "./modules/invitation/invitation.route.js";
 import jobRoutes, { publicJobRouter } from "./modules/job/job.route.js";
 import candidateRoutes from "./modules/candidate/candidate.route.js";
 import applicationRoutes from "./modules/application/application.route.js";
+import aiShortlistingRoutes from "./modules/ai-shortlisting/ai-shortlisting.route.js";
 import interviewRoutes from "./modules/interview/interview.route.js";
 import {
   evaluationFormRouter,
@@ -1932,7 +1933,7 @@ const openApi = {
     },
     "/candidates": {
       get: {
-        summary: "List candidates",
+        summary: "List candidates linked to the organization talent pool",
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -1945,7 +1946,8 @@ const openApi = {
         responses: { "200": { description: "Candidate list" } },
       },
       post: {
-        summary: "Create candidate profile",
+        summary:
+            "Add candidate to talent pool (creates/reuses global profile; 409 if email belongs to another organization)",
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -1955,72 +1957,19 @@ const openApi = {
             schema: { type: "string", format: "uuid" },
           },
         ],
-        responses: { "201": { description: "Candidate created" } },
+        responses: {
+            "201": { description: "Candidate created" },
+            "409": {
+              description:
+                "Email already exists in this or another organization",
+            },
+          },
       },
     },
     "/candidates/{id}": {
       get: {
-        summary: "Get candidate profile with resumes",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "x-organization-id",
-            in: "header",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-        ],
-        responses: { "200": { description: "Candidate detail" } },
-      },
-      patch: {
-        summary: "Update candidate profile",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "x-organization-id",
-            in: "header",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-        ],
-        responses: { "200": { description: "Candidate updated" } },
-      },
-      delete: {
-        summary: "Soft delete candidate",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "x-organization-id",
-            in: "header",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-        ],
-        responses: { "200": { description: "Candidate deleted" } },
-      },
-    },
-    "/candidates/{id}/resumes": {
-      post: {
         summary:
-          "Upload candidate resume (multipart field 'resume'; PDF/DOC/DOCX; 5MB max)",
+            "Get linked candidate profile with organization-visible resumes, work experience, and education",
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -2037,7 +1986,83 @@ const openApi = {
           },
         ],
         responses: {
-          "201": { description: "Resume uploaded" },
+            "200": { description: "Candidate detail" },
+            "404": {
+              description: "Candidate not linked to organization",
+            },
+          },
+      },
+      patch: {
+        summary:
+            "Update global candidate profile and organization link status",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "x-organization-id",
+            in: "header",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
+        responses: {
+            "200": { description: "Candidate updated" },
+            "409": { description: "Duplicate email" },
+          },
+      },
+      delete: {
+        summary:
+            "Remove candidate from organization talent pool (keeps global profile and resumes)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "x-organization-id",
+            in: "header",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
+        responses: {
+            "200": {
+              description: "Candidate removed from organization pool",
+            },
+          },
+      },
+    },
+    "/candidates/{id}/resumes": {
+      post: {
+        summary:
+          "Upload candidate resume (multipart field 'resume'; PDF/DOC/DOCX; 5MB max) and prepare a candidate-visible parse draft",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "x-organization-id",
+            in: "header",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          },
+        ],
+        responses: {
+          "201": {
+            description: "Resume uploaded with { resume, parseDraft, parseMessage }",
+          },
           "400": { description: "Invalid file" },
           "413": { description: "File too large" },
         },
@@ -2253,6 +2278,30 @@ const openApi = {
           "409": { description: "Application terminal" },
         },
       },
+    },
+    "/jobs/{id}/ai-shortlist/run": {
+      post: { summary: "Run AI shortlisting for a job's active applications (samiulScoreBlend; optional applicationIds subset; never changes application stages)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], requestBody: { required: false, content: { "application/json": { schema: { type: "object", properties: { applicationIds: { type: "array", items: { type: "string", format: "uuid" } } } } } } }, responses: { "201": { description: "Scoring run completed with ranked items" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Job not found in organization" }, "409": { description: "Invalid applicationIds subset or too many applications" } } }
+    },
+    "/jobs/{id}/ai-shortlist": {
+      get: { summary: "Ranked AI shortlist for a job (latest score per active application, paginated)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }, { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } }, { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }], responses: { "200": { description: "Ranked shortlist page" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Job not found in organization" } } }
+    },
+    "/applications/{id}/ai-score": {
+      get: { summary: "Latest AI score for an application (null if never scored)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "AI score or null" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Application not found in organization" } } }
+    },
+    "/applications/{id}/ai-score/feedback": {
+      post: { summary: "Record human feedback and/or score override on the latest AI score (never changes application stage)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { feedback: { type: "string", maxLength: 2000, nullable: true }, overrideScore: { type: "number", minimum: 0, maximum: 100, nullable: true } } } } } }, responses: { "200": { description: "Feedback recorded" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Application not found in organization" }, "409": { description: "No AI score exists yet" } } }
+    },
+    "/jobs/{id}/ai-shortlist/insights": {
+      get: { summary: "Pipeline insights for a job (samiulPipelineInsights: stage counts, avg current age, bottleneck sample>=3, score distribution, top missing skills; rule-derived, no AI call)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Pipeline insights" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Job not found in organization" } } }
+    },
+    "/applications/{id}/ai-candidate-summary": {
+      post: { summary: "AI candidate summary from DB profile vs job skills (no name/email/phone sent to Gemini; rule fallback labelled by source; never changes stage)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Candidate summary with source gemini|rule|rule_fallback" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Application not found in organization" } } }
+    },
+    "/interviews/{id}/ai-questions": {
+      post: { summary: "AI interview questions for the interview's job/candidate (optional count 1-20; rule template fallback labelled by source)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], requestBody: { required: false, content: { "application/json": { schema: { type: "object", properties: { count: { type: "integer", minimum: 1, maximum: 20, default: 8 } } } } } }, responses: { "200": { description: "Interview questions with source" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Interview not found in organization" } } }
+    },
+    "/interviews/{id}/ai-feedback-summary": {
+      post: { summary: "AI summary of submitted interview evaluations (rule fallback = evaluator consensus; never changes stage)", security: [{ bearerAuth: [] }], parameters: [{ name: "x-organization-id", in: "header", required: true, schema: { type: "string", format: "uuid" } }, { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Feedback summary with source" }, "403": { description: "Role not allowed or hiring manager not assigned to this job" }, "404": { description: "Interview not found in organization" }, "409": { description: "No evaluations submitted yet" } } }
     },
     "/interviews": {
       get: {
@@ -2760,6 +2809,18 @@ const openApi = {
         responses: { "200": { description: "Resume file stream" } },
       },
     },
+    "/candidate/profiles/{id}/experiences": { post: { summary: "Add own work experience (month strings YYYY-MM)", security: [{ bearerAuth: [] }], responses: { "201": { description: "Experience created" }, "400": { description: "Invalid dates or payload" }, "404": { description: "Profile not owned" } } } },
+    "/candidate/profiles/{id}/experiences/{experienceId}": {
+      patch: { summary: "Update own work experience", security: [{ bearerAuth: [] }], responses: { "200": { description: "Experience updated" }, "400": { description: "Invalid dates or payload" }, "404": { description: "Experience not found" } } },
+      delete: { summary: "Soft-delete own work experience", security: [{ bearerAuth: [] }], responses: { "200": { description: "Experience removed" }, "404": { description: "Experience not found" } } }
+    },
+    "/candidate/profiles/{id}/education": { post: { summary: "Add own education entry (month strings YYYY-MM)", security: [{ bearerAuth: [] }], responses: { "201": { description: "Education created" }, "400": { description: "Invalid dates or payload" }, "404": { description: "Profile not owned" } } } },
+    "/candidate/profiles/{id}/education/{educationId}": {
+      patch: { summary: "Update own education entry", security: [{ bearerAuth: [] }], responses: { "200": { description: "Education updated" }, "400": { description: "Invalid dates or payload" }, "404": { description: "Education not found" } } },
+      delete: { summary: "Soft-delete own education entry", security: [{ bearerAuth: [] }], responses: { "200": { description: "Education removed" }, "404": { description: "Education not found" } } }
+    },
+    "/candidate/profiles/{id}/parse-drafts/{draftId}/apply": { post: { summary: "Apply selected resume-parse suggestions (never overwrites unselected fields; skips duplicates)", security: [{ bearerAuth: [] }], responses: { "200": { description: "Applied suggestions with updated profile" }, "400": { description: "Empty or out-of-range selection" }, "404": { description: "Draft not found" }, "409": { description: "Draft already resolved or superseded" } } } },
+    "/candidate/profiles/{id}/parse-drafts/{draftId}/dismiss": { post: { summary: "Dismiss a pending resume-parse draft without changing the profile", security: [{ bearerAuth: [] }], responses: { "200": { description: "Draft dismissed with updated profile" }, "404": { description: "Draft not found" }, "409": { description: "Draft already resolved or superseded" } } } },
     "/candidate/applications": {
       get: {
         summary: "List own applications",
@@ -2767,7 +2828,7 @@ const openApi = {
         responses: { "200": { description: "Own applications" } },
       },
       post: {
-        summary: "Apply to a published job",
+        summary: "Apply to a published job (links candidate to organization talent pool)",
         security: [{ bearerAuth: [] }],
         responses: {
           "201": { description: "Application submitted" },
@@ -3117,6 +3178,9 @@ app.use("/api/v1/organizations", organizationRoutes);
 app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/teams", teamRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
+// AI shortlisting spans /jobs/:id/... and /applications/:id/..., so its
+// router carries full paths and mounts at /api/v1 (before jobs/applications).
+app.use("/api/v1", aiShortlistingRoutes);
 app.use("/api/v1/jobs", jobRoutes);
 app.use("/api/v1/public", publicJobRouter);
 app.use("/api/v1/candidates", candidateRoutes);

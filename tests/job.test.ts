@@ -48,6 +48,8 @@ async function seedJob(
     experienceLevel?: "ENTRY" | "JUNIOR" | "MID" | "SENIOR" | "LEAD" | "EXECUTIVE";
     expiresAt?: Date | null;
     applicationDeadline?: Date | null;
+    requiredSkills?: string[];
+    preferredSkills?: string[];
   } = {}
 ) {
   const suffix = randomUUID();
@@ -62,6 +64,8 @@ async function seedJob(
       workplaceType: overrides.workplaceType ?? "REMOTE",
       experienceLevel: overrides.experienceLevel ?? "MID",
       status: overrides.status ?? "DRAFT",
+      requiredSkills: overrides.requiredSkills ?? [],
+      preferredSkills: overrides.preferredSkills ?? [],
       publishedAt: overrides.status && overrides.status !== "DRAFT" ? new Date() : null,
       ...(overrides.expiresAt !== undefined ? { expiresAt: overrides.expiresAt } : {}),
       ...(overrides.applicationDeadline !== undefined
@@ -103,7 +107,11 @@ describe("job management API", () => {
     const created = await request(app)
       .post("/api/v1/jobs")
       .set(authed(token, org.id))
-      .send(jobPayload({ title: "Backend Engineer" }));
+      .send(jobPayload({
+        title: "Backend Engineer",
+        requiredSkills: [" Node.js ", "node.js", "PostgreSQL"],
+        preferredSkills: ["Docker"]
+      }));
     expect(created.status).toBe(201);
     expect(created.body.data.job).toMatchObject({
       organizationId: org.id,
@@ -113,7 +121,9 @@ describe("job management API", () => {
       workplaceType: "REMOTE",
       experienceLevel: "SENIOR",
       status: "DRAFT",
-      vacancies: 2
+      vacancies: 2,
+      requiredSkills: ["Node.js", "PostgreSQL"],
+      preferredSkills: ["Docker"]
     });
     expect(created.body.data.job.slug).toBeTruthy();
     expect(created.body.data.job.jobCode).toBeTruthy();
@@ -197,9 +207,13 @@ describe("job management API", () => {
     const updated = await request(app)
       .patch(`/api/v1/jobs/${target.id}`)
       .set(authed(token, org.id))
-      .send({ vacancies: 5, salaryMax: 95000 });
+      .send({ vacancies: 5, salaryMax: 95000, requiredSkills: [" TypeScript ", "typescript"], preferredSkills: [] });
     expect(updated.status).toBe(200);
-    expect(updated.body.data.job).toMatchObject({ vacancies: 5 });
+    expect(updated.body.data.job).toMatchObject({
+      vacancies: 5,
+      requiredSkills: ["TypeScript"],
+      preferredSkills: []
+    });
 
     const reversed = await request(app)
       .patch(`/api/v1/jobs/${target.id}`)
@@ -356,7 +370,9 @@ describe("job management API", () => {
     const published = await seedJob(org.id, user.id, {
       title: "Public Backend Engineer",
       slug: "public-backend-engineer",
-      status: "PUBLISHED"
+      status: "PUBLISHED",
+      requiredSkills: ["Node.js", "PostgreSQL"],
+      preferredSkills: ["Docker"]
     });
     const draft = await seedJob(org.id, user.id, {
       title: "Secret Draft",
@@ -370,13 +386,19 @@ describe("job management API", () => {
     expect(list.body.data.items[0]).toMatchObject({
       id: published.id,
       title: "Public Backend Engineer",
-      slug: "public-backend-engineer"
+      slug: "public-backend-engineer",
+      requiredSkills: ["Node.js", "PostgreSQL"],
+      preferredSkills: ["Docker"]
     });
     expect(list.body.data.items[0].organization).toMatchObject({ id: org.id });
 
     const detail = await request(app).get("/api/v1/public/jobs/public-backend-engineer");
     expect(detail.status).toBe(200);
     expect(detail.body.data.job.id).toBe(published.id);
+    expect(detail.body.data.job).toMatchObject({
+      requiredSkills: ["Node.js", "PostgreSQL"],
+      preferredSkills: ["Docker"]
+    });
 
     const draftDetail = await request(app).get("/api/v1/public/jobs/secret-draft");
     expect(draftDetail.status).toBe(404);
@@ -529,11 +551,22 @@ describe("job management API", () => {
       .send(jobPayload({ departmentId: departmentA.id }));
     expect(foreignDepartment.status).toBe(409);
 
+    // A body organizationId must never override the context organization,
+    // on create or on update.
     const ownJob = await request(app)
       .post("/api/v1/jobs")
       .set(authed(tenantB.token, tenantB.org.id))
-      .send(jobPayload({ title: "Tenant B Job" }));
+      .send(jobPayload({ title: "Tenant B Job", organizationId: tenantA.org.id }));
     expect(ownJob.status).toBe(201);
+    expect(ownJob.body.data.job.organizationId).toBe(tenantB.org.id);
+
+    const ownJobUpdated = await request(app)
+      .patch(`/api/v1/jobs/${ownJob.body.data.job.id}`)
+      .set(authed(tenantB.token, tenantB.org.id))
+      .send({ organizationId: tenantA.org.id, requiredSkills: ["Go"] });
+    expect(ownJobUpdated.status).toBe(200);
+    expect(ownJobUpdated.body.data.job.organizationId).toBe(tenantB.org.id);
+    expect(ownJobUpdated.body.data.job.requiredSkills).toEqual(["Go"]);
 
     const listB = await request(app).get("/api/v1/jobs").set(authed(tenantB.token, tenantB.org.id));
     expect(listB.status).toBe(200);

@@ -1,10 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { jobService } from "./job.service.js";
+import type { CreateJobInput, UpdateJobInput } from "./job.validation.js";
 import { success } from "../../utils/response.js";
 
 export async function create(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const job = await jobService.create(req.organizationContext!.organizationId, req.auth!.sub, req.body);
+    // req.body is the parsed createJobSchema output (validateBody ran first):
+    // skills are trimmed/deduped and any body organizationId has been
+    // stripped, so the context organization is the only tenant source.
+    const job = await jobService.create(req.organizationContext!.organizationId, req.auth!.sub, req.body as CreateJobInput);
     success(res, "Job created", { job }, 201);
   } catch (error) { next(error); }
 }
@@ -22,7 +26,7 @@ export async function get(req: Request, res: Response, next: NextFunction): Prom
 }
 export async function update(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const job = await jobService.update(req.organizationContext!.organizationId, req.params.id as string, req.auth!.sub, req.body);
+    const job = await jobService.update(req.organizationContext!.organizationId, req.params.id as string, req.auth!.sub, req.body as UpdateJobInput);
     success(res, "Job updated", { job });
   } catch (error) { next(error); }
 }

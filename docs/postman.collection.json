@@ -1006,7 +1006,7 @@
       "name": "Candidates",
       "item": [
         {
-          "name": "Create Candidate",
+          "name": "Add Candidate to Talent Pool (Global Profile)",
           "request": {
             "method": "POST",
             "header": [
@@ -1090,7 +1090,7 @@
           }
         },
         {
-          "name": "Delete Candidate",
+          "name": "Remove Candidate from Organization Pool",
           "request": {
             "method": "DELETE",
             "header": [
@@ -1733,7 +1733,7 @@
           }
         },
         {
-          "name": "Candidate: List Own Profiles",
+          "name": "Candidate: Get Own Platform Profile",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/candidate/profiles"
@@ -1757,7 +1757,7 @@
           }
         },
         {
-          "name": "Candidate: Upload Own Resume",
+          "name": "Candidate: Upload Own Resume (Candidate-Owned)",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/resumes",
@@ -1774,7 +1774,113 @@
           }
         },
         {
-          "name": "Candidate: Apply to Job",
+          "name": "Candidate: Add Work Experience",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/experiences",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company\": \"Acme Corp\",\n  \"title\": \"Senior Backend Engineer\",\n  \"location\": \"Remote\",\n  \"startDate\": \"2021-01\",\n  \"isCurrent\": true,\n  \"description\": \"Built APIs at scale\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Update Work Experience",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/experiences/{{experienceId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isCurrent\": false,\n  \"endDate\": \"2024-06\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Delete Work Experience",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/experiences/{{experienceId}}"
+          }
+        },
+        {
+          "name": "Candidate: Add Education",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/education",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"institution\": \"State University\",\n  \"degree\": \"Bachelor of Science\",\n  \"fieldOfStudy\": \"Computer Science\",\n  \"startDate\": \"2014-09\",\n  \"endDate\": \"2018-06\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Update Education",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/education/{{educationId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fieldOfStudy\": \"Distributed Systems\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Delete Education",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/education/{{educationId}}"
+          }
+        },
+        {
+          "name": "Candidate: Apply Resume Parse Draft (Selected Suggestions)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/parse-drafts/{{parseDraftId}}/apply",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileFields\": [\"headline\", \"skills\"],\n  \"experienceIndices\": [0],\n  \"educationIndices\": [0]\n}"
+            }
+          }
+        },
+        {
+          "name": "Candidate: Dismiss Resume Parse Draft",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/candidate/profiles/{{candidateProfileId}}/parse-drafts/{{parseDraftId}}/dismiss"
+          }
+        },
+        {
+          "name": "Candidate: Apply to Job (Creates Talent-Pool Link)",
           "request": {
             "method": "POST",
             "header": [

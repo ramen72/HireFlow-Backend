@@ -81,9 +81,18 @@ async function seedJob(
 }
 
 async function seedCandidate(organizationId: string, email = "ada@example.com", status: "ACTIVE" | "ARCHIVED" | "DELETED" = "ACTIVE") {
-  return prisma.candidateProfile.create({
-    data: { organizationId, fullName: "Ada Candidate", email, status }
+  const candidate = await prisma.candidateProfile.create({
+    data: { fullName: "Ada Candidate", email }
   });
+  await prisma.organizationCandidate.create({
+    data: {
+      organizationId,
+      candidateId: candidate.id,
+      status,
+      ...(status === "DELETED" ? { deletedAt: new Date() } : {})
+    }
+  });
+  return candidate;
 }
 
 async function seedApplication(
