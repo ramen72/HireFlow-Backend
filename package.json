@@ -21,10 +21,9 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@langchain/anthropic": "^1.6.12",
     "@langchain/core": "^1.5.7",
+    "@langchain/google-genai": "^2.3.12",
     "@langchain/langgraph": "^1.8.2",
-    "@langchain/openai": "^1.9.1",
     "@langchain/pgvector": "^0.1.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",

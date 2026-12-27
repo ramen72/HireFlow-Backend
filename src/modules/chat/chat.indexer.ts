@@ -3,7 +3,7 @@ import { Document } from "@langchain/core/documents";
 import { env } from "../../config/env.js";
 import { logger } from "../../config/logger.js";
 import { prisma } from "../../config/prisma.js";
-import { hasEmbeddings } from "../../services/ai/llm.js";
+import { getEmbeddingConfigKey, hasEmbeddings } from "../../services/ai/llm.js";
 import { getVectorStore } from "../../services/ai/vector-store.js";
 
 const INDEX_BATCH_SIZE = 20;
@@ -49,8 +49,17 @@ function toDocument(
   metadata: { type: "job" | "candidate"; organizationId: string },
   refId = id
 ) {
-  const hash = createHash("sha256").update(content).digest("hex");
-  return { id, document: new Document({ pageContent: content, metadata: { ...metadata, refId, hash } }) };
+  // Include the embedding model/dimensions so switching providers or models
+  // invalidates old vectors instead of mixing incompatible embedding spaces.
+  const embeddingModel = getEmbeddingConfigKey();
+  const hash = createHash("sha256").update(`${embeddingModel}\n${content}`).digest("hex");
+  return {
+    id,
+    document: new Document({
+      pageContent: content,
+      metadata: { ...metadata, refId, hash, embeddingModel }
+    })
+  };
 }
 
 // One indexed document per (candidate, organization) link; deterministic UUID
