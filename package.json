@@ -60,6 +60,7 @@
     "@types/nodemailer": "^7.0.4",
     "@types/supertest": "^6.0.3",
     "@types/swagger-ui-express": "^4.1.8",
+    "@types/word-extractor": "^1.0.6",
     "jszip": "^3.10.2",
     "prisma": "^7.10.1",
     "supertest": "^7.2.2",
