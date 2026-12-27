@@ -6,8 +6,30 @@ const employmentType = z.enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERNSHIP
 const workplaceType = z.enum(["ONSITE", "REMOTE", "HYBRID"]);
 const experienceLevel = z.enum(["ENTRY", "JUNIOR", "MID", "SENIOR", "LEAD", "EXECUTIVE"]);
 
+/**
+ * Job skill list: at most 50 entries, each trimmed to 1-80 chars.
+ * Duplicates are dropped case-insensitively, keeping the first spelling
+ * (e.g. ["React", " react "] -> ["React"]).
+ */
+const skillList = z
+  .array(z.string().trim().min(1).max(80))
+  .max(50)
+  .transform((skills) => {
+    const seen = new Set<string>();
+    return skills.filter((skill) => {
+      const key = skill.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  });
+
+// NOTE: organizationId is deliberately NOT part of the create/update body
+// schemas. The tenant comes only from the resolved organization context
+// (x-organization-id header, with the pre-validation body fallback in
+// resolveOrganizationContext). Zod strips unknown keys, so a body
+// organizationId can never override the context organization in the service.
 export const createJobSchema = z.object({
-  organizationId: uuid.optional(),
   departmentId: uuid.optional(),
   hiringManagerId: uuid.optional(),
   title: z.string().trim().min(3).max(180),
@@ -17,6 +39,8 @@ export const createJobSchema = z.object({
   responsibilities: z.string().trim().max(10000).optional(),
   requirements: z.string().trim().max(10000).optional(),
   qualifications: z.string().trim().max(10000).optional(),
+  requiredSkills: skillList.default([]),
+  preferredSkills: skillList.default([]),
   employmentType,
   workplaceType,
   experienceLevel,
@@ -51,6 +75,9 @@ export const updateJobSchema = z.object({
   responsibilities: z.string().trim().max(10000).optional(),
   requirements: z.string().trim().max(10000).optional(),
   qualifications: z.string().trim().max(10000).optional(),
+  // Optional on update: omitted = unchanged, [] = clear the list.
+  requiredSkills: skillList.optional(),
+  preferredSkills: skillList.optional(),
   employmentType: employmentType.optional(),
   workplaceType: workplaceType.optional(),
   experienceLevel: experienceLevel.optional(),
@@ -107,3 +134,8 @@ export const jobQuerySchema = z.object({
 export const publicJobQuerySchema = jobQuerySchema.omit({ status: true }).extend({
   search: z.string().trim().optional()
 });
+
+/** Parsed (post-validation) job create body; requiredSkills/preferredSkills always present. */
+export type CreateJobInput = z.infer<typeof createJobSchema>;
+/** Parsed (post-validation) job update body; omitted fields stay unchanged. */
+export type UpdateJobInput = z.infer<typeof updateJobSchema>;
